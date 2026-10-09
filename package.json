@@ -1,0 +1,28 @@
+{
+  "name": "simbox",
+  "private": true,
+  "description": "SimBox: racks, devices, switches, PDUs and port maps on top of SIMS",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @simbox/contracts build && pnpm -r typecheck",
+    "test": "pnpm --filter @simbox/contracts build && pnpm -r test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "dev:api": "pnpm --filter @simbox/api dev",
+    "dev:web": "pnpm --filter @simbox/web dev",
+    "demo:seed": "pnpm --filter @simbox/api demo:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

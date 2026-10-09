@@ -1,0 +1,11 @@
+dist
+node_modules
+.data
+coverage
+pnpm-lock.yaml
+prototype
+e2e/.venv
+plans
+.claude
+instruction.md
+skills-lock.json

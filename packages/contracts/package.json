@@ -1,0 +1,20 @@
+{
+  "name": "@simbox/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types, enums and rule messages shared by SimBox API and SimBox web",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"contracts: no tests (types and constants only)\""
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

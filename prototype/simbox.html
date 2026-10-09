@@ -1,0 +1,934 @@
+<title>SimBox Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Layout: app shell. The top bar switches Prototype / Plan. Prototype = left nav, workspace, right detail drawer.
+     Plan = one reading column with a sticky section index. */
+  /* The 3 brand colors: consts set by us, never by users. Mirror of apps/web/src/theme/palette.ts.
+     Every other color derives from these or is neutral. Users only switch light / dark. */
+  --c1:#1d6b74; --c2:#b8692a; --c3:#4a55a8;
+  --bg:#eef2f2; --surface:#ffffff; --surface-2:#f4f7f7; --ink:#152224; --muted:#56686a; --line:#d3dddd;
+  --accent:var(--c1); --accent-ink:#ffffff; --accent-soft:color-mix(in oklab, var(--c1) 12%, var(--surface));
+  --c2-ink:color-mix(in oklab, var(--c2) 78%, #000);
+  --c3-ink:color-mix(in oklab, var(--c3) 85%, #000);
+  --ok:#2e8a50; --bad:#bf3a30; --warn:#9a6210;
+  --ok-soft:color-mix(in oklab, var(--ok) 14%, var(--surface)); --bad-soft:color-mix(in oklab, var(--bad) 12%, var(--surface));
+  --rack-frame:#273235; --rack-bg:#f8fafa; --u-line:#e4eaea; --panel-dark:#1c2628; --port-empty:#3b494b; --rail-ink:#9fb0b2;
+  --hatch-a:#e2e8e9; --hatch-b:#f2f5f5;
+  /* Rack frames and faceplates stay dark in both themes, so these hold for both. */
+  --zero-bg:#151d1f; --reserved:#5d6b6d; --reserved-ink:#e8eeee; --on-dark:#ffffff; --plate-ink:#8fa2a4; --plate-hatch-a:#3b4648; --plate-hatch-b:#263032; --plate-hatch-line:#596769; --link-led:#59e08b; --scrim:rgba(6,12,13,.5);
+  --shadow:0 12px 32px rgba(12,24,26,.18);
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --u:17px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1314; --surface:#131c1e; --surface-2:#172225; --ink:#e1eaea; --muted:#94a5a7; --line:#28373a;
+  --accent:color-mix(in oklab, var(--c1) 60%, #fff); --accent-ink:#0c1314; --accent-soft:color-mix(in oklab, var(--c1) 32%, var(--surface));
+  --c2-ink:color-mix(in oklab, var(--c2) 62%, #fff); --c3-ink:color-mix(in oklab, var(--c3) 55%, #fff);
+  --ok:#4fc27c; --bad:#ef6b5f; --warn:#e2a54c;
+  --ok-soft:color-mix(in oklab, var(--ok) 18%, var(--surface)); --bad-soft:color-mix(in oklab, var(--bad) 18%, var(--surface));
+  --rack-frame:#070b0c; --rack-bg:#0f171a; --u-line:#1b272a; --panel-dark:#091012; --port-empty:#2c3b3e; --rail-ink:#5f7174;
+  --hatch-a:#1d292c; --hatch-b:#152023; --shadow:0 12px 32px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1314; --surface:#131c1e; --surface-2:#172225; --ink:#e1eaea; --muted:#94a5a7; --line:#28373a;
+  --accent:color-mix(in oklab, var(--c1) 60%, #fff); --accent-ink:#0c1314; --accent-soft:color-mix(in oklab, var(--c1) 32%, var(--surface));
+  --c2-ink:color-mix(in oklab, var(--c2) 62%, #fff); --c3-ink:color-mix(in oklab, var(--c3) 55%, #fff);
+  --ok:#4fc27c; --bad:#ef6b5f; --warn:#e2a54c;
+  --ok-soft:color-mix(in oklab, var(--ok) 18%, var(--surface)); --bad-soft:color-mix(in oklab, var(--bad) 18%, var(--surface));
+  --rack-frame:#070b0c; --rack-bg:#0f171a; --u-line:#1b272a; --panel-dark:#091012; --port-empty:#2c3b3e; --rail-ink:#5f7174;
+  --hatch-a:#1d292c; --hatch-b:#152023; --shadow:0 12px 32px rgba(0,0,0,.55); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+/* The page never scrolls. The menu stays put; the workspace, drawer and plan scroll on their own. */
+body{font:15px/1.5 var(--f-body);margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;--nav-w:212px}
+body.nav-collapsed{--nav-w:62px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.005em;text-wrap:balance;margin:0;line-height:1.1}
+.mono,code,pre,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font:600 11.5px/1 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- blueprint bar: reviewer tools, not part of SimBox ---------- */
+.demo-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 16px;padding-top:max(6px,env(safe-area-inset-top,0px));
+  background:var(--panel-dark);color:var(--plate-ink);font-size:13px}
+.demo-tag{font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark);margin-right:auto}
+.demo-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.demo-tools label{display:flex;align-items:center;gap:6px}
+.demo-bar .seg{background:transparent;border-color:color-mix(in oklab,var(--on-dark) 22%,transparent)}
+.demo-bar .seg-btn{color:var(--plate-ink);padding:4px 11px;font-size:13px}
+.demo-bar .seg-btn+.seg-btn{border-left-color:color-mix(in oklab,var(--on-dark) 22%,transparent)}
+.demo-bar .seg-btn.on{background:var(--accent);color:var(--accent-ink)}
+.demo-bar select,.demo-bar .btn{background:transparent;color:var(--on-dark);border:1px solid color-mix(in oklab,var(--on-dark) 25%,transparent);border-radius:6px;padding:3px 8px;font-size:13px}
+.demo-bar option{background:var(--surface);color:var(--ink)}
+.demo-bar .count{background:color-mix(in oklab,var(--on-dark) 16%,transparent);color:var(--on-dark)}
+
+/* ---------- top bar ---------- */
+.topbar{flex:none;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 16px}
+#nav-toggle{display:grid;place-items:center;padding:6px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo-slot{display:contents}
+.logo{width:32px;height:32px;flex:none}
+.logo .lf-top{fill:var(--c2)} .logo .lf-left{fill:var(--c1)} .logo .lf-right{fill:var(--c3)}
+.logo .lf-slots{fill:none;stroke:var(--on-dark);stroke-opacity:.6;stroke-width:1.3;stroke-linecap:round}
+.logo .lf-edge{fill:none;stroke:var(--on-dark);stroke-opacity:.35;stroke-width:.8;stroke-linejoin:round}
+.logo .lf-led{fill:var(--link-led)} .logo .lf-led.off{fill:var(--on-dark);opacity:.35}
+.logo .lf-led.blink{animation:logo-blink 2.4s ease-in-out infinite}
+@keyframes logo-blink{0%,60%,100%{opacity:1}75%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.logo .lf-led.blink{animation:none}}
+.brand b{font:700 24px/1 var(--f-display);letter-spacing:.02em}
+.brand span{font:500 12px/1 var(--f-mono);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface-2)}
+.seg-btn{border:0;background:transparent;padding:6px 13px;cursor:pointer;font-size:14px;color:var(--muted)}
+.seg-btn+.seg-btn{border-left:1px solid var(--line)}
+.seg-btn.on{background:var(--accent);color:var(--accent-ink)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent);font:600 12px/1 var(--f-mono)}
+.me{font-size:13.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.icon-btn{border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:2px 8px;border-radius:6px}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.linkish{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;text-align:left}
+.linkish:hover{text-decoration:underline}
+.linkish.h{font:700 19px/1.1 var(--f-display);color:var(--ink)}
+.count{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font:600 11px/18px var(--f-mono);text-align:center}
+
+/* ---------- prototype shell ---------- */
+#proto,#app{flex:1;min-height:0;display:flex;flex-direction:column}
+.shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--nav-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative}
+body.has-drawer .shell{grid-template-columns:var(--nav-w) minmax(0,1fr) 430px}
+#nav{grid-column:1;grid-row:1;border-right:1px solid var(--line);padding:12px 8px;background:var(--surface);overflow-y:auto;overflow-x:hidden}
+.nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:11px;position:relative;white-space:nowrap;text-align:left;border:0;background:transparent;padding:8px 12px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:14.5px}
+.nav-btn:hover{background:var(--surface-2);color:var(--ink)}
+.nav-btn.on{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.nav-btn.on .ic{color:var(--accent)}
+.nav-label{overflow:hidden;text-overflow:ellipsis}
+.nav-btn .count{margin-left:auto}
+body.nav-collapsed .nav-btn{justify-content:center;padding:9px 0}
+body.nav-collapsed .nav-label{display:none}
+body.nav-collapsed .nav-btn .count{position:absolute;top:1px;right:4px;margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:15px;background:var(--c2);color:var(--on-dark)}
+#work{grid-column:2;grid-row:1;min-width:0;overflow-y:auto;padding:22px 24px 80px;display:flex;flex-direction:column;gap:18px}
+#work>*{flex-shrink:0}
+#drawer{grid-column:3;grid-row:1;border-left:1px solid var(--line);background:var(--surface);padding:18px 18px 60px;overflow-y:auto;min-width:0}
+.work-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.work-head h1{font-size:34px}
+.head-actions,.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.sub{font-size:19px;margin:6px 0 8px}
+
+/* rooms */
+.room-chips{display:flex;flex-wrap:wrap;gap:8px}
+.room-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:7px;cursor:pointer}
+.room-chip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.room-name{font-weight:600}
+.badge{font:600 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.rt-dc{color:var(--c3-ink);border-color:color-mix(in oklab,var(--c3) 40%,var(--line))}
+.rt-office{color:var(--c2-ink);border-color:color-mix(in oklab,var(--c2) 40%,var(--line))}
+.room-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.room-title{display:flex;align-items:center;gap:10px}
+.room-title h2{font-size:26px}
+
+/* ---------- racks ---------- */
+.racks{display:flex;gap:30px;overflow-x:auto;padding:4px 2px 14px;min-width:0}
+.rack{margin:0;flex:none;display:flex;flex-direction:column;gap:8px}
+.rack-head{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 4px}
+.rack-head b{font:700 32px/1 var(--f-display);letter-spacing:.04em}
+.rack-head span{font-size:12px;color:var(--muted)}
+.rack-frame{display:grid;grid-template-columns:30px 200px 18px 24px;height:calc(var(--u) * var(--h));
+  background:var(--rack-frame);border:6px solid var(--rack-frame);border-radius:4px;box-sizing:content-box}
+.rail{display:flex;flex-direction:column}
+.u-num{height:var(--u);font:10px/var(--u) var(--f-mono);text-align:right;padding-right:6px;color:var(--rail-ink)}
+.rack-body{position:relative;background-color:var(--rack-bg);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--u) - 1px),var(--u-line) calc(var(--u) - 1px) var(--u))}
+.band{position:absolute;left:0;right:0;pointer-events:none}
+.band.mine{background:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--c2) 22%,transparent) 0 3px,transparent 3px 9px)}
+.band.other{background:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--muted) 18%,transparent) 0 3px,transparent 3px 9px)}
+.space-col{position:relative;background:var(--rack-frame)}
+.bracket{position:absolute;left:3px;right:3px;border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bracket span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 8.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.bracket.mine{background:var(--c2);color:var(--on-dark)}
+.bracket.other{background:var(--reserved);color:var(--reserved-ink)}
+.zero-u{display:flex;flex-direction:column;gap:4px;padding:4px 3px;background:var(--zero-bg)}
+.zero-item{flex:1;border:1px solid color-mix(in oklab,var(--c2) 70%,#000);background:color-mix(in oklab,var(--c2) 45%,#1a1a1a);color:var(--on-dark);border-radius:2px;cursor:pointer;
+  writing-mode:vertical-rl;font:500 10px/1 var(--f-mono);padding:6px 0}
+.item{position:absolute;left:3px;right:3px;margin-top:1px;height:auto;border-radius:2px;display:flex;align-items:center;gap:6px;padding:0 7px;overflow:hidden;
+  font:500 11.5px/1.15 var(--f-mono);text-align:left;color:var(--ink);cursor:pointer;
+  background:color-mix(in oklab,var(--kc) 20%,var(--surface));border:1px solid color-mix(in oklab,var(--kc) 60%,var(--surface))}
+.item[draggable="true"]{cursor:grab}
+.item .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item-sub{font-size:10px;line-height:1.15;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item.tall{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding-left:20px}
+.item.tall .led{position:absolute;left:7px;top:50%;margin-top:-3px}
+.item:hover{border-color:var(--kc)}
+.item.back{opacity:.5;border-style:dashed;cursor:default}
+.item.dragging{opacity:.35}
+.k-device{--kc:var(--c1)}
+.k-dcSwitch{--kc:var(--c3)}
+.k-serialSwitch{--kc:color-mix(in oklab,var(--c3) 55%,var(--c1))}
+.k-pdu{--kc:var(--c2)}
+.k-officeSwitch{--kc:color-mix(in oklab,var(--c2) 55%,var(--c3))}
+.item.restricted{cursor:not-allowed;color:var(--muted);border:1px dashed var(--line);
+  background:repeating-linear-gradient(135deg,var(--hatch-a) 0 5px,var(--hatch-b) 5px 10px)}
+.item.restricted .lbl{font-weight:600;color:var(--ink)}
+.led{flex:none;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.led.on{background:var(--ok);box-shadow:0 0 0 2px color-mix(in oklab,var(--ok) 25%,transparent)}
+.ghost{position:absolute;left:2px;right:2px;z-index:5;pointer-events:none;border:2px dashed;border-radius:3px;
+  font:600 10.5px/1.2 var(--f-body);padding:2px 6px;display:flex;align-items:center;overflow:hidden}
+.ghost.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.ghost.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+
+/* "Putting in a rack" tray: sticks to the top of the workspace while you scroll to a rack */
+.carry{position:sticky;top:-22px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border:1.5px dashed var(--c1);background:var(--accent-soft);border-radius:8px;padding:10px 14px}
+.carry .eyebrow{margin:0}
+.carry .tools{margin-left:auto}
+.carry-item{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:4px;cursor:grab;font:500 13px var(--f-mono);
+  border:1px solid color-mix(in oklab,var(--c1) 60%,var(--surface));background:color-mix(in oklab,var(--c1) 20%,var(--surface))}
+.carry-item .ic{width:16px;height:16px;color:var(--muted)}
+.carry-item.dragging{opacity:.4}
+.drop-msg{font-size:12.5px;font-weight:600;margin:0}
+.drop-msg.bad{color:var(--bad)} .drop-msg.ok{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend-led{display:inline-block;vertical-align:0;margin-right:6px}
+.tips{display:flex;flex-direction:column;gap:6px;position:relative;padding-right:70px}
+.tips .btn{position:absolute;right:10px;top:8px}
+.tips ul.plain{margin:0}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+.sw-k{background:color-mix(in oklab,var(--kc) 20%,var(--surface));border-color:color-mix(in oklab,var(--kc) 60%,var(--surface))!important}
+.sw-restricted{background:repeating-linear-gradient(135deg,var(--hatch-a) 0 3px,var(--hatch-b) 3px 6px)}
+.sw-mine{background:var(--c2)} .sw-other{background:var(--reserved)}
+
+/* ---------- office switches ---------- */
+.office-list{display:flex;flex-direction:column;gap:14px}
+.sw-card{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sw-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.sw-head p{margin:4px 0 0;font-size:12.5px}
+.restricted-tag{font:500 12px var(--f-mono);padding:2px 6px;border-radius:3px;border:1px dashed var(--line);color:var(--muted);
+  background:repeating-linear-gradient(135deg,var(--hatch-a) 0 4px,var(--hatch-b) 4px 8px)}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;min-width:0}
+.tbl{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl th{font:600 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.num{font-family:var(--f-mono);color:var(--muted)}
+.tbl tr.sel td{background:var(--accent-soft)}
+.chip{display:inline-block;font:500 12px/1.4 var(--f-mono);padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.pl-racked{border-color:color-mix(in oklab,var(--c1) 50%,var(--line));color:var(--accent)}
+.pl-office{border-color:color-mix(in oklab,var(--c2) 50%,var(--line));color:var(--c2-ink)}
+.pl-floating{border-style:dashed}
+
+/* ---------- devices view ---------- */
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.filters input,.filters select,.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:7px 9px;font-size:14px}
+.filters .q{grid-column:1/-1}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.share code{background:var(--surface-2);border:1px solid var(--line);padding:3px 8px;border-radius:4px;overflow-wrap:anywhere;min-width:0}
+.bulkbar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;box-shadow:var(--shadow)}
+.bulkbar .btn{background:transparent;color:var(--bg);border-color:color-mix(in oklab,var(--bg) 40%,transparent)}
+
+/* ---------- drawer ---------- */
+.dr-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+.dr-head h2{font-size:24px;font-family:var(--f-mono);font-weight:600;overflow-wrap:anywhere}
+.dr-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;margin:0 0 14px}
+.meta div{min-width:0}
+.meta dt{font:600 10.5px/1.2 var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:3px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.meta .wide{grid-column:1/-1}
+.desc{margin:0 0 12px;font-size:14px}
+ul.plain{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+#drawer section{margin-top:14px}
+
+/* switch faceplate: odd ports on top, even below, like the real panel */
+.faceplate{background:var(--panel-dark);border-radius:5px;padding:10px;overflow-x:auto}
+.ports{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,26px);grid-auto-columns:26px;gap:5px}
+.port{border:1.5px solid var(--port-empty);background:transparent;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;
+  font:600 9px/1 var(--f-mono);color:var(--plate-ink);padding:0 0 3px;cursor:default}
+.port.on{background:color-mix(in oklab,var(--c3) 60%,#1a1a1a);border-color:color-mix(in oklab,var(--c3) 80%,#fff);color:var(--on-dark);cursor:pointer;position:relative}
+.port.on::before{content:"";position:absolute;top:3px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--link-led)}
+.port.restricted{background:repeating-linear-gradient(135deg,var(--plate-hatch-a) 0 3px,var(--plate-hatch-b) 3px 6px);border-color:var(--plate-hatch-line);color:var(--reserved-ink)}
+.port.sfp{border-radius:0;border-width:2px}
+.k-pdu-plate .port.on{background:color-mix(in oklab,var(--c2) 60%,#1a1a1a);border-color:color-mix(in oklab,var(--c2) 85%,#fff)}
+
+/* ---------- dashboard ---------- */
+.widgets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.widget{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.widget h3{font-size:19px}
+.big{font:600 40px/1 var(--f-display);margin:0}
+.big small{font:500 14px/1 var(--f-body);color:var(--muted);margin-left:8px}
+.bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px}
+.bar-row .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .val{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--accent)}
+.fill.c2{background:var(--c2)} .fill.c3{background:var(--c3)}
+.split{display:flex;height:12px;border-radius:2px;overflow:hidden;border:1px solid var(--line)}
+.split span{display:block;height:100%}
+
+/* ---------- modal, toasts ---------- */
+#modal-root:empty{display:none}
+.backdrop{position:fixed;inset:0;background:var(--scrim);z-index:60}
+.modal{position:fixed;z-index:61;left:50%;top:max(5vh,calc(env(safe-area-inset-top,0px) + 16px));transform:translateX(-50%);width:min(560px,calc(100vw - 32px));max-height:88vh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:18px 20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.modal-head h2{font-size:24px}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.form .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.form fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.form fieldset legend{font-size:12px;color:var(--muted);padding:0 4px}
+.form fieldset label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.form fieldset label input{width:auto}
+.form-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px}
+.form-err{color:var(--bad);font-size:13.5px;font-weight:600;margin:0}
+.callout{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:10px 12px;font-size:13.5px;margin:0}
+.form .tag-picker{flex-direction:column;flex-wrap:nowrap}
+.tag-boxes{display:flex;flex-wrap:wrap;gap:6px 14px}
+.tag-new{display:flex;gap:8px;align-items:center}
+.form .tag-new input{flex:1;min-width:0}
+.chip.new{font-size:10.5px;padding:0 5px;border-color:color-mix(in oklab,var(--c2) 55%,var(--line));color:var(--c2-ink)}
+/* Blueprint notes: for you, the reviewer. They never ship. */
+.bp-note{margin:0;border:1px dashed color-mix(in oklab,var(--c3) 55%,var(--line));background:color-mix(in oklab,var(--c3) 7%,var(--surface));border-radius:6px;padding:8px 12px;font-size:13px;color:var(--ink)}
+.bp-tag{display:inline-block;font:600 10.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c3-ink);margin-right:8px}
+
+/* ---------- API errors: form box, toast, page panel ---------- */
+.api-err{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;border:1px solid color-mix(in oklab,var(--bad) 40%,var(--line));border-left:4px solid var(--bad);
+  background:var(--bad-soft);border-radius:6px;padding:10px 12px;font-size:13.5px;color:var(--ink);text-align:left}
+.api-err .ic{color:var(--bad);width:22px;height:22px}
+.api-err b{display:block;font-weight:600}
+.api-err p{margin:2px 0 0}
+.err-details{margin-top:6px;font-size:12.5px}
+.err-details summary{cursor:pointer;color:var(--muted);width:max-content;max-width:100%}
+.err-details dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:6px 0 8px}
+.err-details dl div{display:contents}
+.err-details dt{color:var(--muted)}
+.err-details dd{margin:0;font-family:var(--f-mono);overflow-wrap:anywhere}
+.err-panel{width:min(520px,100%);margin:6vh auto 0;text-align:center;border:1px solid var(--line);border-top:4px solid var(--bad);background:var(--surface);border-radius:10px;
+  padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.err-panel>.ic{width:38px;height:38px;color:var(--bad)}
+.err-panel h1{font-size:28px}
+.err-panel p{margin:0;color:var(--muted)}
+.err-panel .err-details{text-align:left;width:100%}
+
+/* ---------- sign-in page ---------- */
+#login{flex:1;min-height:0;overflow-y:auto;position:relative;display:flex;flex-direction:column;background-color:var(--bg);
+  background-image:linear-gradient(color-mix(in oklab,var(--c3) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in oklab,var(--c3) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px}
+.login-scheme{position:absolute;top:14px;right:16px}
+.login-wrap{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 16px 40px}
+.login-card{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:28px 28px 22px}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.login-brand .logo{width:50px;height:50px}
+.login-brand b{display:block;font:700 36px/1 var(--f-display);letter-spacing:.02em}
+.login-brand span{font-size:13px;color:var(--muted)}
+.login-btn{width:100%;padding:9px 12px;font-size:15px}
+.login-wrap .bp-note{width:min(400px,100%)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:70;display:flex;flex-direction:column;gap:8px;width:min(520px,calc(100vw - 32px))}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;box-shadow:var(--shadow);font-size:14px;border-left:4px solid var(--ok)}
+.toast.bad{border-left-color:var(--bad)}
+.toast b{display:block;font-weight:600;margin-bottom:2px}
+.toast .btn{background:transparent;color:var(--bg);border-color:color-mix(in oklab,var(--bg) 45%,transparent)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.log li{border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.log li.hl{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad-soft)}
+.chip.st-ok{color:var(--ok);border-color:color-mix(in oklab,var(--ok) 45%,var(--line))}
+.chip.st-bad{color:var(--bad);border-color:color-mix(in oklab,var(--bad) 45%,var(--line))}
+.log .m{font:600 12px var(--f-mono);padding:1px 6px;border-radius:3px;background:var(--accent-soft)}
+.log .t{font-size:11.5px;color:var(--muted);float:right}
+.log pre{margin:6px 0 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+
+/* ---------- plan ---------- */
+#plan{flex:1;min-height:0;overflow-y:auto;padding-block:28px 90px}
+.plan-wrap{max-width:1180px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px}
+.plan-index{position:sticky;top:0;align-self:start;font-size:14px}
+.plan-index ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.plan-index a{display:block;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:5px}
+.plan-index a:hover{background:var(--surface);color:var(--ink)}
+.plan-body{min-width:0;max-width:860px}
+.plan-body header h1{font-size:clamp(34px,5vw,52px)}
+.plan-body .lede{font-size:17px;color:var(--muted);max-width:64ch;margin:12px 0 0}
+.plan-body section{padding-block:30px 6px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.err-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:10px 0 6px}
+.err-demo figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.err-demo figcaption{font-size:13px;color:var(--muted)}
+.mock{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mock .err-panel{margin:0;width:100%;padding:16px;border-top-width:4px}
+.mock .err-panel h1{font-size:22px}
+.mock-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.mock-field span.input{border:1px solid var(--line);border-radius:6px;padding:6px 9px;color:var(--ink);background:var(--surface)}
+.plan-body h2{font-size:30px;margin-bottom:10px}
+.plan-body h3{font-size:20px;margin:18px 0 6px}
+.plan-body p,.plan-body li{max-width:70ch}
+.plan-body ul{padding-left:20px;margin:6px 0}
+.plan-body li{margin:3px 0}
+pre.code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:12.8px;line-height:1.55;margin:8px 0 14px}
+code{font-size:.9em;background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+pre code{background:none;border:0;padding:0}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 26px;margin:14px 0 6px;position:relative}
+.node{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;font-size:13.5px;position:relative;min-width:0}
+.node b{display:block;font:700 18px/1.15 var(--f-display)}
+.node.web{border-color:var(--c1)} .node.api{border-color:var(--c2)} .node.yours{border-color:var(--c3)}
+.node.web::after,.node.api::after{content:"→";position:absolute;right:-21px;top:40%;font:600 18px var(--f-mono);color:var(--muted)}
+.db{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:13.5px;background:var(--surface-2)}
+.db b{font:700 17px/1.1 var(--f-display);grid-column:1/-1}
+.db .grp{border-radius:5px;padding:8px 10px;background:var(--surface);border:1px solid var(--line)}
+.kicker{font:600 11px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.decisions li{margin:4px 0}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  body.has-drawer .shell{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  #drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);z-index:50;box-shadow:var(--shadow);
+    padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+}
+@media (max-width:820px){
+  /* Phones: the menu is an icon rail; opening it lays the full menu over the page. */
+  .shell,body.has-drawer .shell{grid-template-columns:62px minmax(0,1fr)}
+  body:not(.nav-collapsed) #nav{position:absolute;top:0;bottom:0;left:0;width:228px;z-index:40;box-shadow:var(--shadow)}
+  .topbar{gap:8px 10px}
+  .who .me,.brand span{display:none}
+  #work{padding:18px 16px 80px}
+  .carry{top:-18px}
+  .plan-wrap{grid-template-columns:minmax(0,1fr)}
+  .plan-index{display:none}
+  .arch{grid-template-columns:minmax(0,1fr)}
+  .node.web::after,.node.api::after{content:"↓";right:auto;left:50%;top:auto;bottom:-22px}
+  .decisions,.db{grid-template-columns:minmax(0,1fr)}
+  .meta{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.nav-btn,.seg-btn,.item{transition:background-color .12s,border-color .12s,color .12s}
+  .shell{transition:grid-template-columns .18s ease}
+}
+</style>
+
+<div class="demo-bar" role="region" aria-label="Blueprint tools">
+  <span class="demo-tag">Blueprint · v0.5 · not part of SimBox</span>
+  <div class="seg" role="tablist" aria-label="View">
+    <button class="seg-btn on" id="tab-proto" data-action="tab" data-tab="proto" role="tab" aria-selected="true" type="button">Prototype</button>
+    <button class="seg-btn" id="tab-plan" data-action="tab" data-tab="plan" role="tab" aria-selected="false" type="button">Plan &amp; spec</button>
+  </div>
+  <div class="demo-tools" id="demo-tools">
+    <label>Next API call
+      <select id="fail-next" data-change="fail-next">
+        <option value="">Succeeds</option>
+        <option value="401">Session ended (401)</option>
+        <option value="403">Not allowed (403)</option>
+        <option value="409">Changed by someone else (409)</option>
+        <option value="500">Server error (500)</option>
+        <option value="0">Can't reach server</option>
+      </select>
+    </label>
+    <button class="btn" data-action="log" type="button">API calls <span class="count" id="log-count">0</span></button>
+    <button class="btn" data-action="reset" type="button">Reset demo</button>
+  </div>
+</div>
+
+<main id="proto">
+  <div id="login" hidden></div>
+  <div id="app" hidden>
+    <header class="topbar">
+      <button class="icon-btn" id="nav-toggle" data-action="toggle-nav" type="button" aria-controls="nav" aria-expanded="true" aria-label="Collapse menu"></button>
+      <div class="brand"><span class="logo-slot"></span><b>SimBox</b><span>Racks, ports and power</span></div>
+      <div class="who">
+        <span class="avatar" id="me-avatar" aria-hidden="true"></span>
+        <b class="me" id="me-name"></b>
+      </div>
+      <div class="seg" role="group" aria-label="Light or dark">
+        <button class="seg-btn scheme-btn" data-action="scheme" data-scheme="light" type="button" aria-pressed="false">Light</button>
+        <button class="seg-btn scheme-btn" data-action="scheme" data-scheme="dark" type="button" aria-pressed="false">Dark</button>
+      </div>
+      <button class="btn sm" data-action="sign-out" type="button">Sign out</button>
+    </header>
+    <div class="shell">
+      <nav id="nav" aria-label="SimBox"></nav>
+      <section id="work" aria-live="polite"></section>
+      <aside id="drawer" hidden></aside>
+    </div>
+  </div>
+</main>
+
+<div id="plan" hidden>
+  <div class="plan-wrap">
+    <nav class="plan-index" aria-label="Plan sections">
+      <ol>
+        <li><a href="#p-arch">Architecture</a></li>
+        <li><a href="#p-decisions">Decisions</a></li>
+        <li><a href="#p-model">Data model</a></li>
+        <li><a href="#p-yours">Changes to your tables</a></li>
+        <li><a href="#p-visibility">Visibility</a></li>
+        <li><a href="#p-create">Who can create</a></li>
+        <li><a href="#p-moves">Rack moves</a></li>
+        <li><a href="#p-screens">Screens</a></li>
+        <li><a href="#p-api">SimBox API</a></li>
+        <li><a href="#p-errors">API errors</a></li>
+        <li><a href="#p-contract">Your API contract</a></li>
+        <li><a href="#p-code">Code layout</a></li>
+        <li><a href="#p-theme">Theme</a></li>
+        <li><a href="#p-phases">Build phases</a></li>
+        <li><a href="#p-ideas">Ideas</a></li>
+        <li><a href="#p-check">Assumptions to check</a></li>
+      </ol>
+    </nav>
+    <article class="plan-body">
+      <header>
+        <p class="eyebrow">Plan · approved 2026-10-01 · no code yet</p>
+        <h1>What SimBox will be</h1>
+        <p class="lede">A rack-and-port view of your lab, built on your existing system. Your API stays the source of truth and the only place permissions are decided. SimBox adds rooms, racks, rack positions, rack space and a hardware model catalog, and draws everything on top.</p>
+      </header>
+
+      <section id="p-arch">
+        <h2>Architecture</h2>
+        <div class="arch" role="img" aria-label="Browser to SimBox API to your API; both use one MSSQL database">
+          <div class="node web"><span class="kicker">Browser</span><b>SimBox web</b>React + TS + Vite, MUI, TanStack Query, React Router, react-hook-form + zod, dnd-kit</div>
+          <div class="node api"><span class="kicker">New service</span><b>SimBox API</b>NestJS + TypeORM. Owns only the new tables. Forwards your JWT on every call. No cache.</div>
+          <div class="node yours"><span class="kicker">Existing</span><b>Your API</b>NestJS + TypeORM. Reads and writes every existing entity. Decides who sees and edits what.</div>
+          <div class="db"><b>MSSQL · one database</b>
+            <div class="grp"><span class="kicker">SimBox tables</span><br>Room · Rack · RackElevation · RackSlotOwnership · HardwareModel</div>
+            <div class="grp"><span class="kicker">Your tables</span><br>Site · Device · OfficeSwitch · DeviceSwitch · SerialSwitch · PowerDistributionUnit · ports · Outlet · Project · Permission …</div>
+          </div>
+        </div>
+        <ul>
+          <li>Same domain, same JWT. SimBox API passes the user's token through to your API.</li>
+          <li>SimBox API checks only its own tables: the creation config and rack space ownership, using the roles your <code>me</code> call returns.</li>
+          <li>Every read of an existing entity goes through your API, every time. A rack page costs one SimBox query plus one batched call per object kind.</li>
+        </ul>
+      </section>
+
+      <section id="p-decisions">
+        <h2>Decisions</h2>
+        <ul class="decisions">
+          <li>Site → Room → Rack. Rooms are office, DC or storage, and every room belongs to a site.</li>
+          <li>Zone stays as it is. It has nothing to do with rooms or racks.</li>
+          <li>Sites, rooms, racks and rack space are public.</li>
+          <li>Everything else is visible exactly as your API returns it.</li>
+          <li>Racks live in DC and storage rooms. Office switches live in office and storage rooms, never in racks.</li>
+          <li>A device is <b>racked</b>, <b>office</b> (wired to an office switch) or <b>floating</b> (linked to nothing).</li>
+          <li>Hidden devices still show in racks and on ports: Restricted, centers, owner, and only allowed tags.</li>
+          <li>Rack space is owned by a project. The project is never shown, except in the SysAdmin edit form.</li>
+          <li>Any item with any connection can't leave its rack. Office switches move with their devices.</li>
+          <li>Switches get all their ports when created. Ports carry a stored <code>portNumber</code>.</li>
+          <li><code>isPrivate</code> only means the owner alone can release a device from its project. SimBox ignores it.</li>
+          <li>The dashboard counts everything in your projects.</li>
+          <li>Permissions get their own page, for anyone who is Admin on at least one project. Your API stores and checks them.</li>
+          <li>One <b>hardware model</b> catalog for devices, every switch kind and PDUs. It replaces the old name "device type", which sounded devices-only.</li>
+          <li>The UI shows no roles next to the user, and never names a role it doesn't show you. Buttons you can't use don't render, and a blocked action says what is blocked, never who could do it.</li>
+          <li>Sign-in is its own page. Nothing else loads before it.</li>
+          <li>Floating devices get their own page. Rack views stay about racks.</li>
+          <li>Tags: pick existing ones or type a new one. Your API creates the new tag on save. Devices and switches both carry tags.</li>
+          <li>Dropped: CSV import, network page, room graph.</li>
+          <li>Kept from the extras: rack space ownership, bulk edit, dark mode.</li>
+        </ul>
+      </section>
+
+      <section id="p-model">
+        <h2>Data model</h2>
+        <p>Five new tables, all owned by SimBox. Every multiple-choice column is an enum. MSSQL has no enum type, so TypeORM stores them as <code>simple-enum</code> (nvarchar + CHECK).</p>
+        <pre class="code"><code>// packages/contracts/src/enums.ts
+export enum RoomType   { Office = 'office', Dc = 'dc', Storage = 'storage' }
+export enum ObjectKind { Device = 'device', OfficeSwitch = 'officeSwitch', DcSwitch = 'dcSwitch',
+                         SerialSwitch = 'serialSwitch', Pdu = 'pdu' }
+export enum RackFace   { Front = 'front', Rear = 'rear', Side = 'side' }   // side = 0U mount
+export enum Role       { Viewer = 0, Developer = 1, Admin = 2, SysAdmin = 3 } // yours, reused</code></pre>
+
+        <h3>Room</h3>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">id</td><td class="mono">uuid PK</td><td></td></tr>
+          <tr><td class="mono">name</td><td class="mono">nvarchar(100)</td><td></td></tr>
+          <tr><td class="mono">siteId</td><td class="mono">uuid FK → Site</td><td>Every room type sits in a site</td></tr>
+          <tr><td class="mono">roomType</td><td class="mono">RoomType</td><td>office · dc · storage</td></tr>
+        </tbody></table></div>
+
+        <h3>Rack</h3>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">id</td><td class="mono">uuid PK</td><td></td></tr>
+          <tr><td class="mono">name</td><td class="mono">nvarchar(100)</td><td></td></tr>
+          <tr><td class="mono">roomId</td><td class="mono">uuid FK → Room</td><td>DC or storage rooms only</td></tr>
+          <tr><td class="mono">uHeight</td><td class="mono">int</td><td>Default 42. U1 is at the bottom.</td></tr>
+          <tr><td class="mono">description</td><td class="mono">nvarchar(500) null</td><td></td></tr>
+        </tbody></table></div>
+
+        <h3>RackElevation</h3>
+        <p>One row per item placed in a rack. No row means the item isn't racked.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">id</td><td class="mono">uuid PK</td><td></td></tr>
+          <tr><td class="mono">rackId</td><td class="mono">uuid FK → Rack</td><td></td></tr>
+          <tr><td class="mono">objectKind</td><td class="mono">ObjectKind</td><td>Which of your tables <code>objectId</code> points at</td></tr>
+          <tr><td class="mono">objectId</td><td class="mono">uuid</td><td>Unique together with <code>objectKind</code></td></tr>
+          <tr><td class="mono">uPosition</td><td class="mono">int null</td><td>Lowest U the item covers. Null for 0U side mounts.</td></tr>
+          <tr><td class="mono">uHeight</td><td class="mono">int</td><td>From the hardware model, or typed in for items without one</td></tr>
+          <tr><td class="mono">face</td><td class="mono">RackFace</td><td>Full-depth items block both faces</td></tr>
+          <tr><td class="mono">version</td><td class="mono">int</td><td>Optimistic lock. A stale move gets 409 and the view refreshes.</td></tr>
+        </tbody></table></div>
+
+        <h3>RackSlotOwnership</h3>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">id</td><td class="mono">uuid PK</td><td></td></tr>
+          <tr><td class="mono">rackId</td><td class="mono">uuid FK → Rack</td><td></td></tr>
+          <tr><td class="mono">startU</td><td class="mono">int</td><td></td></tr>
+          <tr><td class="mono">height</td><td class="mono">int</td><td>Ranges in one rack never overlap</td></tr>
+          <tr><td class="mono">projectId</td><td class="mono">uuid FK → Project</td><td>Projects only. Never sent to the browser outside the SysAdmin form.</td></tr>
+          <tr><td class="mono">note</td><td class="mono">nvarchar(200) null</td><td></td></tr>
+        </tbody></table></div>
+
+        <h3>HardwareModel</h3>
+        <p>One catalog for everything that has a make and model: devices, office / DC / serial switches and PDUs.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">id</td><td class="mono">uuid PK</td><td></td></tr>
+          <tr><td class="mono">manufacturer · model</td><td class="mono">nvarchar(100)</td><td></td></tr>
+          <tr><td class="mono">kind</td><td class="mono">ObjectKind</td><td>What the model is for. The "Used for" list in the editor comes from this enum.</td></tr>
+          <tr><td class="mono">uHeight</td><td class="mono">int</td><td>0 means a 0U side mount</td></tr>
+          <tr><td class="mono">isFullDepth</td><td class="mono">bit</td><td></td></tr>
+          <tr><td class="mono">description</td><td class="mono">nvarchar(500) null</td><td>Copied to new items as their default description</td></tr>
+          <tr><td class="mono">portCount</td><td class="mono">int null</td><td>Ports numbered 1…N are created with the item. Port type is set per port.</td></tr>
+          <tr><td class="mono">outletCount</td><td class="mono">int null</td><td>PDUs only</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="p-yours">
+        <h2>Changes to your tables</h2>
+        <p>You write this migration. SimBox doesn't touch your schema.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Table</th><th>Column</th><th>Note</th></tr></thead><tbody>
+          <tr><td class="mono">OfficeSwitch</td><td class="mono">roomId uuid FK → Room</td><td>Add as nullable, assign rooms, then make it NOT NULL. Room must be office or storage.</td></tr>
+          <tr><td class="mono">OfficeSwitch · DeviceSwitch · SerialSwitch</td><td class="mono">tags (same join as Device)</td><td>Only if your switches can't carry tags yet</td></tr>
+          <tr><td class="mono">DcSwitchPort<br>OfficeSwitchPort<br>SerialSwitchPort</td><td class="mono">portNumber int</td><td>Backfill 1…N per switch in any order. Unique per switch.</td></tr>
+          <tr><td class="mono">Device · OfficeSwitch · DeviceSwitch<br>SerialSwitch · PowerDistributionUnit</td><td class="mono">hardwareModelId uuid null FK → HardwareModel</td><td>Optional link to a model</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="p-visibility">
+        <h2>Visibility</h2>
+        <ul>
+          <li>Your API returns only what the user can see. Everything without a project is public.</li>
+          <li>When SimBox asks for items by id (a rack's contents, a port's far end), your API returns hidden ones in a cut-down shape:</li>
+        </ul>
+        <pre class="code"><code>// packages/contracts/src/viewable.ts
+export type Viewable&lt;T&gt; =
+  | { access: 'full'; data: T }
+  | { access: 'restricted'; data: RestrictedItem };
+
+export interface RestrictedItem {
+  id: string;
+  kind: ObjectKind;                       // filled from the item's real kind, not fixed to 'device'
+  owner: string | null;                   // Device.Creator
+  centers: { id: string; name: string }[];
+  tags: { id: string; name: string }[];   // only tags on the allowed list in YOUR backend config
+}</code></pre>
+        <ul>
+          <li>A restricted box shows no name, ports, IPs or annotations. It can't be dragged or opened.</li>
+          <li>Restricted items never appear in lists or search.</li>
+          <li>Rack space shows "Your project's space" to members and "Reserved" to everyone else.</li>
+        </ul>
+      </section>
+
+      <section id="p-create">
+        <h2>Who can create</h2>
+        <p>One config file. The UI reads <code>GET /api/capabilities</code> and renders only the create options you may use, so a Viewer sees none. Edits of items with no project follow the same minimum role. Delete needs the same role as create, and only works on empty things.</p>
+        <pre class="code"><code>// apps/api/src/config/creation-rules.config.ts
+export const creationRules: CreationRules = {
+  site:             { minRole: Role.SysAdmin },
+  room: {
+    [RoomType.Office]:  { minRole: Role.Developer },
+    [RoomType.Dc]:      { minRole: Role.SysAdmin },
+    [RoomType.Storage]: { minRole: Role.SysAdmin },
+  },
+  rack:             { minRole: Role.SysAdmin,  roomTypes: [RoomType.Dc, RoomType.Storage] },
+  officeSwitch:     { minRole: Role.Developer, roomTypes: [RoomType.Office, RoomType.Storage] },
+  dcSwitch:         { minRole: Role.SysAdmin },
+  serialSwitch:     { minRole: Role.SysAdmin },
+  pdu:              { minRole: Role.SysAdmin },
+  device:           { minRole: Role.Developer, perProject: true }, // Developer+ on THAT project
+  hardwareModel:    { minRole: Role.Developer },
+  rackSpace:        { minRole: Role.SysAdmin },
+  unownedRackSpace: { minRole: Role.SysAdmin },                  // placing into U nobody owns
+  projectAccess:    { minRole: Role.Admin, perProject: true },    // the Permissions page
+};</code></pre>
+        <ul>
+          <li>SysAdmin counts everywhere. Other roles are per project.</li>
+          <li>For things with no project, your highest role on any project counts.</li>
+          <li>Bulk edit: Developer+ on the devices' projects. Sets tags (new ones too), centers, project, description or hardware model.</li>
+          <li>Roles stay in this file and in your API. Screens never mention them: no "needs SysAdmin", no list of what other roles may do.</li>
+        </ul>
+      </section>
+
+      <section id="p-moves">
+        <h2>Rack moves</h2>
+        <p>Every place, move or take-out runs these rules in order. The first one that fails wins and its message is shown. Each rule is its own file, so adding one means adding a file to the list.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Rule file</th><th>Blocks when</th></tr></thead><tbody>
+          <tr><td class="mono">item-visible.rule.ts</td><td>You can't see the item</td></tr>
+          <tr><td class="mono">edit-rights.rule.ts</td><td>You can't edit it (Developer+ on its project; SysAdmin for DC / serial switches and PDUs)</td></tr>
+          <tr><td class="mono">connected-stays.rule.ts</td><td>It has any connection and would leave its rack (another rack, floating, or in from floating)</td></tr>
+          <tr><td class="mono">fits-rack.rule.ts</td><td>It runs past the top or bottom</td></tr>
+          <tr><td class="mono">slot-free.rule.ts</td><td>Any U is taken on that face (full-depth items take both)</td></tr>
+          <tr><td class="mono">rack-space.rule.ts</td><td>Source or target U belongs to a project where you're below Developer, or no project owns it and you're not SysAdmin</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>Moves inside the same rack are fine even when the item is cabled.</li>
+          <li>Rule messages say what's wrong in plain words: "That space belongs to another project." "That space isn't assigned to your project." They never name a role.</li>
+          <li>Each move shows a 10-second Undo toast. Two people moving the same item: the second gets 409 and the view refreshes.</li>
+          <li><b>Office switch to another room:</b> [Cancel] [Disconnect all, move switch alone] [Move with its N devices]. The switch also has a "Disconnect all devices" action.</li>
+          <li>Rack items show only the name. Model, ports and everything else open in the drawer on click.</li>
+          <li>Touch and keyboard users get a "Move…" form that runs the same rules.</li>
+        </ul>
+      </section>
+
+      <section id="p-screens">
+        <h2>Screens</h2>
+        <ul>
+          <li><b>Sign in:</b> its own page before anything else. Calls your API's login and keeps the same JWT your system uses. A 401 anywhere brings you back here and then to the page you were on.</li>
+          <li><b>Shell:</b> the top bar shows your name and avatar only, never your roles. A menu on the left that stays put while the page scrolls. It collapses to an icon rail (remembered per browser). On phones it's an icon rail that opens over the page.</li>
+          <li><b>Sites &amp; racks:</b> site tabs, room chips, rack elevations (front / rear, 0U PDU strip, owned space). Rack names are big and centered. Items show only their name.</li>
+          <li><b>Floating devices:</b> its own page: devices not in a rack and not on an office switch. "Put in a rack" opens the racks with the device in a tray at the top, ready to drag. "Type a position…" is the form fallback.</li>
+          <li><b>Office room:</b> each office switch with a list of what's connected. Storage rooms show both racks and office switches.</li>
+          <li><b>Device page:</b> placement, project, owner, centers, networks, tags, claimed time, Mandalab ID; ports with network name, MAC annotation and switch + port #; outlets; serial port.</li>
+          <li><b>Switch page:</b> a faceplate with odd ports on top and even below, each empty / connected / restricted, plus a port map table. <b>PDU page:</b> an outlet map.</li>
+          <li><b>Devices:</b> search over name, description, IP, MAC, MAC annotation, tag, network and Mandalab ID. Filters for site, room, project, center, tag, network, kind, hardware model, placement and connected. Filters live in the URL. Bulk edit.</li>
+          <li><b>Hardware models:</b> one catalog for devices, switches and PDUs. Create devices from a model or from scratch.</li>
+          <li><b>Edit device / switch:</b> name, description, project, centers and tags. The tag box lists existing tags and has a "New tag" field; your API creates new tags on save.</li>
+          <li><b>Dashboard</b> (your projects): devices, rack space used vs free, free switch ports, free PDU outlets, unconnected devices, devices per network, recently claimed.</li>
+          <li><b>Permissions</b> (in the menu when you're Admin on at least one project): pick a project, see its users and LDAP groups with their roles, add or remove them. Your API saves and checks every change.</li>
+          <li><b>Admin</b> (SysAdmin only, in the menu): rooms, racks and rack space. It uses the same endpoints as everything else.</li>
+        </ul>
+      </section>
+
+      <section id="p-api">
+        <h2>SimBox API</h2>
+        <p>Only for the new tables and composed views. All of it sits behind the JWT forward guard, except sign-in. The full list, with bodies and error codes, is in <code>docs/api-routes.md</code>.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Path</th><th>Who</th></tr></thead><tbody>
+          <tr><td class="mono">POST</td><td class="mono">/api/auth/login · /api/auth/logout</td><td>Sign in / out through SIMS. Login is the only public route.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/me</td><td>Anyone. Your name only, never roles.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/capabilities</td><td>Anyone. What you may create, from your <code>me</code> + the config.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/reference</td><td>Anyone. Sites, projects, centers, networks, tags (for filters and forms).</td></tr>
+          <tr><td class="mono">GET · POST</td><td class="mono">/api/sites</td><td>Read: anyone. Create: SysAdmin by default.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/sites/:siteId/rooms</td><td>Anyone</td></tr>
+          <tr><td class="mono">POST · PATCH · DELETE</td><td class="mono">/api/rooms[/:id]</td><td>Per room type in the config. Delete only when empty.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/rooms · /api/rooms/:id/view</td><td>Anyone. The view = racks (as rack views) + office switches with what's plugged in.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/rooms/:roomId/racks · /api/racks</td><td>Anyone</td></tr>
+          <tr><td class="mono">POST · PATCH · DELETE</td><td class="mono">/api/racks[/:id]</td><td>SysAdmin by default. Delete only when empty.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/racks/:id/view</td><td>Anyone. Rack + positions + items as <code>Viewable</code> + rack space as mine / reserved.</td></tr>
+          <tr><td class="mono">POST · PATCH · DELETE</td><td class="mono">/api/rack-elevations[/:id]</td><td>Place, move (with <code>version</code>), take out. Runs the move rules.</td></tr>
+          <tr><td class="mono">GET · POST · PATCH · DELETE</td><td class="mono">/api/rack-space[/:id]</td><td>SysAdmin. The only responses that include <code>projectId</code>.</td></tr>
+          <tr><td class="mono">GET · POST · PATCH · DELETE</td><td class="mono">/api/hardware-models[/:id]</td><td>Read: anyone. Write: Developer+. Delete only when unused.</td></tr>
+          <tr><td class="mono">GET · PATCH</td><td class="mono">/api/items/:kind/:id</td><td>Details for the drawer: item, place, model, related items. Edit: rights per kind; SIMS decides.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/devices/floating</td><td>Anyone. Your API's unconnected devices minus racked ones.</td></tr>
+          <tr><td class="mono">POST · PATCH</td><td class="mono">/api/devices · /api/devices/bulk</td><td>Create (Developer+ on the project), bulk edit (edit rights on each).</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/devices/:id/connect-options</td><td>Free switch ports this device's port may use.</td></tr>
+          <tr><td class="mono">POST · DELETE</td><td class="mono">/api/connections</td><td>Plug / unplug a device port. Passed to your API.</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/office-switches[/:id/move · /:id/disconnect-all]</td><td>Create in an office / storage room, move with its devices or disconnect first, unplug all.</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/infrastructure/:kind</td><td>SysAdmin. DC switch, serial switch or PDU, optionally straight into a rack.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/search</td><td>Anyone. Your API's search plus placement from SimBox.</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/dashboard</td><td>Anyone. Scoped to your projects.</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/tags</td><td>Anyone your API allows. Passed straight to your API.</td></tr>
+          <tr><td class="mono">GET · POST · DELETE</td><td class="mono">/api/projects/:projectId/permissions[/:id]</td><td>Admin on that project. Passed straight to your API; SimBox stores nothing.</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/test/reset</td><td>Only with <code>SIMS_API=fake</code>. Puts the demo lab back; the e2e suite calls it before each scenario.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="p-errors">
+        <h2>API errors</h2>
+        <p>Both APIs answer errors in one shape. SimBox API's exception filter passes your API's status and message through unchanged and adds a request ID.</p>
+        <pre class="code"><code>// packages/contracts/src/api-error.ts
+export interface ApiError {
+  status: number;     // HTTP status. 0 = no response
+  code: string;       // stable id: VERSION_CONFLICT, PRIVATE_DEVICE, …
+  message: string;    // shown to the user as is: plain words, never a role name
+  requestId: string;  // also sent as X-Request-Id and written to the server log
+  fields?: { field: string; message: string }[];   // 400 / 422 only
+}</code></pre>
+        <h3>Where an error shows up</h3>
+        <div class="err-demo">
+          <figure>
+            <figcaption><b>1 · In a form.</b> A red box above the buttons. The form stays open and nothing typed is lost.</figcaption>
+            <div class="mock">
+              <div class="mock-field">Project<span class="input">Borealis</span></div>
+              <div class="api-err" role="presentation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>
+                <div><b>Couldn't save</b><p>Only the owner can release a private device from its project.</p>
+                  <details class="err-details"><summary>Details for support</summary><dl><div><dt>Status</dt><dd>403 Forbidden</dd></div><div><dt>Code</dt><dd>PRIVATE_DEVICE</dd></div><div><dt>Request</dt><dd>PATCH /devices/d1</dd></div><div><dt>Request ID</dt><dd>req_7k2m9q4x</dd></div></dl></details></div></div>
+            </div>
+          </figure>
+          <figure>
+            <figcaption><b>2 · A background action</b> (drag, unplug, remove, undo). A red toast. The item snaps back. "Details" opens the request.</figcaption>
+            <div class="mock"><div class="toast bad"><span><b>Couldn't move sim-atlas-03</b>Someone changed this a moment ago. Refresh to get the latest, then try again.</span><span class="btn sm">Details</span></div></div>
+          </figure>
+          <figure>
+            <figcaption><b>3 · A page that can't load.</b> A panel in place of the page, with Try again.</figcaption>
+            <div class="mock"><div class="err-panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>
+              <h1>Couldn't load this site</h1><p>Something went wrong on our side. Nothing was saved. Try again in a moment.</p><span class="btn primary">Try again</span></div></div>
+          </figure>
+        </div>
+        <h3>By status</h3>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Status</th><th>What the user reads</th><th>What the UI does</th></tr></thead><tbody>
+          <tr><td class="mono">400 · 422</td><td>The field's own message, under the field</td><td>Form stays open</td></tr>
+          <tr><td class="mono">401</td><td>Sign-in page: "Your session ended. Sign in again."</td><td>After sign-in, back to the same page</td></tr>
+          <tr><td class="mono">403</td><td>Your API's message, as is</td><td>Nothing changes; form stays open</td></tr>
+          <tr><td class="mono">404</td><td>"That item no longer exists."</td><td>Closes the drawer, refetches the list</td></tr>
+          <tr><td class="mono">409</td><td>"Someone changed this a moment ago. Refresh to get the latest, then try again."</td><td>Refetches the view; a drag snaps back</td></tr>
+          <tr><td class="mono">5xx · no response</td><td>"Something went wrong on our side. Nothing was saved." / "Can't reach SimBox."</td><td>Try again</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>Every error has <b>Details for support</b>: status, code, request and request ID, with a Copy button. Support finds the request in the log by its ID.</li>
+          <li>Rule checks SimBox can make before calling (rack space, collisions) show in plain words under the form or as the drag hint, not as an error box.</li>
+          <li>Try it in the prototype: in the Blueprint bar set <b>Next API call</b> to a failure, then drag a device, save a form or open a page. One real refusal is built in: edit <span class="mono">sim-atlas-01</span> and change its project. It's private and you're not its owner, so your API says no.</li>
+        </ul>
+      </section>
+
+      <section id="p-contract">
+        <h2>Your API contract</h2>
+        <p>What SimBox needs from your API (SIMS), split into small interfaces. We assume none of the endpoints exist yet, so SimBox never guesses a URL:</p>
+        <ul>
+          <li><b>Placeholder clients</b> (<code>apps/api/src/sims-api/clients/</code>): every call is <code>return SIMS_API_CALL(); // what the call is</code>, with a comment above it saying what it sends (always the caller's JWT) and exactly what it expects back. Until your team swaps in the real call, it answers <code>501 SIMS_API_NOT_WIRED</code>.</li>
+          <li><b>Fake SIMS</b> (<code>SIMS_API=fake</code>): an in-memory SIMS with this prototype's demo lab and the same visibility and refusals. Used for the local demo, the tests and the e2e suite.</li>
+        </ul>
+        <pre class="code"><code>// packages/contracts/src/sims-api/*.ts
+export interface AuthApi              { login(userName, password): Promise&lt;Session&gt;; logout(): Promise&lt;void&gt; }   // your JWT
+export interface IdentityApi          { me(): Promise&lt;SimsUser&gt; }   // { userName, displayName, isSysAdmin, projectRoles: { projectId, role }[] }
+export interface ItemsApi             { getByIds(kind: ObjectKind, ids: string[]): Promise&lt;Viewable&lt;Item&gt;[]&gt; }
+export interface SearchApi            { search(q: SimsSearchQuery): Promise&lt;Page&lt;Item&gt;&gt; }          // never returns restricted items
+export interface DevicesApi           { create(i: CreateDevice): Promise&lt;DeviceItem&gt;;
+                                        update(id, p: UpdateDevice): Promise&lt;DeviceItem&gt;;
+                                        bulkUpdate(ids, p: BulkDevicePatch): Promise&lt;BulkResult&gt;;
+                                        listNotOnOfficeSwitch(): Promise&lt;DeviceItem[]&gt; }
+export interface ConnectionsApi       { connect(l: PortLink): Promise&lt;void&gt;; disconnect(l: PortLink): Promise&lt;void&gt; }
+export interface OfficeSwitchesApi    { listByRoom(roomId): Promise&lt;OfficeSwitchItem[]&gt;;
+                                        create(i: CreateOfficeSwitch): Promise&lt;OfficeSwitchItem&gt;;     // creates all ports
+                                        update(id, p: UpdateSwitch): Promise&lt;OfficeSwitchItem&gt;;
+                                        moveToRoom(id, roomId, mode: 'withDevices' | 'disconnectFirst'): Promise&lt;void&gt;;
+                                        disconnectAll(id): Promise&lt;void&gt; }
+export interface InfrastructureApi    { createDcSwitch(i); createSerialSwitch(i); createPdu(i);                  // creates ports / outlets
+                                        update(kind, id, p: UpdateSwitch): Promise&lt;Item&gt; }
+export interface SitesApi             { list(): Promise&lt;Site[]&gt;; create(name): Promise&lt;Site&gt; }
+export interface ReferenceApi         { projects(); centers(); networks(); tags() }
+export interface TagsApi              { create(name): Promise&lt;Tag&gt; }                                  // from the tag box
+export interface ProjectAccessApi     { list(projectId); add(projectId, e: NewProjectAccessEntry); remove(projectId, entryId) }   // your API checks Admin
+export interface HardwareModelUsageApi{ countByModel(modelIds: string[]): Promise&lt;Record&lt;string, number&gt;&gt; }   // "in use" on the models page</code></pre>
+      </section>
+
+      <section id="p-code">
+        <h2>Code layout</h2>
+        <pre class="code"><code>simbox/
+  packages/contracts/src/        enums.ts · viewable.ts · api-error.ts · items/ · dto/ · sims-api/*.ts · rules/ (messages, rack geometry)
+  apps/api/src/
+    config/                      creation-rules.config.ts · app.config.ts
+    auth/                        jwt-forward.guard.ts · current-user.decorator.ts
+    sims-api/clients/            one placeholder client per interface: SIMS_API_CALL() + what it sends and expects
+    sims-api/fake/               in-memory SIMS with the demo lab (SIMS_API=fake)
+    access/                      creation.policy.ts · rack-space.policy.ts · role.util.ts
+    object-kinds/                object-kind.registry.ts   (rack-able? connection counter? per kind)
+    rooms/                       room.entity.ts · rooms.controller.ts · rooms.service.ts · dto/
+    racks/                       rack.entity.ts · racks.controller.ts · racks.service.ts · rack-view.composer.ts
+    rack-elevations/             rack-elevation.entity.ts · …service.ts · rules/*.rule.ts · rules/index.ts
+    rack-space/                  rack-slot-ownership.entity.ts · …
+    hardware-models/             hardware-model.entity.ts · …
+    project-access/              controller only: passes through to ProjectAccessApi (no table)
+    common/                      api-error.filter.ts  (one ApiError shape; keeps your API's status + message)
+    dashboard/widgets/           one provider per widget
+    migrations/                  SimBox tables only (same files run on SQLite and MSSQL); optional FKs to your Site / Project
+    demo/                        demo ids + SimBox rows of the demo lab · seed.cli.ts
+    testing/                     POST /api/test/reset (fake mode only)
+  apps/web/src/
+    theme/                       palette.ts · theme.ts
+    brand/                       Logo.tsx  (svg cube; face colors come from palette)
+    app/                         router.tsx · providers.tsx · layout/ (AppShell.tsx · SideNav.tsx · TopBar.tsx)
+    auth/                        LoginPage.tsx · RequireAuth.tsx · useSession.ts  (401 → login → back)
+    api/                         http.ts · api-error.ts · one hooks file per resource
+    ui/                          icons.tsx · ApiErrorAlert.tsx · ErrorPanel.tsx · errorToast.ts · TagPicker.tsx
+    capabilities/                useCapabilities.ts · Can.tsx
+    object-kinds/                registry.tsx  (icon, colors, detail page per kind; fallback for unknown kinds)
+    features/
+      sites/ rooms/ racks/ (RackElevation.tsx · RackUnit.tsx · useRackDrag.ts · MoveForm.tsx)
+      floating/ devices/ switches/ pdus/ office/ hardware-models/ search/ bulk-edit/ dashboard/widgets/ permissions/ admin/
+  e2e/                           behave + Playwright (Python); runs in a real browser
+    features/*.feature           behavior in plain English: sign in, menu, racks, floating, tags, API errors, no role names
+    features/steps/              one file per area; steps call page objects only
+    features/support/pages/      page objects: the only code that knows the markup
+    features/support/failures.py "next API call fails": the prototype's menu, or page.route on the real app
+  docs/api-routes.md             every SimBox API route, who may call it, its errors</code></pre>
+        <ul>
+          <li><b>Single responsibility:</b> one entity, rule, widget or client per file. Files stay small.</li>
+          <li><b>Open / closed:</b> a new object kind = one enum value + one registry entry on each side. A new move rule = one file added to <code>rules/index.ts</code>.</li>
+          <li><b>Liskov:</b> every kind that can go in a rack implements <code>Rackable</code> (id, kind, uHeight, isFullDepth, connectionCount).</li>
+          <li><b>Interface segregation:</b> your API is split into the small interfaces above, so each service depends only on what it uses.</li>
+          <li><b>Dependency inversion:</b> services take interfaces through Nest injection tokens. The <code>SIMS_API_CALL()</code> clients are one implementation; the fake SIMS is the other (demo, tests, e2e).</li>
+          <li><b>End-to-end tests:</b> features describe what a person sees, not the markup. A markup change means one page-object fix; features and steps stay. The same suite runs against this prototype and the real app.</li>
+        </ul>
+      </section>
+
+      <section id="p-theme">
+        <h2>Theme</h2>
+        <p>Three colors, set as consts in one file. Only developers change them; there is no setting for users. Light and dark are both worked out from these three. Users get one control: the Light / Dark switch in the top bar, remembered per browser.</p>
+        <pre class="code"><code>// apps/web/src/theme/palette.ts: the only place brand colors live
+export const palette = {
+  color1: '#1d6b74', // primary: buttons, links, devices
+  color2: '#b8692a', // secondary: your rack space, PDUs, office gear
+  color3: '#4a55a8', // tertiary: DC and serial switches
+} as const;</code></pre>
+      </section>
+
+      <section id="p-phases">
+        <h2>Build phases</h2>
+        <ul>
+          <li><b>1 · Scaffold:</b> pnpm monorepo, contracts package, palette, lint and tests.</li>
+          <li><b>2 · SimBox API:</b> entities and migrations, your-API clients, JWT guard, creation policy, move rules, endpoints, unit tests for every rule.</li>
+          <li><b>3 · SimBox web:</b> sign-in page, shell with a collapsible menu, capabilities, API error display, sites and rooms, rack elevation with drag, floating devices page, device / switch / PDU pages, tags, office rooms, search and bulk edit, hardware models, dashboard, permissions, admin, dark mode.</li>
+          <li><b>4 · Your side:</b> the migration on your tables, the endpoints behind the contract (login and tag creation too), the restricted shape, the allowed-tags config.</li>
+          <li><b>5 · QA:</b> point the e2e suite at the real app (seed the demo data, add the <code>page.route</code> failure injector) and run it on every change; walk through as each role, test every move rule, confirm restricted items never leak a name, port or project.</li>
+        </ul>
+        <p><b>Status (v0.5):</b> phases 1–3 are built. From phase 5: the e2e suite passes on the real app, plus a drag-rules matrix test and a "restricted items never leak" test. Still open: phase 4 (your side), the walkthrough as each role, and a CI job.</p>
+      </section>
+
+      <section id="p-ideas">
+        <h2>Ideas, not in scope</h2>
+        <ul>
+          <li>Change log of rack moves and connections</li>
+          <li>"Request access" on a restricted item, sent to its owner</li>
+          <li>Free-port finder when connecting a new device</li>
+          <li>Rack elevation export as SVG or PDF</li>
+          <li>Room usage heatmap</li>
+          <li>Claim / release flow on top of <code>claimedTime</code></li>
+          <li>Bookmarks</li>
+        </ul>
+      </section>
+
+      <section id="p-check">
+        <h2>Assumptions to check</h2>
+        <ul>
+          <li>Edits of DC / serial switches and PDUs need SysAdmin, the same as creating them.</li>
+          <li>Connecting a port only offers switches in the device's room. A floating device can connect only to an office switch, which makes it an office device.</li>
+          <li>Each device has at most one serial port, as in your schema.</li>
+          <li>0U PDUs are placed through a form, not by dragging.</li>
+          <li>Creating an office switch records you as its <code>Owner</code>.</li>
+          <li>Your API has a login endpoint that returns (or sets) the same JWT your system already uses.</li>
+          <li>Your API's error messages are fit to show users as is, and don't name roles. If not, SimBox maps codes to its own text.</li>
+          <li>Anyone who can edit a device or switch may create a new tag. If tag creation is limited, the "New tag" field only shows for people who may use it.</li>
+          <li>Switches can carry tags like devices. If not, your migration adds the same tag join for switches.</li>
+          <li>The Permissions page lists only projects where you're Admin (SysAdmin: all). You can't remove your own entry there. Roles you can give: Viewer, Developer, Admin.</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
