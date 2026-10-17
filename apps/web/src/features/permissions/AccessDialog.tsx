@@ -1,12 +1,13 @@
 import { AccessObjectType, type Project, Role } from '@simbox/contracts';
 import { z } from 'zod';
-import { useAddPermission } from '../../api/permissions.api';
+import { useAddPermission } from '../../api/permissions.queries';
 import { DialogForm } from '../../ui/DialogForm';
-import { SelectField, TextField } from '../../ui/fields';
+import { SelectField, TextField, FieldRow } from '../../ui/fields';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm } from '../../ui/useZodForm';
 import { ACCESS_KIND_LABEL, GRANTABLE_ROLES, roleLabel } from './accessLabels';
+import { Callout } from '../../ui/layout';
 
 const schema = z.object({
   objectName: text.required('Enter a user name or LDAP group.'),
@@ -51,7 +52,7 @@ export function AccessDialog({ project, onClose }: { project: Project; onClose: 
         placeholder="dana.r or lab-atlas-devs"
         {...form.register('objectName')}
       />
-      <div className="row2">
+      <FieldRow>
         <SelectField label="Kind" {...form.register('objectType')}>
           {Object.entries(ACCESS_KIND_LABEL).map(([v, l]) => (
             <option key={v} value={v}>
@@ -66,11 +67,11 @@ export function AccessDialog({ project, onClose }: { project: Project; onClose: 
             </option>
           ))}
         </SelectField>
-      </div>
-      <p className="callout">
+      </FieldRow>
+      <Callout>
         Viewer sees the project&apos;s devices. Developer can also create, edit and move them. Admin can also manage
         this list.
-      </p>
+      </Callout>
     </DialogForm>
   );
 }

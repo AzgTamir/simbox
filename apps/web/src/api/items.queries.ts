@@ -3,12 +3,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http } from './http';
 import { invalidateLab } from './invalidate';
 import { keys } from './keys';
+import { visibleTabPollingOptions } from './visibleTabPolling';
 
 /** Lists that show item names, tags or projects. The drawer itself gets the saved answer directly. */
 const VIEWS_OF_ITEMS = ['room-view', 'floating', 'search', 'dashboard'];
 
+export const fetchItemDetail = (kind: ObjectKind | string, id: string) =>
+  http.get<ItemDetailDto>(`/items/${kind}/${id}`);
+
+/** One item, as the drawer shows it. Cached data shows at once; it reloads on open, on focus and every 30 s. */
 export const useItemDetail = (kind: ObjectKind | string, id: string) =>
-  useQuery({ queryKey: keys.item(kind, id), queryFn: () => http.get<ItemDetailDto>(`/items/${kind}/${id}`) });
+  useQuery({ queryKey: keys.item(kind, id), queryFn: () => fetchItemDetail(kind, id), ...visibleTabPollingOptions });
 
 /** Saves the edit form. The drawer shows the answer at once; everything else reloads. */
 export function useUpdateItem() {

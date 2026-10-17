@@ -1,4 +1,5 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { createContextWithRequiredProvider } from '../../ui/createContextWithRequiredProvider';
 import { type PlaceSubject } from '../racks/subject';
 
 interface CarryApi {
@@ -10,18 +11,14 @@ interface CarryApi {
   placed: (id: string) => void;
 }
 
-const CarryContext = createContext<CarryApi | null>(null);
+const [CarryContext, useCarry] = createContextWithRequiredProvider<CarryApi>('useCarry', 'CarryProvider');
+
+export { useCarry };
 
 export function CarryProvider({ children }: { children: ReactNode }) {
   const [subject, setSubject] = useState<PlaceSubject | null>(null);
   const cancel = useCallback(() => setSubject(null), []);
   const placed = useCallback((id: string) => setSubject((s) => (s?.id === id ? null : s)), []);
   const api = useMemo(() => ({ subject, start: setSubject, cancel, placed }), [subject, cancel, placed]);
-  return <CarryContext.Provider value={api}>{children}</CarryContext.Provider>;
-}
-
-export function useCarry(): CarryApi {
-  const ctx = useContext(CarryContext);
-  if (!ctx) throw new Error('useCarry needs <CarryProvider>');
-  return ctx;
+  return <CarryContext value={api}>{children}</CarryContext>;
 }

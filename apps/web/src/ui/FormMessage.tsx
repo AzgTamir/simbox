@@ -1,3 +1,4 @@
+import { FormHelperText } from '@mui/material';
 import { type FieldErrors, type FieldValues } from 'react-hook-form';
 import { type ApiRequestError } from '../api/api-error';
 import { ApiErrorAlert } from './ApiErrorAlert';
@@ -25,9 +26,9 @@ export function FormMessage({
 }) {
   if (problem)
     return (
-      <p className="form-err" role="alert">
+      <FormHelperText error role="alert" sx={{ m: 0, fontSize: 13.5, fontWeight: 600 }}>
         {problem}
-      </p>
+      </FormHelperText>
     );
   if (error) return <ApiErrorAlert title={errorTitle} error={error} />;
   return null;

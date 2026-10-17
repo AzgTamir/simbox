@@ -1,31 +1,25 @@
-/** A small segmented control: one choice out of a few. */
+import { ToggleButton, ToggleButtonGroup } from '@mui/material';
+
+/** A small segmented control: one choice out of a few. Each button says whether it is pressed. Picking the chosen one again still reports it
+ * (the light / dark switch saves the choice that way). */
 export function Seg<T extends string>({
   label,
   value,
   choices,
   onChange,
-  pressed,
 }: {
   label: string;
   value: T;
   choices: { value: T; label: string }[];
   onChange: (v: T) => void;
-  /** Mark the chosen button with aria-pressed (toggle buttons) instead of only a style. */
-  pressed?: boolean;
 }) {
   return (
-    <div className="seg" role="group" aria-label={label}>
+    <ToggleButtonGroup exclusive size="small" aria-label={label} value={value}>
       {choices.map((c) => (
-        <button
-          key={c.value}
-          className={c.value === value ? 'seg-btn on' : 'seg-btn'}
-          type="button"
-          aria-pressed={pressed ? c.value === value : undefined}
-          onClick={() => onChange(c.value)}
-        >
+        <ToggleButton key={c.value} value={c.value} onClick={() => onChange(c.value)}>
           {c.label}
-        </button>
+        </ToggleButton>
       ))}
-    </div>
+    </ToggleButtonGroup>
   );
 }

@@ -10,10 +10,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http } from './http';
 import { invalidateLab } from './invalidate';
 import { keys } from './keys';
+import { visibleTabPollingOptions } from './visibleTabPolling';
 
-/** Devices with no rack and no office switch. The menu shows how many. */
+/** Devices with no rack and no office switch. The menu shows how many. Reloads every 30 s. */
 export const useFloating = () =>
-  useQuery({ queryKey: keys.floating, queryFn: () => http.get<FloatingDeviceDto[]>('/devices/floating') });
+  useQuery({
+    queryKey: keys.floating,
+    queryFn: () => http.get<FloatingDeviceDto[]>('/devices/floating'),
+    ...visibleTabPollingOptions,
+  });
 
 export function useCreateDevice() {
   const qc = useQueryClient();

@@ -1,9 +1,9 @@
 import { ObjectKind } from '@simbox/contracts';
 import { z } from 'zod';
-import { useCreateHardwareModel } from '../../api/hardware-models.api';
+import { useCreateHardwareModel } from '../../api/hardware-models.queries';
 import { ALL_KINDS, kindLabel } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow, FieldGroup, CheckboxField } from '../../ui/fields';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm, whole } from '../../ui/useZodForm';
@@ -62,11 +62,11 @@ export function ModelDialog({ onClose }: { onClose: () => void }) {
       state={submit}
       fieldErrors={form.formState.errors}
     >
-      <div className="row2">
+      <FieldRow>
         <TextField label="Make" maxLength={100} placeholder="Dell" {...form.register('manufacturer')} />
         <TextField label="Model" maxLength={100} placeholder="PowerEdge R660" {...form.register('model')} />
-      </div>
-      <div className="row2">
+      </FieldRow>
+      <FieldRow>
         <SelectField label="Used for" {...form.register('kind')}>
           {ALL_KINDS.map((k) => (
             <option key={k} value={k}>
@@ -75,17 +75,14 @@ export function ModelDialog({ onClose }: { onClose: () => void }) {
           ))}
         </SelectField>
         <NumberField label="Height (U)" min={0} max={10} {...form.register('uHeight')} />
-      </div>
-      <div className="row2">
+      </FieldRow>
+      <FieldRow>
         <NumberField label="Ports" hidden={isPdu} min={0} max={96} {...form.register('portCount')} />
         <NumberField label="Outlets" hidden={!isPdu} min={0} max={96} {...form.register('outletCount')} />
-        <fieldset>
-          <legend>Depth</legend>
-          <label>
-            <input type="checkbox" {...form.register('isFullDepth')} /> Full depth
-          </label>
-        </fieldset>
-      </div>
+        <FieldGroup legend="Depth">
+          <CheckboxField label="Full depth" checked={form.watch('isFullDepth')} {...form.register('isFullDepth')} />
+        </FieldGroup>
+      </FieldRow>
       <TextField label="Description" maxLength={500} {...form.register('description')} />
     </DialogForm>
   );

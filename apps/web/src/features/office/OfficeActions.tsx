@@ -2,6 +2,7 @@ import { type ItemDetailDto } from '@simbox/contracts';
 import { useDialog } from '../../ui/useDialog';
 import { DisconnectAllDialog } from './DisconnectAllDialog';
 import { OfficeMoveDialog } from './OfficeMoveDialog';
+import { Button } from '../../ui/Button';
 
 export interface OfficeSwitchRef {
   id: string;
@@ -40,13 +41,13 @@ export function OfficeButtons({
 }) {
   return (
     <>
-      <button className="btn sm" type="button" onClick={onMove}>
+      <Button small onClick={onMove}>
         Move to room…
-      </button>
+      </Button>
       {connected > 0 && (
-        <button className="btn sm danger" type="button" onClick={onDisconnect}>
+        <Button danger small onClick={onDisconnect}>
           {short ? 'Disconnect all' : 'Disconnect all devices'}
-        </button>
+        </Button>
       )}
     </>
   );

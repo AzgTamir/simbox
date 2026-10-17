@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { usePermissions } from '../../api/permissions.api';
-import { useMe } from '../../api/session.api';
+import { usePermissions } from '../../api/permissions.queries';
+import { useMe } from '../../api/session.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { PageQuery } from '../../ui/PageQuery';
 import { Seg } from '../../ui/Seg';
 import { WorkHead } from '../../ui/WorkHead';
 import { AccessDialog } from './AccessDialog';
 import { AccessTable } from './AccessTable';
+import { Button } from '../../ui/Button';
 
 /** Who can use each project you manage. SIMS stores and checks every change; SimBox stores nothing. */
 export function PermissionsPage() {
@@ -38,12 +39,11 @@ export function PermissionsPage() {
                 value={project.id}
                 choices={projects.map((p) => ({ value: p.id, label: p.name }))}
                 onChange={(id) => setParams({ project: id })}
-                pressed
               />
             )}
-            <button className="btn primary" type="button" onClick={() => setAdding(true)}>
+            <Button primary onClick={() => setAdding(true)}>
               + Add user or group
-            </button>
+            </Button>
           </WorkHead>
           <p className="hint">Who can use each project you manage, and with which role.</p>
           <h2 className="sub">{project.name}</h2>

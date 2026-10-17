@@ -1,10 +1,10 @@
 import { type HardwareModelDto, ObjectKind } from '@simbox/contracts';
 import { useId } from 'react';
 import { z } from 'zod';
-import { useBulkEdit } from '../../api/devices.api';
+import { useBulkEdit } from '../../api/devices.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { DialogForm } from '../../ui/DialogForm';
-import { SelectField, TextField } from '../../ui/fields';
+import { SelectField, TextField, FieldRow } from '../../ui/fields';
 import { modelLabel, plural } from '../../ui/format';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { FormProblem, useSubmit } from '../../ui/useSubmit';
@@ -67,7 +67,7 @@ export function BulkEditDialog({
       state={submit}
       fieldErrors={form.formState.errors}
     >
-      <div className="row2">
+      <FieldRow>
         <TextField
           label="Add tag"
           list={listId}
@@ -83,13 +83,13 @@ export function BulkEditDialog({
             </option>
           ))}
         </SelectField>
-      </div>
+      </FieldRow>
       <datalist id={listId}>
         {ref.tags.map((t) => (
           <option key={t.id} value={t.name} />
         ))}
       </datalist>
-      <div className="row2">
+      <FieldRow>
         <SelectField label="Hardware model" {...form.register('modelId')}>
           {KEEP}
           {models
@@ -109,7 +109,7 @@ export function BulkEditDialog({
           ))}
           <option value="none">No project</option>
         </SelectField>
-      </div>
+      </FieldRow>
       <TextField label="Description" maxLength={500} placeholder="Keep as is" {...form.register('description')} />
       <p className="hint">Tags are added to each device. A center replaces the device&apos;s centers.</p>
     </DialogForm>

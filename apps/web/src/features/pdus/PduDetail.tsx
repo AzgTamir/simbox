@@ -1,3 +1,4 @@
+import { TableCell, TableRow } from '@mui/material';
 import { type PduItem } from '@simbox/contracts';
 import { type DetailProps } from '../../object-kinds/registry';
 import { Meta } from '../../ui/Meta';
@@ -41,12 +42,12 @@ export function PduDetail({ detail }: DetailProps) {
         {used.length ? (
           <Table heads={['Outlet', 'Device']}>
             {used.map((o) => (
-              <tr key={o.outletNumber}>
-                <td className="num">{o.outletNumber}</td>
-                <td>
+              <TableRow key={o.outletNumber}>
+                <TableCell className="num">{o.outletNumber}</TableCell>
+                <TableCell>
                   <RelatedLink detail={detail} id={o.deviceId!} />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
           </Table>
         ) : (

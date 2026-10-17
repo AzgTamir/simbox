@@ -1,5 +1,6 @@
 import { type ApiRequestError, errorText, statusLine } from '../api/api-error';
 import { useToast } from './toasts/ToastProvider';
+import { Button } from './Button';
 
 /** Status, code, request and request id, with a Copy button. Support finds the request in the log by its id. */
 export function ErrorDetails({ error, open }: { error: ApiRequestError; open?: boolean }) {
@@ -36,9 +37,9 @@ export function ErrorDetails({ error, open }: { error: ApiRequestError; open?: b
           <dd>{error.requestId}</dd>
         </div>
       </dl>
-      <button className="btn sm" type="button" onClick={copy}>
+      <Button small onClick={copy}>
         Copy details
-      </button>
+      </Button>
     </details>
   );
 }

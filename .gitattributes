@@ -1,0 +1,2 @@
+# The image's entrypoint script runs under /bin/sh in Linux; CRLF would break it.
+deploy/nginx/*.sh text eol=lf

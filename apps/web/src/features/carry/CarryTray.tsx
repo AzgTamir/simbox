@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { Icon } from '../../ui/icons';
 import { MoveDialog } from '../racks/MoveDialog';
 import { useRackDnd } from '../racks/RackDnd';
-import { type DragData } from '../racks/useRackDrag';
+import { type DraggedSubjectPayload } from '../racks/useRackDrag';
 import { useCarry } from './CarryProvider';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 
 /** "Putting a device in a rack": the device waits here until you drag it into a rack. */
 export function CarryTray({ roomHasRacks, roomId }: { roomHasRacks: boolean; roomId?: string }) {
@@ -12,7 +14,7 @@ export function CarryTray({ roomHasRacks, roomId }: { roomHasRacks: boolean; roo
   const s = carry.subject;
   const [typing, setTyping] = useState(false);
   const { draggingId } = useRackDnd();
-  const data: DragData | undefined = s ? { subject: s } : undefined;
+  const data: DraggedSubjectPayload | undefined = s ? { subject: s } : undefined;
   const { setNodeRef, listeners, attributes } = useDraggable({ id: `carry:${s?.id ?? 'none'}`, data, disabled: !s });
   if (!s) return null;
   return (
@@ -37,14 +39,14 @@ export function CarryTray({ roomHasRacks, roomId }: { roomHasRacks: boolean; roo
       <span className="hint">
         {roomHasRacks ? 'Drag it into a rack below.' : 'Pick a DC or storage room to see its racks.'}
       </span>
-      <span className="tools">
-        <button className="btn sm" type="button" onClick={() => setTyping(true)}>
+      <Tools component="span" sx={{ ml: 'auto' }}>
+        <Button small onClick={() => setTyping(true)}>
           Type a position…
-        </button>
-        <button className="btn sm" type="button" onClick={carry.cancel}>
+        </Button>
+        <Button small onClick={carry.cancel}>
           Cancel
-        </button>
-      </span>
+        </Button>
+      </Tools>
       {typing && <MoveDialog subject={s} onClose={() => setTyping(false)} preferRoomId={roomId} />}
     </div>
   );

@@ -2,7 +2,7 @@ import { onSessionEnded } from '../auth/sessionEvents';
 import { setToken } from '../auth/token';
 import { json, stubFetch } from '../test/renderWithLab';
 import { ApiRequestError, StatusMessages } from './api-error';
-import { http, request } from './http';
+import { apiBase, http, request } from './http';
 
 describe('http', () => {
   it('sends the token and the query, and reads JSON', async () => {
@@ -60,5 +60,28 @@ describe('http', () => {
   it('returns nothing for 204', async () => {
     stubFetch(new Response(null, { status: 204 }));
     await expect(http.delete('/rooms/r1')).resolves.toBeUndefined();
+  });
+});
+
+describe('API base', () => {
+  afterEach(() => {
+    delete window.__SIMBOX_CONFIG__;
+    vi.resetModules();
+  });
+
+  it('is /api unless /config.js says otherwise', async () => {
+    expect((await import('./http')).API_BASE).toBe('/api');
+    vi.resetModules();
+    window.__SIMBOX_CONFIG__ = { apiBaseUrl: 'https://simbox.example.com/api' };
+    expect((await import('./http')).API_BASE).toBe('https://simbox.example.com/api');
+  });
+
+  it('falls back to /api for an empty or blank setting, and drops a trailing slash', () => {
+    expect(apiBase('')).toBe('/api');
+    expect(apiBase('   ')).toBe('/api');
+    expect(apiBase('/')).toBe('/api');
+    expect(apiBase(undefined)).toBe('/api');
+    expect(apiBase('https://simbox.example.com/api/')).toBe('https://simbox.example.com/api');
+    expect(apiBase(' https://simbox.example.com/api// ')).toBe('https://simbox.example.com/api');
   });
 });

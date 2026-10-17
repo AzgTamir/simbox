@@ -3,7 +3,7 @@ import { RackElevation } from './RackElevation';
 import { useRackDnd } from './RackDnd';
 import { RackLegend } from './RackLegend';
 
-/** The room's racks side by side, with a live line that says what a drop would do. */
+/** The room's racks side by side, with a status line that says what a drop would do. */
 export function RackZone({ racks, face }: { racks: RackViewDto[]; face: RackFace }) {
   const { status } = useRackDnd();
   return (

@@ -1,12 +1,13 @@
+import { Badge, Chip, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
-import { useCapabilitiesQuery } from '../../api/capabilities.api';
-import { useFloating } from '../../api/devices.api';
+import { useCapabilitiesQuery } from '../../api/capabilities.queries';
+import { useFloating } from '../../api/devices.queries';
 import { Icon } from '../../ui/icons';
 import { PAGES, resetPage } from '../pages';
 
-/** The menu. A click always loads that page fresh, even the page you're on. */
-export function SideNav({ onNavigate }: { onNavigate: () => void }) {
+/** The menu. A click always loads that page fresh, even the page you're on. Folded, it shows icons only. */
+export function SideNav({ onNavigate, collapsed = false }: { onNavigate: () => void; collapsed?: boolean }) {
   const qc = useQueryClient();
   const caps = useCapabilitiesQuery().data;
   const floating = useFloating().data;
@@ -15,15 +16,16 @@ export function SideNav({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <nav id="nav" aria-label="SimBox">
-      <ul className="nav-list">
+      <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {pages.map((p) => {
           const on = pathname === p.path || pathname.startsWith(`${p.path}/`);
           const count = p.countsFloating ? (floating?.length ?? 0) : 0;
           return (
-            <li key={p.key}>
-              <Link
+            <ListItem key={p.key} disablePadding>
+              <ListItemButton
+                component={Link}
                 to={p.path}
-                className={on ? 'nav-btn on' : 'nav-btn'}
+                selected={on}
                 aria-current={on ? 'page' : undefined}
                 aria-label={count ? `${p.label}, ${count}` : p.label}
                 title={p.label}
@@ -31,15 +33,26 @@ export function SideNav({ onNavigate }: { onNavigate: () => void }) {
                   resetPage(qc, p);
                   onNavigate();
                 }}
+                sx={{ gap: '11px', justifyContent: collapsed ? 'center' : undefined, px: collapsed ? 0 : 1.5 }}
               >
-                <Icon name={p.icon} />
-                <span className="nav-label">{p.label}</span>
-                {count > 0 && <span className="count">{count}</span>}
-              </Link>
-            </li>
+                <ListItemIcon sx={{ minWidth: 0, color: on ? 'primary.main' : 'inherit' }}>
+                  <Badge badgeContent={collapsed ? count : 0} color="secondary" max={999}>
+                    <Icon name={p.icon} />
+                  </Badge>
+                </ListItemIcon>
+                <ListItemText
+                  primary={p.label}
+                  slotProps={{
+                    primary: { className: 'nav-label', noWrap: true, fontSize: 'inherit', fontWeight: 'inherit' },
+                  }}
+                  sx={{ m: 0, display: collapsed ? 'none' : undefined }}
+                />
+                {count > 0 && !collapsed && <Chip size="small" label={count} />}
+              </ListItemButton>
+            </ListItem>
           );
         })}
-      </ul>
+      </List>
     </nav>
   );
 }

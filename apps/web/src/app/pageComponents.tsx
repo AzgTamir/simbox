@@ -1,19 +1,20 @@
 import { type ComponentType } from 'react';
-import { AdminPage } from '../features/admin/AdminPage';
-import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { FloatingPage } from '../features/floating/FloatingPage';
-import { HardwareModelsPage } from '../features/hardware-models/HardwareModelsPage';
-import { PermissionsPage } from '../features/permissions/PermissionsPage';
-import { SearchPage } from '../features/search/SearchPage';
-import { SitesPage } from '../features/sites/SitesPage';
+import { lazyPageReloadingOnFailure } from './lazyPageReloadingOnFailure';
+import { type PageKey } from './pages';
 
-/** What each menu entry in pages.ts draws. Add a page: one entry there, one here. */
-export const PAGE_COMPONENTS: Record<string, ComponentType> = {
-  dashboard: DashboardPage,
-  sites: SitesPage,
-  floating: FloatingPage,
-  search: SearchPage,
-  'hardware-models': HardwareModelsPage,
-  permissions: PermissionsPage,
-  admin: AdminPage,
+/** Each page is its own chunk: it downloads when the page is first opened (AppShell shows a skeleton meanwhile). */
+const page = lazyPageReloadingOnFailure;
+
+/**
+ * What each menu entry in pages.ts draws. Add a page: one entry there, one here.
+ * Typed by `PageKey`, so a page without a component (or a component without a page) doesn't compile.
+ */
+export const PAGE_COMPONENTS: Record<PageKey, ComponentType> = {
+  dashboard: page(() => import('../features/dashboard/DashboardPage'), 'DashboardPage'),
+  sites: page(() => import('../features/sites/SitesPage'), 'SitesPage'),
+  floating: page(() => import('../features/floating/FloatingPage'), 'FloatingPage'),
+  search: page(() => import('../features/search/SearchPage'), 'SearchPage'),
+  'hardware-models': page(() => import('../features/hardware-models/HardwareModelsPage'), 'HardwareModelsPage'),
+  permissions: page(() => import('../features/permissions/PermissionsPage'), 'PermissionsPage'),
+  admin: page(() => import('../features/admin/AdminPage'), 'AdminPage'),
 };

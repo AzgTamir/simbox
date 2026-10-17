@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useCreateTag } from '../../api/reference.api';
+import { useCreateTag } from '../../api/reference.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { StepFailed } from '../../ui/useSubmit';
 import { resolveTags } from './tagValues';

@@ -1,4 +1,4 @@
-import { initials, modelLabel, nameOf, namesOf, plural, restrictedText } from './format';
+import { formatClockTime, initials, modelLabel, nameOf, namesOf, plural, restrictedText } from './format';
 
 describe('format', () => {
   it('counts words', () => {
@@ -30,5 +30,11 @@ describe('format', () => {
   it('makes avatar letters', () => {
     expect(initials('noa.s')).toBe('NS');
     expect(initials('Noa Shalev')).toBe('NS');
+  });
+
+  it('shows a time as hours and minutes', () => {
+    const text = formatClockTime(new Date(2026, 9, 18, 14, 5, 59).getTime());
+    expect(text).toContain('05');
+    expect(text).not.toContain('59');
   });
 });

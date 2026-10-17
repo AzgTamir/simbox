@@ -26,3 +26,7 @@ export const initials = (name: string): string =>
     .toUpperCase();
 
 export const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name);
+
+/** Hours and minutes in the user's own clock format, e.g. "14:05". */
+export const formatClockTime = (timeMs: number): string =>
+  new Date(timeMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

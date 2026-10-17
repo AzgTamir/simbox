@@ -1,6 +1,6 @@
 import { ObjectKind, RackFace } from '@simbox/contracts';
-import { R01 } from '../../test/fixtures';
-import { placeFailedTitle, placeMessage } from './placeMessage';
+import { ATLAS01_DETAIL, R01 } from '../../test/fixtures';
+import { conflictMessage, placeFailedTitle, placeMessage } from './placeMessage';
 import { type PlaceSubject } from './subject';
 import { placementCall } from './usePlaceItem';
 
@@ -51,5 +51,28 @@ describe('placementCall', () => {
       body: { rackId: 'k1', uPosition: 38, face: RackFace.Front, objectKind: ObjectKind.Device, objectId: 'd3' },
     });
     expect(placementCall({ ...racked, from: null, hardwareModelId: null }, to)).toMatchObject({ body: { uHeight: 2 } });
+  });
+});
+
+describe('conflictMessage', () => {
+  const at = (elevation: PlaceSubject['from']) => ({
+    ...ATLAS01_DETAIL,
+    placement: { ...ATLAS01_DETAIL.placement, elevation, where: 'Haifa Lab · DC-1 · R01 · U40' },
+  });
+
+  it('says where the item is now when someone moved it', () => {
+    const moved = { ...racked.from!, uPosition: 40, version: 2 };
+    expect(conflictMessage(racked, at(moved))).toContain('sim-atlas-03 is now at Haifa Lab · DC-1 · R01 · U40.');
+  });
+
+  it('says when someone took it out of the rack', () => {
+    expect(conflictMessage(racked, at(null))).toContain("sim-atlas-03 isn't in a rack now.");
+  });
+
+  it('says when only a detail changed and the spot is the same', () => {
+    const edited = { ...racked.from!, version: 5 };
+    expect(conflictMessage(racked, at(edited))).toContain(
+      'is still at Haifa Lab · DC-1 · R01 · U40, but it was changed.',
+    );
   });
 });

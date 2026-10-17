@@ -1,10 +1,13 @@
+import { Chip, Stack, TableCell, TableRow } from '@mui/material';
 import { ObjectKind, type OfficeSwitchCardDto } from '@simbox/contracts';
 import { OpenLink, ViewableLink } from '../../object-kinds/OpenLink';
+import { Panel } from '../../ui/layout';
 import { Table } from '../../ui/Table';
 import { useDialog } from '../../ui/useDialog';
 import { DisconnectAllDialog } from './DisconnectAllDialog';
 import { OfficeButtons } from './OfficeActions';
 import { OfficeMoveDialog } from './OfficeMoveDialog';
+import { Tools } from '../../ui/layout';
 
 /** One office switch in its room, with what's plugged into it. */
 export function OfficeSwitchCard({ card, roomId }: { card: OfficeSwitchCardDto; roomId: string }) {
@@ -13,16 +16,14 @@ export function OfficeSwitchCard({ card, roomId }: { card: OfficeSwitchCardDto; 
   const n = card.connected.length;
   const ref = { id: s.id, name: s.name, roomId };
   return (
-    <article className="sw-card">
-      <div className="sw-head">
+    <Panel component="article">
+      <Stack direction="row" flexWrap="wrap" justifyContent="space-between" alignItems="flex-start" gap="10px">
         <div>
-          <OpenLink kind={ObjectKind.OfficeSwitch} id={s.id} name={s.name} className="h" />
-          <p className="muted">{s.ip || 'no IP'}</p>
+          <OpenLink kind={ObjectKind.OfficeSwitch} id={s.id} name={s.name} heading />
+          <p className="muted hint">{s.ip || 'no IP'}</p>
         </div>
-        <div className="tools">
-          <span className="count" title="Ports in use">
-            {n}/{s.portCount}
-          </span>
+        <Tools>
+          <Chip size="small" label={`${n}/${s.portCount}`} title="Ports in use" />
           {card.canEdit && (
             <OfficeButtons
               short
@@ -31,18 +32,18 @@ export function OfficeSwitchCard({ card, roomId }: { card: OfficeSwitchCardDto; 
               onDisconnect={() => dialog.show('disconnect')}
             />
           )}
-        </div>
-      </div>
+        </Tools>
+      </Stack>
       {n ? (
         <Table heads={['Port', 'Device', 'Device port']}>
           {card.connected.map((row) => (
-            <tr key={row.portNumber}>
-              <td className="num">{row.portNumber}</td>
-              <td>
+            <TableRow key={row.portNumber}>
+              <TableCell className="num">{row.portNumber}</TableCell>
+              <TableCell>
                 <ViewableLink item={row.device} />
-              </td>
-              <td className="mono">{row.devicePortName ?? '—'}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="mono">{row.devicePortName ?? '—'}</TableCell>
+            </TableRow>
           ))}
         </Table>
       ) : (
@@ -50,6 +51,6 @@ export function OfficeSwitchCard({ card, roomId }: { card: OfficeSwitchCardDto; 
       )}
       {dialog.open === 'move' && <OfficeMoveDialog sw={ref} connected={n} onClose={dialog.close} />}
       {dialog.open === 'disconnect' && <DisconnectAllDialog sw={ref} connected={n} onClose={dialog.close} />}
-    </article>
+    </Panel>
   );
 }

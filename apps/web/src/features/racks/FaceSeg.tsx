@@ -11,5 +11,5 @@ export const FACE_CHOICES = [
 export const parseFace = (v: string | null): ViewFace => (v === RackFace.Rear ? RackFace.Rear : RackFace.Front);
 
 export function FaceSeg({ value, onChange }: { value: ViewFace; onChange: (f: ViewFace) => void }) {
-  return <Seg label="Rack face" value={value} choices={FACE_CHOICES} onChange={onChange} pressed />;
+  return <Seg label="Rack face" value={value} choices={FACE_CHOICES} onChange={onChange} />;
 }

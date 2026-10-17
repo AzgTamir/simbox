@@ -2,7 +2,7 @@ import { SimBoxMessages } from '@simbox/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { login, logout } from '../api/session.api';
+import { login, logout } from '../api/session.queries';
 import { onSessionEnded } from './sessionEvents';
 import { clearToken, setToken } from './token';
 

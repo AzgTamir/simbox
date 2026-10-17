@@ -1,0 +1,58 @@
+/* Switch and PDU faceplate: ports laid out like the real panel. */
+/* switch faceplate: odd ports on top, even below, like the real panel */
+.faceplate {
+  background: var(--panel-dark);
+  border-radius: 5px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.ports {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 26px);
+  grid-auto-columns: 26px;
+  gap: 5px;
+}
+.port {
+  border: 1.5px solid var(--port-empty);
+  background: transparent;
+  border-radius: 3px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font: 600 9px/1 var(--f-mono);
+  color: var(--plate-ink);
+  padding: 0 0 3px;
+  cursor: default;
+}
+.port.on {
+  background: color-mix(in oklab, var(--c3) 60%, #1a1a1a);
+  border-color: color-mix(in oklab, var(--c3) 80%, #fff);
+  color: var(--on-dark);
+  cursor: pointer;
+  position: relative;
+}
+.port.on::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  margin-left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--link-led);
+}
+.port.restricted {
+  background: repeating-linear-gradient(135deg, var(--plate-hatch-a) 0 3px, var(--plate-hatch-b) 3px 6px);
+  border-color: var(--plate-hatch-line);
+  color: var(--reserved-ink);
+}
+.port.sfp {
+  border-radius: 0;
+  border-width: 2px;
+}
+.k-pdu-plate .port.on {
+  background: color-mix(in oklab, var(--c2) 60%, #1a1a1a);
+  border-color: color-mix(in oklab, var(--c2) 85%, #fff);
+}

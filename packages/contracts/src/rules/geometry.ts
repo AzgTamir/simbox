@@ -1,6 +1,9 @@
+// Placement logic (rack math and the rules that use it) belongs here in contracts and to the API.
+// The API's rules import this file; the web must not copy it. The web's rackGeometry.ts is display-only.
+// A human porting the backend copies this file (see docs/implementing-the-api.md).
 import { RackFace } from '../enums';
 
-/** Rack math shared by the API's rules and the web's drag hints. U1 is at the bottom. */
+/** Rack math used by the API's rules. U1 is at the bottom. */
 
 export const overlaps = (aLow: number, aHeight: number, bLow: number, bHeight: number): boolean =>
   aLow < bLow + bHeight && bLow < aLow + aHeight;

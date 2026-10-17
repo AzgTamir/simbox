@@ -1,3 +1,4 @@
+import { TableCell, TableRow } from '@mui/material';
 import { ObjectKind, type SwitchItem, type SwitchPort } from '@simbox/contracts';
 import { useLab } from '../../capabilities/LabContext';
 import { type DetailProps } from '../../object-kinds/registry';
@@ -58,13 +59,15 @@ export function SwitchDetail({ detail }: DetailProps) {
         {used.length ? (
           <Table heads={['Port', 'Device', 'Device port']}>
             {used.map((p) => (
-              <tr key={p.portNumber}>
-                <td className="num">{p.portNumber}</td>
-                <td>
+              <TableRow key={p.portNumber}>
+                <TableCell className="num">{p.portNumber}</TableCell>
+                <TableCell>
                   <RelatedLink detail={detail} id={p.link!.deviceId} />
-                </td>
-                <td className="mono">{detail.related[p.link!.deviceId]?.access === 'full' ? farPort(p) : '—'}</td>
-              </tr>
+                </TableCell>
+                <TableCell className="mono">
+                  {detail.related[p.link!.deviceId]?.access === 'full' ? farPort(p) : '—'}
+                </TableCell>
+              </TableRow>
             ))}
           </Table>
         ) : (

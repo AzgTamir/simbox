@@ -2,9 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+  type ValidatePlacementRequest,
   type Item,
   type PlaceItemRequest,
+  type PlacementValidationDto,
   type RackElevationDto,
+  RackFace,
+  RuleMessages,
   type SimsUser,
   SimBoxMessages,
   type Viewable,
@@ -21,6 +25,7 @@ import { type PlacementContext, type PlacementSpot } from './placement-context';
 import { PlacementContextBuilder } from './placement-context.builder';
 import { assertFaceFits, spotOf } from './placement-spot';
 import { firstFailure } from './rules';
+import { itemVisibleRule } from './rules/item-visible.rule';
 
 /** Put in a rack, move, take out. Every change runs the placement rules and the optimistic lock. */
 @Injectable()
@@ -39,10 +44,38 @@ export class RackElevationsService {
     to: PlacementSpot,
     requestedHeight?: number,
   ): Promise<PlacementContext> {
-    if (!this.kinds.get(item.data.kind).rackable) throw Errors.ruleBlocked(SimBoxMessages.notAllowed);
+    const early = this.findRefusalReasonFromItemAlone(item);
+    if (early !== null) throw Errors.ruleBlocked(early);
     const ctx = await this.contexts.build({ user, item, from: null, to, requestedHeight });
     this.assertRules(ctx);
     return ctx;
+  }
+
+  /**
+   * Read-only "could it go there?". Runs the same rules as place / move and answers with the validation result
+   * instead of an error. Unknown item or rack still answer 404, a restricted item is just refused (`notVisible`).
+   */
+  async validatePlacement(user: SimsUser, body: ValidatePlacementRequest): Promise<PlacementValidationDto> {
+    const item = await this.loader.viewable(body.objectKind, body.objectId);
+    const current = await this.elevations.findOneBy({ objectKind: body.objectKind, objectId: body.objectId });
+    // Not for restricted items: "current spot" would tell you where a hidden item is.
+    if (item.access === 'full' && current && current.rackId === body.rackId && current.face === body.face) {
+      const sameU = body.face === RackFace.Side || current.uPosition === body.uPosition;
+      if (sameU) return { ok: false, same: true, reason: RuleMessages.currentSpot };
+    }
+    try {
+      const early = this.findRefusalReasonFromItemAlone(item);
+      if (early !== null) return { ok: false, same: false, reason: early };
+      const to = spotOf(body.rackId, body.uPosition, body.face);
+      const ctx = await this.contexts.build({ user, item, from: current, to, requestedHeight: body.uHeight });
+      const reason = this.findRefusalReason(ctx);
+      return reason === null ? { ok: true } : { ok: false, same: false, reason };
+    } catch (error) {
+      // A spot that makes no sense (no U, wrong face for the height) is an answer here, not a failed request.
+      if (error instanceof ApiException && error.getStatus() === 400)
+        return { ok: false, same: false, reason: error.message };
+      throw error;
+    }
   }
 
   async place(user: SimsUser, body: PlaceItemRequest): Promise<RackElevationDto> {
@@ -107,8 +140,22 @@ export class RackElevationsService {
   }
 
   private assertRules(ctx: PlacementContext): void {
+    const reason = this.findRefusalReason(ctx);
+    if (reason !== null) throw Errors.ruleBlocked(reason);
+  }
+
+  /** The first rule that says no, as its message. Throws 400 when the spot itself is malformed. */
+  private findRefusalReason(ctx: PlacementContext): string | null {
+    // Visibility first: a restricted item must not reveal its height (0U or not) through the face check.
+    const hidden = itemVisibleRule.check(ctx);
+    if (hidden) return hidden;
     assertFaceFits(ctx.to, ctx.height);
-    const failure = firstFailure(ctx);
-    if (failure) throw Errors.ruleBlocked(failure.message);
+    return firstFailure(ctx)?.message ?? null;
+  }
+
+  /** Refusals that depend only on the item, before any spot or height is looked at. Restricted items say nothing about their kind. */
+  private findRefusalReasonFromItemAlone(item: Viewable<Item>): string | null {
+    if (item.access !== 'full') return RuleMessages.notVisible;
+    return this.kinds.get(item.data.kind).rackable ? null : SimBoxMessages.notAllowed;
   }
 }

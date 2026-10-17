@@ -1,7 +1,13 @@
 /** The SimBox cube: one brand color per face, rack slots and LEDs on the front. Colors come from the stylesheet. */
 export function Logo({ size }: { size?: number }) {
   return (
-    <svg className="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false" width={size} height={size}>
+    <svg
+      className="logo"
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+      style={size ? { width: size, height: size } : undefined}
+    >
       <path className="lf-top" d="M16 2 28 9 16 16 4 9Z" />
       <path className="lf-left" d="M4 9 16 16V30L4 23Z" />
       <path className="lf-right" d="M28 9V23L16 30V16Z" />

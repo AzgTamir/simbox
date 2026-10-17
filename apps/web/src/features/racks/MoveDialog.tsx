@@ -1,12 +1,11 @@
 import { RackFace } from '@simbox/contracts';
 import { z } from 'zod';
-import { useRacks } from '../../api/racks.api';
-import { useAllRooms } from '../../api/rooms.api';
-import { toApiError } from '../../api/api-error';
+import { useRacks } from '../../api/racks.queries';
+import { useAllRooms } from '../../api/rooms.queries';
 import { roomHoldsRacks } from '../../object-kinds/kinds';
-import { ApiErrorAlert } from '../../ui/ApiErrorAlert';
 import { AppDialog } from '../../ui/AppDialog';
-import { NumberField, SelectField } from '../../ui/fields';
+import { DialogQuery } from '../../ui/DialogQuery';
+import { NumberField, SelectField, FieldRow } from '../../ui/fields';
 import { FormFoot } from '../../ui/FormFoot';
 import { firstFieldError, FormMessage } from '../../ui/FormMessage';
 import { rackOptionLabel } from '../../ui/labels';
@@ -14,6 +13,7 @@ import { FormProblem, StepFailed, useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm } from '../../ui/useZodForm';
 import { type PlaceSubject } from './subject';
 import { usePlaceItem } from './usePlaceItem';
+import { Callout, FormBody } from '../../ui/layout';
 
 const schema = z.object({
   rackId: text.required('Pick a rack.'),
@@ -34,30 +34,19 @@ export function MoveDialog({
   const racks = useRacks();
   const rooms = useAllRooms();
   const title = `${subject.from ? 'Move' : 'Put in a rack:'} ${subject.name}`;
-  const failed = racks.error ?? rooms.error;
-  if (failed) {
-    return (
-      <AppDialog title={title} onClose={onClose}>
-        <ApiErrorAlert title="Couldn't load the racks" error={toApiError(failed)} />
-      </AppDialog>
-    );
-  }
-  if (!racks.data || !rooms.data) {
-    return (
-      <AppDialog title={title} onClose={onClose}>
-        <p className="loading">Loading…</p>
-      </AppDialog>
-    );
-  }
   return (
-    <MoveForm
-      title={title}
-      subject={subject}
-      onClose={onClose}
-      racks={racks.data}
-      rooms={rooms.data}
-      preferRoomId={preferRoomId}
-    />
+    <DialogQuery title={title} onClose={onClose} queries={[racks, rooms]} what="the racks">
+      {() => (
+        <MoveForm
+          title={title}
+          subject={subject}
+          onClose={onClose}
+          racks={racks.data!}
+          rooms={rooms.data!}
+          preferRoomId={preferRoomId}
+        />
+      )}
+    </DialogQuery>
   );
 }
 
@@ -111,8 +100,8 @@ function MoveForm({
 
   return (
     <AppDialog title={title} onClose={onClose}>
-      <form className="form" noValidate onSubmit={form.handleSubmit(onValid)}>
-        <p className="callout">Now: {now}.</p>
+      <FormBody noValidate onSubmit={form.handleSubmit(onValid)}>
+        <Callout>Now: {now}.</Callout>
         <SelectField label="Rack" {...form.register('rackId')}>
           {usable.map((k) => (
             <option key={k.id} value={k.id}>
@@ -123,13 +112,13 @@ function MoveForm({
         {side ? (
           <p className="hint">0U: it mounts on the side strip.</p>
         ) : (
-          <div className="row2">
+          <FieldRow>
             <NumberField label="Lowest U" min={1} max={60} {...form.register('u')} />
             <SelectField label="Face" {...form.register('face')}>
               <option value={RackFace.Front}>Front</option>
               <option value={RackFace.Rear}>Rear</option>
             </SelectField>
-          </div>
+          </FieldRow>
         )}
         <FormMessage
           problem={firstFieldError(form.formState.errors) ?? submit.problem}
@@ -137,7 +126,7 @@ function MoveForm({
           errorTitle={submit.error?.title}
         />
         <FormFoot submitLabel={from ? 'Move' : 'Put in rack'} onCancel={onClose} busy={submit.busy} />
-      </form>
+      </FormBody>
     </AppDialog>
   );
 }

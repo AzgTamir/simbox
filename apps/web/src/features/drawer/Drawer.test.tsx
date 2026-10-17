@@ -1,9 +1,11 @@
 import { type DeviceItem, type ItemDetailDto, ObjectKind, type UpdateItemRequest } from '@simbox/contracts';
+import { type QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useEffect } from 'react';
+import { act, useEffect } from 'react';
+import { keys } from '../../api/keys';
 import { ATLAS01_DETAIL, REF } from '../../test/fixtures';
-import { renderWithLab, stubApi } from '../../test/renderWithLab';
+import { json, renderWithLab, stubApi } from '../../test/renderWithLab';
 import { CarryProvider } from '../carry/CarryProvider';
 import { Drawer } from './Drawer';
 import { DrawerProvider, useDrawer } from './DrawerProvider';
@@ -16,7 +18,7 @@ function OpenOnMount() {
   return null;
 }
 
-function renderDrawer() {
+function renderDrawer(seed?: Parameters<typeof renderWithLab>[1]) {
   return renderWithLab(
     <DrawerProvider>
       <CarryProvider>
@@ -24,6 +26,7 @@ function renderDrawer() {
         <Drawer />
       </CarryProvider>
     </DrawerProvider>,
+    seed,
   );
 }
 
@@ -74,5 +77,46 @@ describe('Drawer', () => {
     expect(document.querySelector('#drawer')).toBeInTheDocument();
     await waitFor(() => expect(field('Tags')).toHaveTextContent('burn-in'));
     expect(await screen.findByText('sim-atlas-01 saved.')).toBeInTheDocument();
+  });
+
+  it('opens an item seen before with its cached data at once, then refreshes it in the background', async () => {
+    const seed = { seed: (qc: QueryClient) => qc.setQueryData(keys.item(ObjectKind.Device, 'd1'), ATLAS01_DETAIL) };
+    const renamed: ItemDetailDto = {
+      ...ATLAS01_DETAIL,
+      item: { ...(ATLAS01_DETAIL.item as DeviceItem), name: 'sim-atlas-01b' },
+    };
+    stubApi({ '/api/items/device/d1': renamed });
+    renderDrawer(seed);
+    // No skeleton in between: the old copy is on screen on the first render.
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'sim-atlas-01' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'sim-atlas-01b' })).toBeInTheDocument();
+  });
+
+  it('says so when the refresh finds the item gone, instead of keeping the old copy', async () => {
+    const seed = { seed: (qc: QueryClient) => qc.setQueryData(keys.item(ObjectKind.Device, 'd1'), ATLAS01_DETAIL) };
+    stubApi({});
+    renderDrawer(seed);
+    expect(await screen.findByText("Couldn't load sim-atlas-01")).toBeInTheDocument();
+    expect(screen.queryByText('Dell PowerEdge R650')).not.toBeInTheDocument();
+  });
+
+  it('keeps the item on screen when a refresh fails, says so, and drops the notice once a retry works', async () => {
+    const seed = { seed: (qc: QueryClient) => qc.setQueryData(keys.item(ObjectKind.Device, 'd1'), ATLAS01_DETAIL) };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(500, { code: 'INTERNAL', message: 'down' })),
+    );
+    const { qc } = renderDrawer(seed);
+    expect(await screen.findByText(/Couldn't refresh this/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Showing the last data from');
+    expect(field('Hardware model').textContent).toBe('Dell PowerEdge R650');
+
+    stubApi({ '/api/items/device/d1': ATLAS01_DETAIL });
+    await act(async () => {
+      await qc.refetchQueries({ queryKey: keys.item(ObjectKind.Device, 'd1') });
+    });
+    await waitFor(() => expect(screen.queryByText(/Couldn't refresh this/)).not.toBeInTheDocument());
+    expect(field('Hardware model').textContent).toBe('Dell PowerEdge R650');
   });
 });

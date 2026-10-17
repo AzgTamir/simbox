@@ -1,11 +1,11 @@
 import { RoomType } from '@simbox/contracts';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
-import { useCreateRoom } from '../../api/rooms.api';
+import { useCreateRoom } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { roomTypeLabel } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
-import { SelectField, TextField } from '../../ui/fields';
+import { SelectField, TextField, FieldRow } from '../../ui/fields';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm } from '../../ui/useZodForm';
@@ -50,7 +50,7 @@ export function RoomDialog({ onClose, siteId }: { onClose: () => void; siteId?: 
           </option>
         ))}
       </SelectField>
-      <div className="row2">
+      <FieldRow>
         <TextField label="Name" maxLength={100} placeholder="Office 4F" {...form.register('name')} />
         <SelectField label="Type" {...form.register('roomType')}>
           {types.map((t) => (
@@ -59,7 +59,7 @@ export function RoomDialog({ onClose, siteId }: { onClose: () => void; siteId?: 
             </option>
           ))}
         </SelectField>
-      </div>
+      </FieldRow>
     </DialogForm>
   );
 }

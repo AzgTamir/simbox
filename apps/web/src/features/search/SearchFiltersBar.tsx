@@ -1,4 +1,5 @@
 import { type HardwareModelDto, type RoomDto, type SearchFilters } from '@simbox/contracts';
+import { Box, NativeSelect, OutlinedInput } from '@mui/material';
 import { useLab } from '../../capabilities/LabContext';
 import { ALL_KINDS, kindLabel, placementLabel } from '../../object-kinds/kinds';
 import { modelLabel, nameOf } from '../../ui/format';
@@ -19,14 +20,19 @@ function FilterSelect({
   onChange: (k: FilterKey, v: string) => void;
 }) {
   return (
-    <select id={`filter-${k}`} aria-label={label} value={value ?? ''} onChange={(e) => onChange(k, e.target.value)}>
+    <NativeSelect
+      input={<OutlinedInput size="small" />}
+      value={value ?? ''}
+      onChange={(e) => onChange(k, e.target.value)}
+      inputProps={{ id: `filter-${k}`, 'aria-label': label }}
+    >
       <option value="">{label}: any</option>
       {pairs.map(([v, l]) => (
         <option key={v} value={v}>
           {l}
         </option>
       ))}
-    </select>
+    </NativeSelect>
   );
 }
 
@@ -52,15 +58,14 @@ export function SearchFiltersBar({
     <FilterSelect k={k} label={label} value={filters[k]} pairs={pairs} onChange={onFilter} />
   );
   return (
-    <div className="filters">
-      <input
-        className="q"
-        id="filter-q"
-        type="search"
-        aria-label="Search"
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 1 }}>
+      <OutlinedInput
+        size="small"
+        sx={{ gridColumn: '1 / -1' }}
         placeholder="Name, description, IP, MAC, tag, network or Mandalab ID"
         value={q}
         onChange={(e) => onQ(e.target.value)}
+        slotProps={{ input: { id: 'filter-q', type: 'search', 'aria-label': 'Search' } }}
       />
       {select('site', 'Site', refs(ref.sites))}
       {select(
@@ -87,6 +92,6 @@ export function SearchFiltersBar({
         ['yes', 'Has connections'],
         ['no', 'No connections'],
       ])}
-    </div>
+    </Box>
   );
 }

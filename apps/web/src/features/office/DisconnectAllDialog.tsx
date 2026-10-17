@@ -1,5 +1,5 @@
 import { type FormEvent } from 'react';
-import { useDisconnectAll } from '../../api/switches.api';
+import { useDisconnectAll } from '../../api/switches.queries';
 import { DialogForm } from '../../ui/DialogForm';
 import { plural } from '../../ui/format';
 import { useToast } from '../../ui/toasts/ToastProvider';

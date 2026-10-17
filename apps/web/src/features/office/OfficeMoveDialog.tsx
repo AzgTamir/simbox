@@ -1,10 +1,11 @@
 import { type OfficeMoveMode, type RoomDto } from '@simbox/contracts';
 import { useRef } from 'react';
 import { z } from 'zod';
-import { useAllRooms } from '../../api/rooms.api';
-import { useMoveOfficeSwitch } from '../../api/switches.api';
+import { useAllRooms } from '../../api/rooms.queries';
+import { useMoveOfficeSwitch } from '../../api/switches.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { roomHoldsOfficeSwitches } from '../../object-kinds/kinds';
+import { Button } from '../../ui/Button';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
 import { SelectField } from '../../ui/fields';
@@ -14,6 +15,7 @@ import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm } from '../../ui/useZodForm';
 import { type OfficeSwitchRef } from './OfficeActions';
+import { Callout } from '../../ui/layout';
 
 const schema = z.object({ roomId: text.required('Pick a room.') });
 
@@ -72,10 +74,10 @@ function MoveForm({
       onClose();
     });
 
-  const button = (m: OfficeMoveMode, label: string, cls: string) => (
-    <button className={`btn ${cls}`} type="submit" disabled={submit.busy} onClick={() => (mode.current = m)}>
+  const button = (m: OfficeMoveMode, label: string, primary: boolean) => (
+    <Button primary={primary} danger={!primary} type="submit" disabled={submit.busy} onClick={() => (mode.current = m)}>
       {label}
-    </button>
+    </Button>
   );
 
   if (!rooms.length) {
@@ -95,11 +97,11 @@ function MoveForm({
       extraButtons={
         n ? (
           <>
-            {button('disconnectFirst', 'Disconnect all, move switch alone', 'danger')}
-            {button('withDevices', `Move with its ${plural(n, 'device')}`, 'primary')}
+            {button('disconnectFirst', 'Disconnect all, move switch alone', false)}
+            {button('withDevices', `Move with its ${plural(n, 'device')}`, true)}
           </>
         ) : (
-          button('withDevices', 'Move switch', 'primary')
+          button('withDevices', 'Move switch', true)
         )
       }
     >
@@ -111,10 +113,10 @@ function MoveForm({
         ))}
       </SelectField>
       {n > 0 && (
-        <p className="callout">
+        <Callout>
           {plural(n, 'device')} {n === 1 ? 'is' : 'are'} plugged into this switch. They can move with it, or you can
           unplug them all and move the switch alone.
-        </p>
+        </Callout>
       )}
     </DialogForm>
   );

@@ -58,11 +58,27 @@ export function RackElevation({ view, face }: { view: RackViewDto; face: RackFac
 }
 
 function Ghost({ preview, rackHeight }: { preview: DragPreview; rackHeight: number }) {
-  const { hint, lowU, h } = preview;
-  const good = hint.ok || hint.same;
-  const text = hint.ok ? rangeLabel(lowU, h) : hint.reason;
+  const { validationResult, lowU, h } = preview;
+  const kind = validationResult.kind;
+  const good = kind === 'accepted' || kind === 'alreadyHere';
+  // While the API is asked (or can't be), the ghost is neutral: neither green nor red.
+  const neutral = kind === 'pending' || kind === 'unavailable';
+  const text =
+    kind === 'refusedWithReason'
+      ? validationResult.reason
+      : kind === 'alreadyHere'
+        ? 'Current spot'
+        : rangeLabel(lowU, h);
+  const style = neutral
+    ? {
+        ...rangeStyle(rackHeight, lowU, h),
+        borderColor: 'var(--muted)',
+        background: 'transparent',
+        color: 'var(--muted)',
+      }
+    : rangeStyle(rackHeight, lowU, h);
   return (
-    <div className={`ghost ${good ? 'ok' : 'bad'}`} style={rangeStyle(rackHeight, lowU, h)} aria-hidden="true">
+    <div className={`ghost ${good ? 'ok' : 'bad'}`} style={style} aria-hidden="true">
       {text}
     </div>
   );

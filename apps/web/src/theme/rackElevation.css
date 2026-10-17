@@ -1,0 +1,362 @@
+/* One rack unit on screen. Racks are exactly height x --u tall. Drags measure it from the page, so it can change freely. */
+:root {
+  --u: 20px;
+}
+
+/* The rack elevation drawing: frame, rails, items, drop ghost, the carry tray and the legend.
+   These rules are layout geometry worked out from rack math (--u per rack unit), so MUI has no equivalent. */
+/* ---------- racks ---------- */
+.racks {
+  display: flex;
+  gap: 30px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  min-width: 0;
+}
+.rack {
+  margin: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rack-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 0 4px;
+}
+.rack-head b {
+  font: 700 32px/1 var(--f-display);
+  letter-spacing: 0.04em;
+}
+.rack-head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rack-frame {
+  display: grid;
+  grid-template-columns: 30px 200px 18px 24px;
+  height: calc(var(--u) * var(--h));
+  background: var(--rack-frame);
+  border: 6px solid var(--rack-frame);
+  border-radius: 4px;
+  box-sizing: content-box;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+}
+.u-num {
+  height: var(--u);
+  font: 10px/var(--u) var(--f-mono);
+  text-align: right;
+  padding-right: 6px;
+  color: var(--rail-ink);
+}
+.rack-body {
+  position: relative;
+  background-color: var(--rack-bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--u) - 1px),
+    var(--u-line) calc(var(--u) - 1px) var(--u)
+  );
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.band.mine {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--c2) 22%, transparent) 0 3px,
+    transparent 3px 9px
+  );
+}
+.band.other {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--muted) 18%, transparent) 0 3px,
+    transparent 3px 9px
+  );
+}
+.space-col {
+  position: relative;
+  background: var(--rack-frame);
+}
+.bracket {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.bracket span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 8.5px/1 var(--f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.bracket.mine {
+  background: var(--c2);
+  color: var(--on-dark);
+}
+.bracket.other {
+  background: var(--reserved);
+  color: var(--reserved-ink);
+}
+.zero-u {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 3px;
+  background: var(--zero-bg);
+}
+.zero-item {
+  flex: 1;
+  border: 1px solid color-mix(in oklab, var(--c2) 70%, #000);
+  background: color-mix(in oklab, var(--c2) 45%, #1a1a1a);
+  color: var(--on-dark);
+  border-radius: 2px;
+  cursor: pointer;
+  writing-mode: vertical-rl;
+  font: 500 10px/1 var(--f-mono);
+  padding: 6px 0;
+}
+.zero-item.restricted {
+  cursor: not-allowed;
+  background: repeating-linear-gradient(135deg, var(--plate-hatch-a) 0 3px, var(--plate-hatch-b) 3px 6px);
+  border-color: var(--plate-hatch-line);
+  color: var(--reserved-ink);
+}
+.item {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  margin-top: 1px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 7px;
+  overflow: hidden;
+  font: 500 11.5px/1.15 var(--f-mono);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: none;
+  background: color-mix(in oklab, var(--kc) 20%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--kc) 60%, var(--surface));
+}
+.item.can-drag {
+  cursor: grab;
+}
+.item .lbl {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.item-sub {
+  font-size: 10px;
+  line-height: 1.15;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.item.tall {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 20px;
+}
+.item.tall .led {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  margin-top: -3px;
+}
+.item:hover {
+  border-color: var(--kc);
+}
+.item.back {
+  opacity: 0.5;
+  border-style: dashed;
+  cursor: default;
+}
+.item.dragging {
+  opacity: 0.35;
+}
+.k-device {
+  --kc: var(--c1);
+}
+.k-dcSwitch {
+  --kc: var(--c3);
+}
+.k-serialSwitch {
+  --kc: color-mix(in oklab, var(--c3) 55%, var(--c1));
+}
+.k-pdu {
+  --kc: var(--c2);
+}
+.k-officeSwitch {
+  --kc: color-mix(in oklab, var(--c2) 55%, var(--c3));
+}
+.k-unknown {
+  --kc: var(--muted);
+}
+.item.restricted {
+  cursor: not-allowed;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  background: repeating-linear-gradient(135deg, var(--hatch-a) 0 5px, var(--hatch-b) 5px 10px);
+}
+.item.restricted .lbl {
+  font-weight: 600;
+  color: var(--ink);
+}
+.led {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.led.on {
+  background: var(--ok);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ok) 25%, transparent);
+}
+.ghost {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  z-index: 5;
+  pointer-events: none;
+  border: 2px dashed;
+  border-radius: 3px;
+  font: 600 10.5px/1.2 var(--f-body);
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ghost.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ghost.bad {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* "Putting in a rack" tray: sticks to the top of the workspace while you scroll to a rack */
+.carry {
+  position: sticky;
+  top: -22px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  border: 1.5px dashed var(--c1);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.carry .eyebrow {
+  margin: 0;
+}
+.carry-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: grab;
+  font: 500 13px var(--f-mono);
+  touch-action: none;
+  border: 1px solid color-mix(in oklab, var(--c1) 60%, var(--surface));
+  background: color-mix(in oklab, var(--c1) 20%, var(--surface));
+}
+.carry-item .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.carry-item.dragging {
+  opacity: 0.4;
+}
+.drop-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin: 0;
+}
+.drop-msg.bad {
+  color: var(--bad);
+}
+.drop-msg.ok {
+  color: var(--ok);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  align-items: center;
+}
+.legend-led {
+  display: inline-block;
+  vertical-align: 0;
+  margin-right: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  margin-right: 5px;
+  border: 1px solid var(--line);
+}
+.sw-k {
+  background: color-mix(in oklab, var(--kc) 20%, var(--surface));
+  border-color: color-mix(in oklab, var(--kc) 60%, var(--surface)) !important;
+}
+.sw-restricted {
+  background: repeating-linear-gradient(135deg, var(--hatch-a) 0 3px, var(--hatch-b) 3px 6px);
+}
+.sw-mine {
+  background: var(--c2);
+}
+.sw-other {
+  background: var(--reserved);
+}
+
+@media (max-width: 820px) {
+  .carry {
+    top: -18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item {
+    transition:
+      background-color 0.12s,
+      border-color 0.12s,
+      color 0.12s;
+  }
+}

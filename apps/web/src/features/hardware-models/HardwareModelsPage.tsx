@@ -1,7 +1,8 @@
+import { TableCell, TableRow } from '@mui/material';
 import { type HardwareModelDto, ObjectKind } from '@simbox/contracts';
 import { useState } from 'react';
 import { toApiError } from '../../api/api-error';
-import { useDeleteHardwareModel, useHardwareModels } from '../../api/hardware-models.api';
+import { useDeleteHardwareModel, useHardwareModels } from '../../api/hardware-models.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { kindLabel } from '../../object-kinds/kinds';
 import { modelLabel } from '../../ui/format';
@@ -12,6 +13,8 @@ import { useDialog } from '../../ui/useDialog';
 import { WorkHead } from '../../ui/WorkHead';
 import { DeviceDialog } from '../devices/DeviceDialog';
 import { ModelDialog } from './ModelDialog';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 
 /** One catalog for devices, switches and PDUs. */
 export function HardwareModelsPage() {
@@ -24,9 +27,9 @@ export function HardwareModelsPage() {
         <>
           <WorkHead eyebrow="Catalog" title="Hardware models">
             {caps.create.hardwareModel && (
-              <button className="btn primary" type="button" onClick={() => setAdding(true)}>
+              <Button primary onClick={() => setAdding(true)}>
                 + Hardware model
-              </button>
+              </Button>
             )}
           </WorkHead>
           <p className="hint">
@@ -61,37 +64,38 @@ function ModelTable({ models }: { models: HardwareModelDto[] }) {
         empty="No hardware models yet."
       >
         {models.map((m) => (
-          <tr key={m.id}>
-            <td>{m.manufacturer}</td>
-            <td className="mono">{m.model}</td>
-            <td>{kindLabel(m.kind)}</td>
-            <td className="num">{m.uHeight}U</td>
-            <td>{m.isFullDepth ? 'Yes' : 'No'}</td>
-            <td className="num">
+          <TableRow key={m.id}>
+            <TableCell>{m.manufacturer}</TableCell>
+            <TableCell className="mono">{m.model}</TableCell>
+            <TableCell>{kindLabel(m.kind)}</TableCell>
+            <TableCell className="num">{m.uHeight}U</TableCell>
+            <TableCell>{m.isFullDepth ? 'Yes' : 'No'}</TableCell>
+            <TableCell className="num">
               {m.kind === ObjectKind.Pdu ? `${m.outletCount ?? 0} outlets` : `${m.portCount ?? 0} ports`}
-            </td>
-            <td className="num">{m.inUse}</td>
-            <td>
-              <span className="tools">
+            </TableCell>
+            <TableCell className="num">{m.inUse}</TableCell>
+            <TableCell>
+              <Tools component="span">
                 {m.kind === ObjectKind.Device && caps.create.device && (
-                  <button className="btn sm" type="button" onClick={() => dialog.show(m.id)}>
+                  <Button small onClick={() => dialog.show(m.id)}>
                     New device
-                  </button>
+                  </Button>
                 )}
                 {caps.create.hardwareModel && (
-                  <button
-                    className="btn sm danger"
-                    type="button"
+                  <Button
+                    danger
+                    small
+
                     disabled={m.inUse > 0}
                     title={m.inUse > 0 ? 'Only unused hardware models can be deleted' : undefined}
                     onClick={() => void onDelete(m)}
                   >
                     Delete
-                  </button>
+                  </Button>
                 )}
-              </span>
-            </td>
-          </tr>
+              </Tools>
+            </TableCell>
+          </TableRow>
         ))}
       </Table>
       {dialog.open && <DeviceDialog presetModelId={dialog.open} onClose={dialog.close} />}

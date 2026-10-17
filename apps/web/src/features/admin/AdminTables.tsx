@@ -1,12 +1,15 @@
+import { TableCell, TableRow } from '@mui/material';
 import { rangeLabel, type RackDto, type RackSpaceDto, type RoomDto, SimBoxMessages } from '@simbox/contracts';
-import { useDeleteRackSpace } from '../../api/rack-space.api';
-import { useDeleteRack } from '../../api/racks.api';
-import { useDeleteRoom } from '../../api/rooms.api';
+import { useDeleteRackSpace } from '../../api/rack-space.queries';
+import { useDeleteRack } from '../../api/racks.queries';
+import { useDeleteRoom } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { RoomBadge } from '../rooms/RoomBadge';
 import { nameOf } from '../../ui/format';
 import { Table } from '../../ui/Table';
 import { useAdminDelete } from './useAdminDelete';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 
 export function SpaceTable({
   spaces,
@@ -25,19 +28,20 @@ export function SpaceTable({
       {spaces.map((s) => {
         const label = `${nameOf(racks, s.rackId)} ${rangeLabel(s.startU, s.height)}`;
         return (
-          <tr key={s.id}>
-            <td>{nameOf(racks, s.rackId)}</td>
-            <td className="num">{rangeLabel(s.startU, s.height)}</td>
-            <td>{nameOf(ref.projects, s.projectId)}</td>
-            <td>{s.note || '—'}</td>
-            <td>
-              <span className="tools">
-                <button className="btn sm" type="button" onClick={() => onEdit(s)}>
+          <TableRow key={s.id}>
+            <TableCell>{nameOf(racks, s.rackId)}</TableCell>
+            <TableCell className="num">{rangeLabel(s.startU, s.height)}</TableCell>
+            <TableCell>{nameOf(ref.projects, s.projectId)}</TableCell>
+            <TableCell>{s.note || '—'}</TableCell>
+            <TableCell>
+              <Tools component="span">
+                <Button small onClick={() => onEdit(s)}>
                   Edit
-                </button>
-                <button
-                  className="btn sm danger"
-                  type="button"
+                </Button>
+                <Button
+                  danger
+                  small
+
                   onClick={() =>
                     void run(
                       () => del.mutateAsync(s.id),
@@ -47,10 +51,10 @@ export function SpaceTable({
                   }
                 >
                   Delete
-                </button>
-              </span>
-            </td>
-          </tr>
+                </Button>
+              </Tools>
+            </TableCell>
+          </TableRow>
         );
       })}
     </Table>
@@ -64,17 +68,18 @@ export function RoomTable({ rooms }: { rooms: RoomDto[] }) {
   return (
     <Table heads={['Room', 'Site', 'Type', 'Racks', '']} empty="No rooms yet.">
       {rooms.map((r) => (
-        <tr key={r.id}>
-          <td>{r.name}</td>
-          <td>{nameOf(ref.sites, r.siteId)}</td>
-          <td>
+        <TableRow key={r.id}>
+          <TableCell>{r.name}</TableCell>
+          <TableCell>{nameOf(ref.sites, r.siteId)}</TableCell>
+          <TableCell>
             <RoomBadge type={r.roomType} />
-          </td>
-          <td className="num">{r.rackCount}</td>
-          <td>
-            <button
-              className="btn sm danger"
-              type="button"
+          </TableCell>
+          <TableCell className="num">{r.rackCount}</TableCell>
+          <TableCell>
+            <Button
+              danger
+              small
+
               disabled={r.rackCount > 0}
               title={r.rackCount > 0 ? SimBoxMessages.roomNotEmpty : undefined}
               onClick={() =>
@@ -82,9 +87,9 @@ export function RoomTable({ rooms }: { rooms: RoomDto[] }) {
               }
             >
               Delete
-            </button>
-          </td>
-        </tr>
+            </Button>
+          </TableCell>
+        </TableRow>
       ))}
     </Table>
   );
@@ -96,15 +101,16 @@ export function RackTable({ racks, rooms }: { racks: RackDto[]; rooms: RoomDto[]
   return (
     <Table heads={['Rack', 'Room', 'Height', 'Items', '']} empty="No racks yet.">
       {racks.map((k) => (
-        <tr key={k.id}>
-          <td>{k.name}</td>
-          <td>{nameOf(rooms, k.roomId)}</td>
-          <td className="num">{k.uHeight}U</td>
-          <td className="num">{k.itemCount}</td>
-          <td>
-            <button
-              className="btn sm danger"
-              type="button"
+        <TableRow key={k.id}>
+          <TableCell>{k.name}</TableCell>
+          <TableCell>{nameOf(rooms, k.roomId)}</TableCell>
+          <TableCell className="num">{k.uHeight}U</TableCell>
+          <TableCell className="num">{k.itemCount}</TableCell>
+          <TableCell>
+            <Button
+              danger
+              small
+
               disabled={k.itemCount > 0}
               title={k.itemCount > 0 ? SimBoxMessages.rackNotEmpty : undefined}
               onClick={() =>
@@ -116,9 +122,9 @@ export function RackTable({ racks, rooms }: { racks: RackDto[]; rooms: RoomDto[]
               }
             >
               Delete
-            </button>
-          </td>
-        </tr>
+            </Button>
+          </TableCell>
+        </TableRow>
       ))}
     </Table>
   );

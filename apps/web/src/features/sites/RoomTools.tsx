@@ -6,7 +6,9 @@ import { DeviceDialog } from '../devices/DeviceDialog';
 import { InfrastructureDialog, infraKinds } from '../infrastructure/InfrastructureDialog';
 import { OfficeSwitchDialog } from '../office/OfficeSwitchDialog';
 import { FaceSeg, type ViewFace } from '../racks/FaceSeg';
+import { Button } from '../../ui/Button';
 import { RackDialog } from '../racks/RackDialog';
+import { Tools } from '../../ui/layout';
 
 type Create = 'rack' | 'infra' | 'office' | 'device';
 
@@ -25,12 +27,12 @@ export function RoomTools({
   const type = view.room.roomType;
   const racks = roomHoldsRacks(type);
   const btn = (key: Create, label: string, primary?: boolean) => (
-    <button className={primary ? 'btn primary' : 'btn'} type="button" onClick={() => dialog.show(key)}>
+    <Button primary={primary} onClick={() => dialog.show(key)}>
       {label}
-    </button>
+    </Button>
   );
   return (
-    <div className="tools">
+    <Tools>
       {racks && <FaceSeg value={face} onChange={onFace} />}
       {racks && caps.create.rack && btn('rack', '+ Rack')}
       {racks && view.racks.length > 0 && infraKinds(caps).length > 0 && btn('infra', '+ Switch or PDU')}
@@ -40,6 +42,6 @@ export function RoomTools({
       {dialog.open === 'infra' && <InfrastructureDialog racks={view.racks.map((r) => r.rack)} onClose={dialog.close} />}
       {dialog.open === 'office' && <OfficeSwitchDialog roomId={view.room.id} onClose={dialog.close} />}
       {dialog.open === 'device' && <DeviceDialog onClose={dialog.close} />}
-    </div>
+    </Tools>
   );
 }

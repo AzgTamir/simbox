@@ -2,6 +2,7 @@ import {
   type FloatingDeviceDto,
   type ItemDetailDto,
   ObjectKind,
+  type PlaceItemRequest,
   type RackElevationDto,
   type RackFace,
   type RackViewItem,
@@ -30,6 +31,20 @@ export interface PlaceTarget {
   uPosition: number | null;
   face: RackFace;
 }
+
+/** The body for "put this item there" and for "could it go there?": both take the same fields. */
+export const placeItemBody = (
+  s: PlaceSubject,
+  spot: Pick<PlaceTarget, 'rackId' | 'uPosition' | 'face'>,
+): PlaceItemRequest => ({
+  objectKind: s.kind,
+  objectId: s.id,
+  rackId: spot.rackId,
+  uPosition: spot.uPosition,
+  face: spot.face,
+  // Only items without a hardware model send their height. (`|| 1` is a display fallback; the API is authoritative.)
+  ...(s.hardwareModelId ? {} : { uHeight: s.h || 1 }),
+});
 
 export const subjectFromDetail = (d: ItemDetailDto): PlaceSubject => ({
   kind: d.item.kind,

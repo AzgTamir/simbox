@@ -1,16 +1,17 @@
 import { type ConnectOptionsDto, type DeviceItem, type DevicePort } from '@simbox/contracts';
-import { useEffect } from 'react';
+import { type ChangeEvent } from 'react';
 import { z } from 'zod';
-import { useConnect } from '../../api/connections.api';
-import { useConnectOptions } from '../../api/devices.api';
+import { useConnect } from '../../api/connections.queries';
+import { useConnectOptions } from '../../api/devices.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { kindLabel } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
-import { SelectField } from '../../ui/fields';
+import { SelectField, FieldRow } from '../../ui/fields';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { FormProblem, useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm } from '../../ui/useZodForm';
+import { Callout } from '../../ui/layout';
 
 const schema = z.object({
   switchId: text.required('Pick a switch.'),
@@ -54,18 +55,22 @@ function ConnectForm({
   const connect = useConnect();
   const toast = useToast();
   const submit = useSubmit("Couldn't connect");
+  const firstPortOf = (id: string) => String(options.switches.find((s) => s.id === id)?.freePorts[0]?.portNumber ?? '');
   const first = options.switches[0];
   const form = useZodForm(schema, {
     switchId: first?.id ?? '',
-    port: String(first?.freePorts[0]?.portNumber ?? ''),
+    port: firstPortOf(first?.id ?? ''),
     networkId: port.networkId ?? '',
   });
   const switchId = form.watch('switchId');
   const sw = options.switches.find((s) => s.id === switchId);
-  const { setValue } = form;
-  useEffect(() => {
-    setValue('port', String(sw?.freePorts[0]?.portNumber ?? ''));
-  }, [sw, setValue]);
+  const switchField = form.register('switchId');
+  // The port list belongs to the switch: choosing another switch picks that switch's first free port right here,
+  // not in an effect after the fact.
+  const pickSwitch = (e: ChangeEvent<HTMLSelectElement>) => {
+    void switchField.onChange(e);
+    form.setValue('port', firstPortOf(e.target.value));
+  };
 
   const onValid = (v: z.output<typeof schema>) =>
     submit.run(async () => {
@@ -92,20 +97,20 @@ function ConnectForm({
       state={submit}
       fieldErrors={form.formState.errors}
     >
-      <p className="callout">{options.note}</p>
+      <Callout>{options.note}</Callout>
       {options.switches.length === 0 ? (
         <p className="hint">There is no switch in this room to connect to.</p>
       ) : (
         <>
-          <SelectField label="Switch" {...form.register('switchId')}>
+          <SelectField label="Switch" {...switchField} onChange={pickSwitch}>
             {options.switches.map((s) => (
               <option key={s.id} value={s.id}>
                 {`${s.name} · ${kindLabel(s.kind)} · ${s.roomName ?? '—'}`}
               </option>
             ))}
           </SelectField>
-          <div className="row2">
-            <SelectField label="Switch port" {...form.register('port')}>
+          <FieldRow>
+            <SelectField key={switchId} label="Switch port" {...form.register('port')}>
               {(sw?.freePorts ?? []).map((p) => (
                 <option key={p.portNumber} value={String(p.portNumber)}>
                   {`${p.portNumber} · ${p.type.toUpperCase()}`}
@@ -120,7 +125,7 @@ function ConnectForm({
                 </option>
               ))}
             </SelectField>
-          </div>
+          </FieldRow>
         </>
       )}
     </DialogForm>

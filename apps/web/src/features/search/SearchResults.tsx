@@ -1,3 +1,4 @@
+import { Checkbox, Paper } from '@mui/material';
 import { type HardwareModelDto, ObjectKind, type SearchFilters, type SearchResultDto } from '@simbox/contracts';
 import { useState } from 'react';
 import { plural } from '../../ui/format';
@@ -6,6 +7,8 @@ import { BulkEditDialog } from '../bulk-edit/BulkEditDialog';
 import { ResultRow } from './ResultRow';
 import { shareLink } from './searchParams';
 import { ShareLine } from './ShareLine';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 
 /** Results, the link to them, and the selection for bulk edit (devices you can edit only). */
 export function SearchResults({
@@ -34,12 +37,12 @@ export function SearchResults({
   const selectAll = (on: boolean) => setPicked(on ? new Set(editable) : new Set());
 
   const selectAllBox = (
-    <input
-      type="checkbox"
-      aria-label="Select every device you can edit"
+    <Checkbox
+      size="small"
       checked={allOn}
       disabled={!editable.length}
       onChange={(e) => selectAll(e.target.checked)}
+      slotProps={{ input: { 'aria-label': 'Select every device you can edit' } }}
     />
   );
 
@@ -61,17 +64,39 @@ export function SearchResults({
         ))}
       </Table>
       {selected.length > 0 && (
-        <div className="bulkbar">
+        <Paper
+          elevation={0}
+          sx={{
+            position: 'sticky',
+            bottom: 12,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '10px',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            bgcolor: 'text.primary',
+            color: 'background.default',
+            px: '14px',
+            py: '10px',
+            borderRadius: '8px',
+            boxShadow: 'var(--shadow)',
+            '& .MuiButton-root, & .MuiButton-root:hover': {
+              color: 'inherit',
+              borderColor: 'currentColor',
+              backgroundColor: 'transparent',
+            },
+          }}
+        >
           <span>{plural(selected.length, 'device')} selected</span>
-          <span className="tools">
-            <button className="btn sm" type="button" onClick={() => setEditing(true)}>
+          <Tools component="span">
+            <Button small onClick={() => setEditing(true)}>
               Bulk edit…
-            </button>
-            <button className="btn sm" type="button" onClick={() => setPicked(new Set())}>
+            </Button>
+            <Button small onClick={() => setPicked(new Set())}>
               Clear
-            </button>
-          </span>
-        </div>
+            </Button>
+          </Tools>
+        </Paper>
       )}
       {editing && (
         <BulkEditDialog

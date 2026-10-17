@@ -10,5 +10,5 @@ const CHOICES: { value: Scheme; label: string }[] = [
 /** Light or dark: the only look users choose. The three brand colors are fixed in palette.ts. */
 export function SchemeSwitch() {
   const { scheme, setScheme } = useScheme();
-  return <Seg label="Light or dark" value={scheme} choices={CHOICES} onChange={setScheme} pressed />;
+  return <Seg label="Light or dark" value={scheme} choices={CHOICES} onChange={setScheme} />;
 }

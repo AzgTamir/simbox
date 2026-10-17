@@ -5,11 +5,11 @@ import { DrawerProvider } from '../drawer/DrawerProvider';
 import { barTone, Widget } from './Widget';
 
 describe('Widget', () => {
-  it('uses brand colors 2 and 3 for space, outlets and ports', () => {
-    expect(barTone('rack-space')).toBe('c2');
-    expect(barTone('free-outlets')).toBe('c2');
-    expect(barTone('free-ports')).toBe('c3');
-    expect(barTone('devices')).toBe('');
+  it('uses the secondary (brand color 2) and info (color 3) colors for space, outlets and ports', () => {
+    expect(barTone('rack-space')).toBe('secondary');
+    expect(barTone('free-outlets')).toBe('secondary');
+    expect(barTone('free-ports')).toBe('info');
+    expect(barTone('devices')).toBe('primary');
   });
 
   it('draws the big number, bars and list', () => {

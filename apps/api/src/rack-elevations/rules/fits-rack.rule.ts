@@ -6,7 +6,8 @@ export const fitsRackRule: PlacementRule = {
   id: 'fits-rack',
   check: ({ to, toRack, height }) => {
     if (!to || !toRack || to.face === RackFace.Side) return null;
-    return fitsRack(to.uPosition ?? 0, height, toRack.uHeight)
+    // A missing U never fits (same answer as the old `?? 0`, which failed `lowU >= 1`).
+    return to.uPosition !== null && fitsRack(to.uPosition, height, toRack.uHeight)
       ? null
       : RuleMessages.doesntFit(height, toRack.name, toRack.uHeight);
   },

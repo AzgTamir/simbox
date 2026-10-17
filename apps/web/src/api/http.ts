@@ -3,7 +3,14 @@ import { reportSessionEnded } from '../auth/sessionEvents';
 import { getToken } from '../auth/token';
 import { ApiRequestError, userMessage } from './api-error';
 
-export const API_BASE = '/api';
+/** From /config.js at runtime (see index.html); same-origin `/api` when it isn't there. */
+export const API_BASE = apiBase(typeof window === 'undefined' ? undefined : window.__SIMBOX_CONFIG__?.apiBaseUrl);
+
+/** An empty or blank setting means "not set"; a trailing slash is dropped so `${API_BASE}/path` never has `//`. */
+export function apiBase(configured: string | undefined): string {
+  const trimmed = configured?.trim().replace(/\/+$/, '');
+  return trimmed || '/api';
+}
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 type Query = Record<string, string | number | null | undefined>;
@@ -13,6 +20,8 @@ export interface RequestOptions {
   query?: Query;
   /** false for sign-in: a 401 there is a wrong password, not an ended session. */
   session?: boolean;
+  /** Abort the call (a stale placement validation). An aborted call rejects with the browser's AbortError, not an ApiError. */
+  signal?: AbortSignal;
 }
 
 function withQuery(path: string, query?: Query): string {
@@ -57,8 +66,10 @@ export async function request<T>(method: Method, path: string, opts: RequestOpti
       headers,
       credentials: 'include',
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      signal: opts.signal,
     });
-  } catch {
+  } catch (e) {
+    if (opts.signal?.aborted) throw e;
     throw new ApiRequestError({
       status: 0,
       code: 'NO_RESPONSE',

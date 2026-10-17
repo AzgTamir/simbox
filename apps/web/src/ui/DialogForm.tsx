@@ -1,6 +1,7 @@
 import { type FormEventHandler, type ReactNode } from 'react';
 import { type FieldErrors, type FieldValues } from 'react-hook-form';
 import { AppDialog } from './AppDialog';
+import { FormBody } from './layout';
 import { FormFoot } from './FormFoot';
 import { firstFieldError, FormMessage } from './FormMessage';
 import { type useSubmit } from './useSubmit';
@@ -33,13 +34,13 @@ export function DialogForm({
   const problem = (fieldErrors && firstFieldError(fieldErrors)) ?? state.problem;
   return (
     <AppDialog title={title} onClose={onClose}>
-      <form className="form" noValidate onSubmit={onSubmit}>
+      <FormBody noValidate onSubmit={onSubmit}>
         {children}
         <FormMessage problem={problem} error={state.error?.error} errorTitle={state.error?.title} />
         <FormFoot submitLabel={submitLabel} onCancel={onClose} busy={state.busy} danger={danger}>
           {extraButtons}
         </FormFoot>
-      </form>
+      </FormBody>
     </AppDialog>
   );
 }

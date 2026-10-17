@@ -1,14 +1,13 @@
 import { type ObjectKind } from '@simbox/contracts';
-import { useQueryClient } from '@tanstack/react-query';
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { keys } from '../../api/keys';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { createContextWithRequiredProvider } from '../../ui/createContextWithRequiredProvider';
 
 export interface DrawerTarget {
   kind: ObjectKind;
   id: string;
   /** Shown as the title while the item loads. */
   name: string;
-  /** Bumped on every open, so reopening an item loads it again. */
+  /** Bumped on every open, so reopening an item mounts the drawer afresh and reloads it. */
   nonce: number;
 }
 
@@ -18,30 +17,24 @@ interface DrawerApi {
   close: () => void;
 }
 
-const DrawerContext = createContext<DrawerApi | null>(null);
+const [DrawerContext, useDrawer] = createContextWithRequiredProvider<DrawerApi>('useDrawer', 'DrawerProvider');
 
-/** The details panel on the right. Opening an item always loads it fresh. */
+export { useDrawer };
+
+/**
+ * The details panel on the right. Opening an item shows what is cached at once and reloads it in the background
+ * (no "Loading�" flash for an item seen before); the open drawer also reloads on focus and every 30 s.
+ */
 export function DrawerProvider({ children }: { children: ReactNode }) {
-  const qc = useQueryClient();
   const [current, setCurrent] = useState<DrawerTarget | null>(null);
   const nonce = useRef(0);
 
-  const open = useCallback(
-    (kind: ObjectKind, id: string, name: string) => {
-      qc.removeQueries({ queryKey: keys.item(kind, id), exact: true });
-      nonce.current += 1;
-      setCurrent({ kind, id, name, nonce: nonce.current });
-    },
-    [qc],
-  );
+  const open = useCallback((kind: ObjectKind, id: string, name: string) => {
+    nonce.current += 1;
+    setCurrent({ kind, id, name, nonce: nonce.current });
+  }, []);
   const close = useCallback(() => setCurrent(null), []);
 
   const api = useMemo(() => ({ current, open, close }), [current, open, close]);
-  return <DrawerContext.Provider value={api}>{children}</DrawerContext.Provider>;
-}
-
-export function useDrawer(): DrawerApi {
-  const ctx = useContext(DrawerContext);
-  if (!ctx) throw new Error('useDrawer needs <DrawerProvider>');
-  return ctx;
+  return <DrawerContext value={api}>{children}</DrawerContext>;
 }

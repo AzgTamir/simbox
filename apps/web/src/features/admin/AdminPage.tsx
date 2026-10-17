@@ -1,7 +1,7 @@
 import { type RackSpaceDto } from '@simbox/contracts';
-import { useRackSpace } from '../../api/rack-space.api';
-import { useRacks } from '../../api/racks.api';
-import { useAllRooms } from '../../api/rooms.api';
+import { useRackSpace } from '../../api/rack-space.queries';
+import { useRacks } from '../../api/racks.queries';
+import { useAllRooms } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { PageQuery } from '../../ui/PageQuery';
 import { useDialog } from '../../ui/useDialog';
@@ -10,6 +10,7 @@ import { RackDialog } from '../racks/RackDialog';
 import { RoomDialog } from '../rooms/RoomDialog';
 import { SiteDialog } from '../sites/SiteDialog';
 import { RackTable, RoomTable, SpaceTable } from './AdminTables';
+import { Button } from '../../ui/Button';
 import { RackSpaceDialog } from './RackSpaceDialog';
 
 type AdminDialog = 'site' | 'room' | 'rack' | { space: RackSpaceDto | null };
@@ -23,9 +24,9 @@ export function AdminPage() {
   const dialog = useDialog<AdminDialog>();
   const open = dialog.open;
   const btn = (d: AdminDialog, label: string, primary?: boolean) => (
-    <button className={primary ? 'btn primary' : 'btn'} type="button" onClick={() => dialog.show(d)}>
+    <Button primary={primary} onClick={() => dialog.show(d)}>
       {label}
-    </button>
+    </Button>
   );
   return (
     <PageQuery title="lab setup" queries={[space, rooms, racks]}>

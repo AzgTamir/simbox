@@ -1,4 +1,5 @@
 import { type ItemSummary, type ObjectKind, type Viewable } from '@simbox/contracts';
+import { Link } from '@mui/material';
 import { useDrawer } from '../features/drawer/DrawerProvider';
 import { restrictedText } from '../ui/format';
 
@@ -7,22 +8,25 @@ export function OpenLink({
   kind,
   id,
   name,
-  className,
+  heading,
 }: {
   kind: ObjectKind;
   id: string;
   name: string;
-  className?: string;
+  /** The item's name as a card title: display font, ink color. */
+  heading?: boolean;
 }) {
   const { open } = useDrawer();
   return (
-    <button
-      className={`linkish mono${className ? ` ${className}` : ''}`}
+    <Link
+      component="button"
       type="button"
+      underline="hover"
+      sx={heading ? { typography: 'h3', fontSize: 19, color: 'text.primary' } : { fontFamily: 'var(--f-mono)' }}
       onClick={() => open(kind, id, name)}
     >
       {name}
-    </button>
+    </Link>
   );
 }
 

@@ -1,5 +1,6 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { type ApiRequestError } from '../../api/api-error';
+import { createContextWithRequiredProvider } from '../createContextWithRequiredProvider';
 import { ErrorDetailsDialog } from './ErrorDetailsDialog';
 import { Toaster } from './Toaster';
 
@@ -17,6 +18,8 @@ export interface ToastOptions {
 export interface ToastItem extends ToastOptions {
   id: number;
   message: string;
+  /** How long it stays, in ms, unless it is hovered or focused. Every toast has one. */
+  ms: number;
 }
 
 interface ToastApi {
@@ -26,7 +29,12 @@ interface ToastApi {
 }
 
 const MAX = 3;
-const ToastContext = createContext<ToastApi | null>(null);
+/** A toast with a button (Undo, Details) stays longer: there is something to do. */
+const PLAIN_MS = 5_000;
+const WITH_ACTION_MS = 10_000;
+const [ToastContext, useToast] = createContextWithRequiredProvider<ToastApi>('useToast', 'ToastProvider');
+
+export { useToast };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -35,14 +43,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback((id: number) => setItems((list) => list.filter((t) => t.id !== id)), []);
 
-  const show = useCallback(
-    (message: string, opts: ToastOptions = {}) => {
-      const id = next.current++;
-      setItems((list) => [...list, { ...opts, id, message }].slice(-MAX));
-      setTimeout(() => dismiss(id), opts.action ? 10_000 : 5_000);
-    },
-    [dismiss],
-  );
+  const show = useCallback((message: string, opts: ToastOptions = {}) => {
+    const id = next.current++;
+    const ms = opts.action ? WITH_ACTION_MS : PLAIN_MS;
+    setItems((list) => [...list, { ...opts, id, message, ms }].slice(-MAX));
+  }, []);
 
   const showError = useCallback(
     (title: string, error: ApiRequestError) => {
@@ -54,16 +59,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo(() => ({ show, showError }), [show, showError]);
   return (
-    <ToastContext.Provider value={api}>
+    <ToastContext value={api}>
       {children}
       <Toaster items={items} onDismiss={dismiss} />
       {details && <ErrorDetailsDialog error={details} onClose={() => setDetails(null)} />}
-    </ToastContext.Provider>
+    </ToastContext>
   );
-}
-
-export function useToast(): ToastApi {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error('useToast needs <ToastProvider>');
-  return ctx;
 }

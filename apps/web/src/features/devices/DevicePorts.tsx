@@ -1,3 +1,4 @@
+import { TableCell, TableRow } from '@mui/material';
 import { type DeviceItem, type DevicePort, type ItemDetailDto } from '@simbox/contracts';
 import { useState } from 'react';
 import { useLab } from '../../capabilities/LabContext';
@@ -6,6 +7,7 @@ import { Table } from '../../ui/Table';
 import { ConnectDialog } from '../connections/ConnectDialog';
 import { useUnplug } from '../connections/useUnplug';
 import { RelatedLink } from '../items/RelatedLink';
+import { Button } from '../../ui/Button';
 
 /** The device's ports: where each one is plugged in, with Unplug / Connect… for editors. */
 export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device: DeviceItem }) {
@@ -26,12 +28,12 @@ export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device:
       <h3 className="sub">Ports</h3>
       <Table heads={['#', 'Port', 'Network', 'MAC annotation', 'Switch · port', '']} empty="No ports.">
         {device.ports.map((p) => (
-          <tr key={p.portNumber}>
-            <td className="num">{p.portNumber}</td>
-            <td className="mono">{p.name}</td>
-            <td>{nameOf(ref.networks, p.networkId)}</td>
-            <td className="mono">{p.macAnnotation || '—'}</td>
-            <td>
+          <TableRow key={p.portNumber}>
+            <TableCell className="num">{p.portNumber}</TableCell>
+            <TableCell className="mono">{p.name}</TableCell>
+            <TableCell>{nameOf(ref.networks, p.networkId)}</TableCell>
+            <TableCell className="mono">{p.macAnnotation || '—'}</TableCell>
+            <TableCell>
               {p.switchPort ? (
                 <>
                   <RelatedLink detail={detail} id={p.switchPort.switchId} /> · {p.switchPort.portNumber}
@@ -39,25 +41,25 @@ export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device:
               ) : (
                 <span className="muted">—</span>
               )}
-            </td>
-            <td>
+            </TableCell>
+            <TableCell>
               {can &&
                 (p.switchPort ? (
-                  <button
-                    className="btn sm"
-                    type="button"
+                  <Button
+                    small
+
                     disabled={busy === p.portNumber}
                     onClick={() => void onUnplug(p)}
                   >
                     Unplug
-                  </button>
+                  </Button>
                 ) : (
-                  <button className="btn sm" type="button" onClick={() => setConnecting(p)}>
+                  <Button small onClick={() => setConnecting(p)}>
                     Connect…
-                  </button>
+                  </Button>
                 ))}
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
       </Table>
       {connecting && <ConnectDialog device={device} port={connecting} onClose={() => setConnecting(null)} />}

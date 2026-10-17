@@ -1,0 +1,29 @@
+# Helm values for the EXISTING SimBox chart: frontend (apps/web) image, dev.
+# Key names follow a common layout. Map them to the owner's chart if they differ.
+
+replicaCount: 2
+
+image:
+  # TODO(owner): registry and image name you push deploy/Dockerfile to.
+  repository: TODO-registry/simbox-web
+  # Moving tag for the dev branch. Always pull so each deploy gets the newest build.
+  tag: "dev"
+  pullPolicy: Always
+
+containerPort: 8080
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 250m
+    memory: 64Mi
+
+config:
+  # TODO(owner): the URL the browser uses for the SimBox API.
+  #   "/api" = same origin (what apps/web uses today; your gateway must route /api to the API).
+  #   An absolute URL (https://...) = another origin. Then CORS and cookies must allow it.
+  # Sent to the container as SIMBOX_API_BASE_URL; read at start, not at build time.
+  apiBaseUrl: "/api"
+  logLevel: "info"

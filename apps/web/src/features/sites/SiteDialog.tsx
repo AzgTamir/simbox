@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
-import { useCreateSite } from '../../api/rooms.api';
+import { useCreateSite } from '../../api/rooms.queries';
 import { DialogForm } from '../../ui/DialogForm';
 import { TextField } from '../../ui/fields';
 import { useToast } from '../../ui/toasts/ToastProvider';

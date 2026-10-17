@@ -1,5 +1,8 @@
+import { Box } from '@mui/material';
+import { Tools } from '../../ui/layout';
 import { plural } from '../../ui/format';
 import { useToast } from '../../ui/toasts/ToastProvider';
+import { Button } from '../../ui/Button';
 
 /** "3 results · link to this search", with Copy link. */
 export function ShareLine({ total, link }: { total: number; link: string }) {
@@ -13,12 +16,27 @@ export function ShareLine({ total, link }: { total: number; link: string }) {
     }
   };
   return (
-    <div className="share">
+    <Tools fontSize={13}>
       <span className="muted">{plural(total, 'result')} · link to this search</span>
-      <code id="share-link">{link}</code>
-      <button className="btn sm" type="button" onClick={() => void copy()}>
+      <Box
+        component="code"
+        id="share-link"
+        sx={{
+          bgcolor: 'var(--surface-2)',
+          border: 1,
+          borderColor: 'divider',
+          px: 1,
+          py: '3px',
+          borderRadius: '4px',
+          overflowWrap: 'anywhere',
+          minWidth: 0,
+        }}
+      >
+        {link}
+      </Box>
+      <Button small onClick={() => void copy()}>
         Copy link
-      </button>
-    </div>
+      </Button>
+    </Tools>
   );
 }

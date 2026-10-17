@@ -1,13 +1,13 @@
 import { type RoomDto } from '@simbox/contracts';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
-import { useCreateRack } from '../../api/racks.api';
-import { useAllRooms } from '../../api/rooms.api';
+import { useCreateRack } from '../../api/racks.queries';
+import { useAllRooms } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { roomHoldsRacks } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow } from '../../ui/fields';
 import { roomOptionLabel } from '../../ui/labels';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
@@ -70,10 +70,10 @@ function RackForm({ onClose, roomId, rooms }: { onClose: () => void; roomId?: st
           </option>
         ))}
       </SelectField>
-      <div className="row2">
+      <FieldRow>
         <TextField label="Name" maxLength={100} placeholder="R03" {...form.register('name')} />
         <NumberField label="Height (U)" min={1} max={60} {...form.register('uHeight')} />
-      </div>
+      </FieldRow>
       <TextField label="Description" maxLength={500} {...form.register('description')} />
     </DialogForm>
   );

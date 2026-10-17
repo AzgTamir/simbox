@@ -1,11 +1,11 @@
 import { type HardwareModelDto, ObjectKind } from '@simbox/contracts';
 import { z } from 'zod';
-import { useCreateDevice } from '../../api/devices.api';
-import { useHardwareModels } from '../../api/hardware-models.api';
+import { useCreateDevice } from '../../api/devices.queries';
+import { useHardwareModels } from '../../api/hardware-models.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow, FieldGroup, RadioField } from '../../ui/fields';
 import { modelLabel } from '../../ui/format';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { FormProblem, useSubmit } from '../../ui/useSubmit';
@@ -93,15 +93,16 @@ function DeviceForm({
       fieldErrors={form.formState.errors}
     >
       <TextField label="Name" maxLength={100} placeholder="sim-atlas-12" {...form.register('name')} />
-      <fieldset>
-        <legend>Start from</legend>
-        <label>
-          <input type="radio" value="model" disabled={!models.length} {...form.register('mode')} /> A hardware model
-        </label>
-        <label>
-          <input type="radio" value="scratch" {...form.register('mode')} /> Scratch
-        </label>
-      </fieldset>
+      <FieldGroup legend="Start from">
+        <RadioField
+          label="A hardware model"
+          value="model"
+          checked={!scratch}
+          disabled={!models.length}
+          {...form.register('mode')}
+        />
+        <RadioField label="Scratch" value="scratch" checked={scratch} {...form.register('mode')} />
+      </FieldGroup>
       <SelectField label="Hardware model" hidden={scratch} {...form.register('modelId')}>
         {models.map((m) => (
           <option key={m.id} value={m.id}>
@@ -110,7 +111,7 @@ function DeviceForm({
         ))}
       </SelectField>
       <NumberField label="Ports" hidden={!scratch} min={0} max={64} {...form.register('portCount')} />
-      <div className="row2">
+      <FieldRow>
         <SelectField label="Project" {...form.register('projectId')}>
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -127,7 +128,7 @@ function DeviceForm({
             </option>
           ))}
         </SelectField>
-      </div>
+      </FieldRow>
       <TextField
         label="Description"
         maxLength={500}

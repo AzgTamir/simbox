@@ -1,7 +1,7 @@
 import { type ItemDetailDto, ObjectKind } from '@simbox/contracts';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
-import { useUpdateItem } from '../../api/items.api';
+import { useUpdateItem } from '../../api/items.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { CheckList } from '../../ui/CheckList';
 import { DialogForm } from '../../ui/DialogForm';

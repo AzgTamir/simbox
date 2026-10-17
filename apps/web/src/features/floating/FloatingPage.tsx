@@ -1,7 +1,8 @@
+import { TableCell, TableRow } from '@mui/material';
 import { type FloatingDeviceDto, type HardwareModelDto, ObjectKind } from '@simbox/contracts';
 import { useState } from 'react';
-import { useFloating } from '../../api/devices.api';
-import { useHardwareModels } from '../../api/hardware-models.api';
+import { useFloating } from '../../api/devices.queries';
+import { useHardwareModels } from '../../api/hardware-models.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { OpenLink } from '../../object-kinds/OpenLink';
 import { modelLabel, nameOf } from '../../ui/format';
@@ -12,6 +13,7 @@ import { usePutInRack } from '../carry/usePutInRack';
 import { DeviceDialog } from '../devices/DeviceDialog';
 import { MoveDialog } from '../racks/MoveDialog';
 import { type PlaceSubject, subjectFromFloating } from '../racks/subject';
+import { Button } from '../../ui/Button';
 
 /** Devices that aren't in a rack and aren't on an office switch. Always one table, even when empty. */
 export function FloatingPage() {
@@ -23,9 +25,9 @@ export function FloatingPage() {
     <>
       <WorkHead eyebrow="Not placed yet" title="Floating devices">
         {caps.create.device && (
-          <button className="btn primary" type="button" onClick={() => setCreating(true)}>
+          <Button primary onClick={() => setCreating(true)}>
             + Device
-          </button>
+          </Button>
         )}
       </WorkHead>
       <p className="hint">
@@ -57,24 +59,24 @@ function FloatingTable({ list, models }: { list: FloatingDeviceDto[]; models: Ha
         empty="No floating devices. Everything has a place."
       >
         {list.map((d) => (
-          <tr key={d.id}>
-            <td>
+          <TableRow key={d.id}>
+            <TableCell>
               <OpenLink kind={ObjectKind.Device} id={d.id} name={d.name} />
-            </td>
-            <td>{d.projectId ? nameOf(ref.projects, d.projectId) : <span className="muted">—</span>}</td>
-            <td>{modelLabel(modelOf(d))}</td>
-            <td className="num">{d.uHeight}U</td>
-            <td className="num">{d.claimedTime || '—'}</td>
-            <td>
+            </TableCell>
+            <TableCell>{d.projectId ? nameOf(ref.projects, d.projectId) : <span className="muted">—</span>}</TableCell>
+            <TableCell>{modelLabel(modelOf(d))}</TableCell>
+            <TableCell className="num">{d.uHeight}U</TableCell>
+            <TableCell className="num">{d.claimedTime || '—'}</TableCell>
+            <TableCell>
               {d.canEdit ? (
-                <button className="btn sm primary" type="button" onClick={() => put(d)}>
+                <Button primary small onClick={() => put(d)}>
                   Put in a rack
-                </button>
+                </Button>
               ) : (
                 <span className="hint">View only</span>
               )}
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
       </Table>
       {typing && <MoveDialog subject={typing} onClose={() => setTyping(null)} />}

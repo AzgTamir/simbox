@@ -1,151 +1,107 @@
 import { type DragEndEvent, type DragStartEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { rangeLabel, type RackFace, type RackViewDto } from '@simbox/contracts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type RackFace, type RackViewDto } from '@simbox/contracts';
+import { useCallback, useMemo, useState } from 'react';
 import { useToast } from '../../ui/toasts/ToastProvider';
-import { grabUnit, lowUnitAt } from './dropTarget';
-import { type Hint, placementHint } from './placementHints';
+import { useLatestRef } from '../../ui/useLatestRef';
+import { type DragPreview, describeDragStatus } from './dragStatusMessage';
+import { VALIDATION_PENDING, isRefusal } from './placementValidationResult';
 import { type PlaceSubject } from './subject';
+import { type Hover, useDragPointerTracking } from './useDragPointerTracking';
 import { usePlaceItem } from './usePlaceItem';
+import { usePlacementValidation } from './usePlacementValidation';
 
-export const DRAG_IDLE = 'Drag a device to move it. U1 is at the bottom. Hatched U belong to a project.';
+export {
+  DRAG_IDLE_MESSAGE,
+  type DraggedSubjectPayload,
+  type DragPreview,
+  type DragStatusMessage,
+} from './dragStatusMessage';
 
-export interface DragPreview {
-  rackId: string;
-  rackName: string;
-  lowU: number;
-  h: number;
-  hint: Hint;
-}
-
-export interface DragStatus {
-  text: string;
-  tone: 'ok' | 'bad' | null;
-}
-
-interface Session {
+/** What is on screen during a drag: one state, so the item and the hovered spot always agree. */
+interface Presentation {
   subject: PlaceSubject;
-  grabU: number;
-  key: string | null;
-  last: DragPreview | null;
-}
-
-/** Data each draggable carries. */
-export interface DragData {
-  subject: PlaceSubject;
-}
-
-const CLICK_GRACE_MS = 250;
-
-function statusFor(s: PlaceSubject, p: DragPreview | null): DragStatus {
-  if (!p) return { text: `Moving ${s.name}. Drop it on a rack.`, tone: 'ok' };
-  if (p.hint.ok) return { text: `${p.rackName} ${rangeLabel(p.lowU, p.h)}: drop to place it here.`, tone: 'ok' };
-  if (p.hint.same) return { text: `${s.name} is here now.`, tone: 'ok' };
-  return { text: p.hint.reason, tone: 'bad' };
+  hover: Hover | null;
 }
 
 /**
- * Drag items between U and racks. The pointer is read straight from the page (scroll-proof), the rack under it
- * from the DOM, and the U from the rack's measured height. Nothing moves until the API says yes.
+ * Drag items between U and racks. Three parts: the pointer tracking (pointer to rack and U), the placement
+ * validation (the API's answer for that spot) and this hook, which turns both into what the page shows and does the
+ * drop. The drop is authoritative: the API runs the rules again, and its refusal is shown either way.
  */
 export function useRackDrag(racks: RackViewDto[], face: RackFace) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
-  const [preview, setPreview] = useState<DragPreview | null>(null);
-  const [status, setStatus] = useState<DragStatus>({ text: DRAG_IDLE, tone: null });
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const session = useRef<Session | null>(null);
-  const lastEnd = useRef(0);
-  const racksRef = useRef(racks);
-  const faceRef = useRef(face);
-  racksRef.current = racks;
-  faceRef.current = face;
+  const [shown, setShown] = useState<Presentation | null>(null);
+  const placementValidation = usePlacementValidation();
+  const faceRef = useLatestRef(face);
   const place = usePlaceItem();
   const toast = useToast();
+  const { requestValidation, resultForDrop, resetValidation } = placementValidation;
 
-  const track = useCallback((x: number, y: number) => {
-    const s = session.current;
-    if (!s) return;
-    const body = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-rack]') ?? null;
-    const view = body ? racksRef.current.find((r) => r.rack.id === body.dataset.dropRack) : undefined;
-    if (!body || !view) {
-      if (s.key !== null) {
-        s.key = null;
-        s.last = null;
-        setPreview(null);
-        setStatus(statusFor(s.subject, null));
-      }
-      return;
-    }
-    const rect = body.getBoundingClientRect();
-    const lowU = lowUnitAt({
-      pointerY: y,
-      bodyTop: rect.top,
-      bodyHeight: rect.height,
-      rackHeight: view.rack.uHeight,
-      grabU: s.grabU,
-      h: s.subject.h,
-    });
-    const key = `${view.rack.id}:${lowU}`;
-    if (key === s.key) return;
-    s.key = key;
-    const fromRack = s.subject.from
-      ? (racksRef.current.find((r) => r.rack.id === s.subject.from?.rackId) ?? null)
-      : null;
-    const hint = placementHint(s.subject, { rack: view, lowU, face: faceRef.current }, fromRack);
-    const p = { rackId: view.rack.id, rackName: view.rack.name, lowU, h: s.subject.h, hint };
-    s.last = p;
-    setPreview(p);
-    setStatus(statusFor(s.subject, p));
-  }, []);
+  const onHover = useCallback(
+    (subject: PlaceSubject, hover: Hover | null) => {
+      setShown({ subject, hover });
+      requestValidation(subject, hover && { rackId: hover.rackId, lowU: hover.lowU, face: faceRef.current });
+    },
+    [requestValidation, faceRef],
+  );
 
-  const onPointerMove = useCallback((e: PointerEvent) => track(e.clientX, e.clientY), [track]);
-
-  const finish = useCallback(() => {
-    window.removeEventListener('pointermove', onPointerMove, true);
-    session.current = null;
-    lastEnd.current = Date.now();
-    setPreview(null);
-    setDraggingId(null);
-    setStatus({ text: DRAG_IDLE, tone: null });
-  }, [onPointerMove]);
-
-  useEffect(() => () => window.removeEventListener('pointermove', onPointerMove, true), [onPointerMove]);
+  const pointerTracking = useDragPointerTracking(racks, onHover);
+  const { startTracking, stopTracking } = pointerTracking;
 
   const onDragStart = useCallback(
     (e: DragStartEvent) => {
-      const data = e.active.data.current as DragData | undefined;
-      if (!data) return;
-      const pointer = e.activatorEvent as PointerEvent;
-      const source = (pointer.target as Element | null)?.closest('[data-drag]');
-      const box = source?.getBoundingClientRect();
-      const { subject } = data;
-      const grabU =
-        subject.from && box && subject.h > 0
-          ? grabUnit(pointer.clientY, box.top, (box.height + 2) / subject.h, subject.h)
-          : 0;
-      session.current = { subject, grabU, key: null, last: null };
-      setDraggingId(subject.id);
-      setStatus(statusFor(subject, null));
-      window.addEventListener('pointermove', onPointerMove, true);
-      track(pointer.clientX, pointer.clientY);
+      resetValidation();
+      const subject = startTracking(e);
+      if (subject) setShown((s) => s ?? { subject, hover: null });
     },
-    [onPointerMove, track],
+    [startTracking, resetValidation],
   );
+
+  const finishDrag = useCallback(() => {
+    const ended = stopTracking();
+    const validationResult = resultForDrop();
+    resetValidation();
+    setShown(null);
+    return { ended, validationResult };
+  }, [stopTracking, resultForDrop, resetValidation]);
 
   const onDragEnd = useCallback(
     (_e: DragEndEvent) => {
-      const s = session.current;
-      finish();
-      const p = s?.last;
-      if (!s || !p) return;
-      if (p.hint.ok)
-        void place(s.subject, { rackId: p.rackId, rackName: p.rackName, uPosition: p.lowU, face: faceRef.current });
-      else if (!p.hint.same) toast.show(p.hint.reason, { bad: true });
+      const { ended, validationResult } = finishDrag();
+      const hover = ended?.hover;
+      if (!ended || !hover) return;
+      // Only a refusal the API already gave stops the drop. Pending or unavailable results still send it: the API decides.
+      if (isRefusal(validationResult)) toast.show(validationResult.reason, { bad: true });
+      else if (validationResult?.kind !== 'alreadyHere')
+        void place(ended.subject, {
+          rackId: hover.rackId,
+          rackName: hover.rackName,
+          uPosition: hover.lowU,
+          face: faceRef.current,
+        });
     },
-    [finish, place, toast],
+    [finishDrag, place, toast, faceRef],
   );
 
-  /** A drag ends with a click on whatever is under the pointer; that click shouldn't open the drawer. */
-  const justDragged = useCallback(() => Date.now() - lastEnd.current < CLICK_GRACE_MS, []);
+  const onDragCancel = useCallback(() => void finishDrag(), [finishDrag]);
 
-  return { sensors, preview, status, draggingId, onDragStart, onDragEnd, onDragCancel: finish, justDragged };
+  const preview = useMemo<DragPreview | null>(
+    () =>
+      shown?.hover
+        ? { ...shown.hover, validationResult: placementValidation.validationResult ?? VALIDATION_PENDING }
+        : null,
+    [shown, placementValidation.validationResult],
+  );
+  const status = useMemo(() => describeDragStatus(shown?.subject ?? null, preview), [shown, preview]);
+
+  return {
+    sensors,
+    preview,
+    status,
+    draggingId: shown?.subject.id ?? null,
+    onDragStart,
+    onDragEnd,
+    onDragCancel,
+    wasDragJustEnded: pointerTracking.wasDragJustEnded,
+  };
 }

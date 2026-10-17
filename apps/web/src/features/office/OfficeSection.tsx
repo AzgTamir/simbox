@@ -1,3 +1,4 @@
+import { Stack } from '@mui/material';
 import { RoomType, type RoomViewDto } from '@simbox/contracts';
 import { OfficeSwitchCard } from './OfficeSwitchCard';
 
@@ -14,11 +15,11 @@ export function OfficeSection({ view }: { view: RoomViewDto }) {
         <p className="hint">Office devices hang off an office switch. Office switches never go in a rack.</p>
       )}
       {list.length ? (
-        <div className="office-list">
+        <Stack gap="14px">
           {list.map((c) => (
             <OfficeSwitchCard key={c.switch.id} card={c} roomId={view.room.id} />
           ))}
-        </div>
+        </Stack>
       ) : (
         <p className="hint">No office switches in this room yet.</p>
       )}

@@ -3,7 +3,7 @@
 A NetBox-style UI for the existing lab system: racks, devices, switches, PDUs, port maps.
 Approved in the design interview on 2026-10-01. Artifact (plan + clickable prototype): https://claude.ai/artifact/Htk8TWb5d9gsJSzZcoPrpQ
 
-## Phase 0 — Design (active)
+## Phase 0 — Design (done)
 
 - [x] Design interview: 5 rounds, approved
 - [x] Plan file (this)
@@ -12,7 +12,7 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 - [x] Top bar shows the user's name only, never their roles
 - [x] E2E tests with behave + Playwright in `e2e/`, running against the prototype (copy in `prototype/`): 7 features, 25 scenarios, all pass
 - [x] Fix found by the e2e tests: first click on a search result didn't open the item (blur redraw)
-- [ ] User reviews the artifact
+- [x] User reviews the artifact — superseded: the full app was built from the artifact (see the last item below) and reviewed in the 2026-10-17 codebase review
 - [x] Build everything in the artifact (Phases 1–3 + e2e on the real app) and ship `simbox-src.tar` — see "Build notes" below
 
 ## Phase 1 — Scaffold
@@ -70,6 +70,8 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 
 ## Decisions (short)
 
+> Note: in this file "your API" / "their API" means **SIMS**, the owner's existing backend, not the SimBox API in `apps/api` (a reference implementation that is never deployed).
+
 - Site → Room (office / dc / storage, all in a site) → Rack. Zone untouched, unrelated.
 - Sites, rooms, racks, rack space: public. Everything else: whatever your API returns.
 - Rack space owned only by a project; the project name is never shown (only in the SysAdmin edit form).
@@ -119,3 +121,174 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 - Web bundle is over 500 kB (Vite warning only); split by route later.
 - MSSQL path is written but not run locally (SQLite only). An MSSQL container test is offered, waiting on the user.
 - CI job for `behave` not added: no git remote / CI system known yet.
+
+## Codebase review (2026-10-17)
+
+Nine read-only review agents covered the repo: architecture, API correctness, security, database, contracts and types, web (React), UI/UX and accessibility, tests, and build/deploy. No source files were changed. Findings below are filtered through the owner's answers. Anything the owner did not decide is listed under "Still open".
+
+### Direction (owner's answers)
+
+- **The UI is the product.** `apps/api` in this repo is never deployed. It is a reference for the person who will build the missing parts in the owner's existing backend.
+- **The existing backend covers SIMS only.** The SimBox tables and rules (rooms, racks, rack elevations, slot ownership, hardware models, placement rules, `docs/api-routes.md`) are not implemented there yet. A human will build them. `apps/api` has to be easy for that person to read, and a separate file must tell another Claude agent what to do.
+- **No truth in the UI.** The web app must not re-implement placement rules. It asks the API. (Today `apps/web/src/features/racks/placementHints.ts` and `rackGeometry.ts` mirror API rules.)
+- All data stays mocked (`SIMS_API=fake`) until the owner integrates with their backend. A single Bearer token is the only auth.
+- Deployment is out of scope except: a Dockerfile for the **frontend only**, and a Helm chart with three values files: `prod`, `dev`, `mini`. The owner handles infrastructure, TLS, instances, the MSSQL login and migrations.
+- MSSQL is shared with SIMS under the same credentials. Focus on schemas and architecture, not infrastructure.
+
+### Rule and behaviour decisions
+
+- SIMS ids are unique across all object kinds, and role order (Viewer=0 … SysAdmin=3) is fixed by SIMS. SIMS never writes placement directly.
+- **Model height or depth changes:** re-validate every racked item that uses the model. If an item still fits, update it. If it would conflict with another device, block the action with a clear error.
+- **A device that has connections can be racked.** The "can't leave its rack" rule stays. The "connected-stays" rule must stop blocking entry into a rack (today `connected-stays.rule.ts:8` treats "no `from`" as leaving).
+- **Rack space ownership:** only a SysAdmin can change it. If the change is possible, apply it. If it conflicts with the rack's current state, block it with an error.
+- Rooms, racks and hardware models are readable by everyone. No project or site scoping. No audit log.
+- Accessibility: `Move…` stays the only keyboard path. No extra work, no WCAG gate. Rear-face items stay as they are.
+- Error toasts auto-dismiss. Loading uses skeletons.
+- Styling: use one system by convention (MUI, already a dependency). Moving off about 1,640 lines of custom CSS is large, so do it in stages.
+- Docs: one `docs/architecture.md` with clear sections. This plan stays a living status file. `instruction.md` stays where it is. `.claude/` agents and skills stay committed (team tooling).
+- No MSSQL test coverage needed. Do not run the browser tests.
+
+### Work list
+
+**A. Web (`apps/web`) — main focus**
+1. Replace client-side rule mirroring with API calls. The API needs a placement validation route (see `docs/api-routes.md`). Remove or slim `placementHints.ts` and the rule parts of `rackGeometry.ts`.
+2. Add an error boundary around `<Outlet/>` in `app/layout/AppShell.tsx` and split routes with `React.lazy` + `Suspense` (also fixes the >500 kB bundle warning).
+3. Loading skeletons: one `<Loading/>` / skeleton component used by `PageQuery`, `DialogQuery`, `Drawer`, `MoveDialog`, `SearchPage`, `SitesPage`.
+4. Auto-dismiss on error toasts (check `Toaster.tsx` behaviour).
+5. `SearchPage`: use `PageQuery`, and make the URL the single source of truth (remove the two-effect sync).
+6. Forms: stop syncing derived state in `useEffect` (`ConnectDialog`, `InfrastructureDialog`).
+7. Split `useRackDrag.ts` (100 lines, five refs) and remove the ref write during render.
+8. Type the page keys in `app/pageComponents.tsx` from `PAGES`; document the gate order (`PageGate` / `ShellGate` / `RequireAuth`).
+9. Small clean-ups: `createContextWithRequiredProvider` helper, move `useDebounced` and `useSubmit`-style hooks out of feature folders, rename `*.api.ts` to `*.queries.ts`, add a comment on provider order.
+10. Choose one styling system (see decisions) and stage the move.
+
+**B. Contracts (`packages/contracts`)**
+1. Collapse duplicated request types between `sims-api/*` and `dto/*`.
+2. Replace raw kind strings with `ObjectKind.*`; type `ApiError.code` as a union; split validation hints from server error messages.
+3. Turn on `noUncheckedIndexedAccess` and `noImplicitReturns`; remove the `!` in `rack-space.widget.ts:66`.
+4. Make `uPosition: number | null` explicit in geometry rules (no `?? 0`).
+5. Make the contracts easy to copy into the owner's backend: self-contained, and a short list of which objects the backend side needs (see "Later answers"). Build setup unchanged.
+
+**C. Reference API (`apps/api`) — for the human implementer**
+1. Write the implementer guide (see D) and keep it in step with `docs/api-routes.md`.
+2. Fix the issues a re-implementation would repeat:
+   - Run place, move and rack-space writes in one transaction that locks the rack row (MSSQL `UPDLOCK`).
+   - Re-validate racked items on model changes (decision above).
+   - Allow racking of connected devices (decision above).
+   - One shared SIMS HTTP helper that always forwards the Bearer token, has timeouts, and maps failures to 502/504 (`SIMS_UNAVAILABLE`/`SIMS_TIMEOUT`); stop passing raw SIMS messages through.
+   - Make the auth guard validate the token against SIMS `me`.
+   - Add CHECK constraints (`startU >= 1`, `height >= 1`, `uHeight > 0`) and map foreign-key errors to 409.
+   - Default `SIMS_API` to `real` and reject unknown values.
+   - Expose `/api/test/reset` only behind an explicit flag.
+   - Make `ApiException.fromSims` actually used.
+3. Low-priority tidy-ups: `never` casts, dead defensive code, duplicated `trim() || null`, `core/` vs `common/` boundary comments.
+
+**D. Documentation**
+1. `docs/architecture.md`: request flow (drag an item → web → API → rules → SIMS), glossary (`Viewable<T>`, restricted items, object-kind registry, rule pipeline, SIMS port vs fake), where-do-I-add-X, naming conventions.
+2. `docs/implementing-the-api.md` for the human who builds the missing backend: what SimBox owns (five tables), what SIMS owns, route list, rules in order, which `SIMS_API_CALL()` placeholders to wire.
+3. A separate instruction file for another Claude agent (same content, written as steps and checks).
+4. Update this plan: the "Phase 0 — Design (active)" header and "User reviews the artifact" are stale; "your API" means SIMS.
+5. README: build contracts before `pnpm dev:api`, PowerShell-friendly commands, current status link.
+6. Add short header comments saying which package owns the rack geometry logic.
+
+**E. Deployment (frontend only)**
+1. Dockerfile for `apps/web` (static build served by nginx).
+2. Three values files (`prod`, `dev`, `mini`) for the owner's existing Helm chart. No new chart.
+
+**F. Tests (kept small)**
+1. Add the missing rule tests only where the web or reference API changes (placement validation route, connected-device racking, model re-validation).
+2. No CI, no coverage target, no MSSQL tests (owner decision).
+
+### Findings kept as reference for the implementer
+
+- Race conditions on place, move and rack-space writes (found by three agents). Highest-risk correctness issue in any re-implementation.
+- Stored `RackElevation.uHeight` drifts from the hardware model; depth is read live.
+- Floating tray offers devices that racking refuses (resolved by the "connected devices are rackable" decision).
+- Hard foreign keys to SIMS site and project tables are skipped silently when `SIMS_SITE_TABLE` / `SIMS_PROJECT_TABLE` are unset.
+- `SIMS_API=fake` accepts any password and mounts a public reset endpoint — never reach a deployed environment in that mode.
+- Seed reset runs an unfiltered `DELETE` on all five tables.
+- Auth guard checks token presence only; room, rack and hardware-model reads never reach SIMS.
+- JWT is stored in `localStorage` (no XSS sinks found today).
+- No timeouts or retries on SIMS calls (clients are placeholders).
+
+### Later answers (2026-10-17)
+
+- **Accuracy over fewer requests.** The UI must be as accurate as possible. The owner's system also has a CLI, so data can change outside the UI and the UI has to notice. This reverses today's defaults (`refetchOnWindowFocus: false`, no polling, drawer cache dropped on open only to force a load). Work item A11 below.
+- **`prototype/`** stays as it is.
+- **`@simbox/contracts` is not used by the owner's backend.** The person who migrates the code will copy some of its objects into the backend. So the contracts must be easy to copy: self-contained, no dependency on the web or API packages, and a short list of which objects belong to the backend side. The src-vs-dist question only affects local dev, so the API's build setup stays as it is.
+- **Compiler settings** (including `useDefineForClassFields`) are not to be touched.
+- **Helm:** the owner already has a Helm chart that includes the API route. The deployment work (item E) must fit that chart, not replace it.
+
+**A11. Keep the UI in sync with outside changes (CLI).**
+1. Refetch when the tab regains focus.
+2. Poll every 30 s on the views where drift matters (rack view, item drawer, floating devices). Polling pauses while the tab is in the background. Everything else refetches on focus only. No push updates. (Owner delegated this to convention.)
+3. Show fresh data when the drawer opens, without the "Loading…" flash (show cached data, refresh in the background).
+4. Keep the version check on rack-elevation writes. A conflict refreshes the view and says what changed.
+
+### Answers of 2026-10-18
+
+- **SimBox calls SIMS over HTTP.** The owner's CLI goes through the owner's backend, so every write passes the same rules.
+- **Helm API path:** the owner fills it in.
+- **nginx user / read-only filesystem, form libraries on first load:** not a concern, no work.
+- **Failed refresh** (done): keep the old data, show a notice inside the component, retry at an interval. Refetch on reconnect is on.
+- **Naming:** names must be explicit and self-explanatory (done for today's work; the long-standing `PlacementRule.check` is not renamed yet).
+- **Hardware models:** no property of a model may ever affect a device once it exists (edit or delete). This supersedes the earlier "re-validate racked items when a model changes". Mechanism not chosen yet (see "Still open").
+- **Reserved rack space (supersedes the earlier "conflict" question):** a reservation is only a hold for someone. No device sits inside reserved space. When the owning project puts a device there, the reservation is removed, shrunk or split to match the device.
+- **Concurrent writes:** last writer wins. Rules still apply at write time (a move into an occupied slot is refused). No "who changed it" in messages.
+- **Styling:** migrate to MUI, accepting the risk that the browser tests are not run. Less code is better when it works as well.
+- **Commits:** the owner commits; nothing is committed by agents.
+
+### Still open
+
+- **Models:** versioned models (an edit makes a new version, devices point at a version, delete = archive) or copy all model properties onto the device when it is created.
+- **Reserved space:** when a device leaves, does the reserved space come back? Which projects may put a device in reserved space (only the owner)?
+- **Version check:** remove `version` from rack-elevation writes and undo (last writer wins), or keep it?
+- **Drag across several U to create a device:** which face, depth, name and fields.
+- **Lock granularity:** lock the rack row during place/move (recommended), or a slot table with a unique key.
+- **Detecting outside changes** (no global counter): ETag / If-None-Match, a stream of change events (SSE), per-rack revision, or only focus/reconnect plus validation at drop.
+- Whether to rename `PlacementRule.check` (for example `findViolation`).
+
+### Progress (2026-10-17)
+
+Checked against the working tree (uncommitted changes included), not only against commit messages. Nothing is committed yet.
+
+**Done**
+
+- **A1** Placement hints removed from the web (`placementHints.ts` deleted); the drag asks `POST /api/rack-elevations/validate-placement` (`features/racks/usePlacementValidation.ts`, `placementValidationResult.ts`). `rackGeometry.ts` keeps display maths only.
+- **A2** Error boundary (`ui/ErrorBoundary.tsx`, used in `app/layout/AppShell.tsx`) and lazy pages (`app/pageComponents.tsx`).
+- **A3** `ui/Loading.tsx` and skeletons used by `PageQuery`, `DialogQuery`, `Drawer`, `MoveDialog`, `SitesPage`; `SearchPage` loads through `PageQuery`.
+- **A4** Every toast, red ones included, dismisses by itself (`ui/toasts/Toaster.tsx`).
+- **A5** `SearchPage` uses `PageQuery`; the URL is the source of truth (`features/search/useSearchFiltersInUrl.ts`).
+- **A6** `ConnectDialog` and `InfrastructureDialog` no longer sync state in `useEffect`.
+- **A7** `useRackDrag.ts` split (`useDragPointerTracking.ts`); refs are written in handlers or after render (`ui/useLatestRef.ts`).
+- **A8** Page keys typed from `PAGES` (`app/pageComponents.tsx`); gate order documented in `app/PageGate.tsx`.
+- **A9** `createContextWithRequiredProvider`, shared hooks moved to `ui/`, `*.api.ts` renamed to `*.queries.ts`, provider order commented in `app/providers.tsx`.
+- **A10** Styling convention chosen and written down (`docs/architecture.md`, section 9: MUI, staged). The move off `global.css` itself has not started.
+- **A11** Refetch on focus, 30 s polling on rack view, drawer and floating devices (`api/visibleTabPolling.ts`), cached data when the drawer opens, version check kept.
+- **B4** (partly) `fits-rack.rule.ts` handles a null U explicitly. Left: `slot-free.rule.ts` uses `!`, `rack-contents.loader.ts` sorts with `?? 0`.
+- **B5** `packages/contracts/README.md` lists what to copy; files import only siblings.
+- **C1** Implementer guide written (`docs/implementing-the-api.md`) and kept in step with `docs/api-routes.md`.
+- **C2 (first bullet only)** The placement validation route exists in the reference API (`POST /api/rack-elevations/validate-placement`) with a spec.
+- **D** All six items: `docs/architecture.md`, `docs/implementing-the-api.md`, `docs/AGENT-IMPLEMENT-API.md`, this plan updated, README updated, header comments on both geometry files.
+- **E** `deploy/Dockerfile`, `deploy/nginx/`, and `deploy/helm/values.{prod,dev,mini}.yaml`. The base path of the owner's chart is still open.
+- **F1 (partly)** A spec for the validation route exists (`rack-elevations.validate-placement.e2e.spec.ts`).
+
+**Not done**
+
+- **B1** Duplicated request types between `sims-api/*` and `dto/*`: only partly (for example `UpdateItemRequest` reuses `UpdateDevice`); not fully checked.
+- **B2** `ApiError.code` is still `string` (`packages/contracts/src/api-error.ts`); raw kind strings are not all replaced.
+- **B3** `noUncheckedIndexedAccess` / `noImplicitReturns` not turned on, by the owner's decision (compiler settings are not touched). The `!` in `rack-space.widget.ts` is still there.
+- **C2 (everything but the validation route)**, all of it is for the real backend and is listed in `docs/implementing-the-api.md`:
+  - transaction + rack-row lock on place / move / rack-space;
+  - re-validate racked items when a model's height or depth changes;
+  - allow racking of connected devices (`connected-stays.rule.ts` still blocks entry; its spec asserts that);
+  - rack-space change blocked when it conflicts with the rack's state;
+  - one SIMS HTTP helper with token forwarding, timeouts, 502/504 (clients are still `SIMS_API_CALL()` placeholders);
+  - auth guard still checks token presence only;
+  - CHECK constraints and FK errors mapped to 409;
+  - `SIMS_API` still defaults to `fake` and unknown values fall back to `fake` (`config/app.config.ts`);
+  - `/api/test/reset` exists whenever `SIMS_API=fake`, not behind its own flag;
+  - `ApiException.fromSims` is still unused.
+- **C3** Low-priority tidy-ups.
+- **F1 (rest)** Tests for connected-device racking and model re-validation: they need those behaviours first.
+- **Phase 4 / Phase 5 items** that depend on the owner (SIMS migration, endpoint mapping, persona walkthrough, CI for `behave`).

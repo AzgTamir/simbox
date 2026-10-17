@@ -4,6 +4,7 @@ import { usePutInRack } from '../carry/usePutInRack';
 import { MoveDialog } from '../racks/MoveDialog';
 import { subjectFromDetail } from '../racks/subject';
 import { usePlaceItem } from '../racks/usePlaceItem';
+import { Button } from '../../ui/Button';
 
 /** Move… and Take out of rack for racked items; Put in a rack for the rest. */
 export function PlaceActions({ detail }: { detail: ItemDetailDto }) {
@@ -26,17 +27,17 @@ export function PlaceActions({ detail }: { detail: ItemDetailDto }) {
     <>
       {subject.from ? (
         <>
-          <button className="btn sm" type="button" onClick={() => setMoving(true)}>
+          <Button small onClick={() => setMoving(true)}>
             Move…
-          </button>
-          <button className="btn sm" type="button" disabled={busy} onClick={() => void takeOut()}>
+          </Button>
+          <Button small disabled={busy} onClick={() => void takeOut()}>
             Take out of rack
-          </button>
+          </Button>
         </>
       ) : (
-        <button className="btn sm" type="button" onClick={putIn}>
+        <Button small onClick={putIn}>
           Put in a rack
-        </button>
+        </Button>
       )}
       {moving && <MoveDialog subject={subject} onClose={() => setMoving(false)} />}
     </>

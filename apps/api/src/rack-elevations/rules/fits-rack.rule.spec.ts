@@ -13,6 +13,15 @@ describe('fits-rack rule', () => {
     expect(fitsRackRule.check(placement({ to: at(42), height: 2 }))).toBe(RuleMessages.doesntFit(2, 'R01', 42));
   });
 
+  it('refuses a missing U on a front or rear face', () => {
+    const ctx = placement({ to: { rackId: 'k1', uPosition: null, face: RackFace.Front }, height: 1 });
+    expect(fitsRackRule.check(ctx)).toBe(RuleMessages.doesntFit(1, 'R01', 42));
+  });
+
+  it('refuses U0', () => {
+    expect(fitsRackRule.check(placement({ to: at(0), height: 1 }))).toBe(RuleMessages.doesntFit(1, 'R01', 42));
+  });
+
   it('ignores side mounts', () => {
     const ctx = placement({ to: { rackId: 'k1', uPosition: null, face: RackFace.Side }, height: 0 });
     expect(fitsRackRule.check(ctx)).toBeNull();

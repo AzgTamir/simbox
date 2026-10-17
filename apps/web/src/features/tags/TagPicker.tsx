@@ -1,6 +1,9 @@
+import { Chip, FormGroup, FormLabel, OutlinedInput, Stack } from '@mui/material';
 import { type KeyboardEvent, useState } from 'react';
 import { useLab } from '../../capabilities/LabContext';
 import { isNewTag, newTagName, valueForName } from './tagValues';
+import { Button } from '../../ui/Button';
+import { CheckboxField } from '../../ui/fields';
 
 /**
  * Pick tags, or type a new one and press "Add tag" (or Enter). New tags are created when the form saves.
@@ -35,35 +38,43 @@ export function TagPicker({ value, onChange }: { value: string[]; onChange: (v: 
   };
 
   return (
-    <fieldset className="tag-picker">
-      <legend>Tags</legend>
-      <div className="tag-boxes">
+    <Stack
+      component="fieldset"
+      gap={1}
+      sx={{ border: 1, borderColor: 'divider', borderRadius: 1, m: 0, px: 1.25, py: 1 }}
+    >
+      <FormLabel component="legend" sx={{ fontSize: 12, px: 0.5 }}>
+        Tags
+      </FormLabel>
+      <FormGroup row sx={{ columnGap: 1.75 }}>
         {boxes.map((b) => (
-          <label key={b.value}>
-            <input
-              type="checkbox"
-              checked={value.includes(b.value)}
-              onChange={(e) => toggle(b.value, e.target.checked)}
-            />{' '}
-            {b.label}
-            {b.isNew && <span className="chip new">new</span>}
-          </label>
+          <CheckboxField
+            key={b.value}
+            label={
+              <>
+                {b.label}
+                {b.isNew && <Chip label="new" size="small" color="secondary" variant="outlined" sx={{ ml: 0.75 }} />}
+              </>
+            }
+            checked={value.includes(b.value)}
+            onChange={(e) => toggle(b.value, e.target.checked)}
+          />
         ))}
-      </div>
-      <div className="tag-new">
-        <input
-          aria-label="New tag name"
+      </FormGroup>
+      <Stack direction="row" gap={1} alignItems="center">
+        <OutlinedInput
+          size="small"
+          sx={{ flex: 1, minWidth: 0 }}
           placeholder="New tag"
-          maxLength={40}
-          autoComplete="off"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
+          slotProps={{ input: { 'aria-label': 'New tag name', maxLength: 40, autoComplete: 'off' } }}
         />
-        <button className="btn sm" type="button" onClick={add}>
+        <Button small onClick={add}>
           Add tag
-        </button>
-      </div>
-    </fieldset>
+        </Button>
+      </Stack>
+    </Stack>
   );
 }

@@ -1,31 +1,32 @@
+import { Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { type ReactNode } from 'react';
 
-/** A plain data table. `empty` fills one row when there are no rows. */
+/** A plain data table. `empty` fills one row when there are no rows. Wide tables scroll sideways. */
 export function Table({ heads, children, empty }: { heads: ReactNode[]; children?: ReactNode; empty?: string }) {
   const rows = Array.isArray(children) ? children.filter(Boolean) : children;
   const none = !rows || (Array.isArray(rows) && rows.length === 0);
   return (
-    <div className="tbl-wrap">
-      <table className="tbl">
-        <thead>
-          <tr>
+    <TableContainer className="tbl-wrap">
+      <MuiTable size="small">
+        <TableHead>
+          <TableRow>
             {heads.map((h, i) => (
-              <th key={i}>{h}</th>
+              <TableCell key={i}>{h}</TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {none && empty ? (
-            <tr>
-              <td colSpan={heads.length} className="muted">
+            <TableRow>
+              <TableCell colSpan={heads.length} className="muted">
                 {empty}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ) : (
             rows
           )}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </MuiTable>
+    </TableContainer>
   );
 }

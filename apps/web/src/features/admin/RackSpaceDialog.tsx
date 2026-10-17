@@ -1,14 +1,15 @@
 import { rangeLabel, type RackDto, type RackSpaceDto, type RoomDto } from '@simbox/contracts';
 import { z } from 'zod';
-import { useSaveRackSpace } from '../../api/rack-space.api';
+import { useSaveRackSpace } from '../../api/rack-space.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { DialogForm } from '../../ui/DialogForm';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow } from '../../ui/fields';
 import { nameOf } from '../../ui/format';
 import { rackOptionLabel } from '../../ui/labels';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { useSubmit } from '../../ui/useSubmit';
 import { text, useZodForm, whole } from '../../ui/useZodForm';
+import { Callout } from '../../ui/layout';
 
 const schema = z.object({
   rackId: text.required('Pick a rack.'),
@@ -67,10 +68,10 @@ export function RackSpaceDialog({
           </option>
         ))}
       </SelectField>
-      <div className="row2">
+      <FieldRow>
         <NumberField label="From U" min={1} max={60} {...form.register('startU')} />
         <NumberField label="Height (U)" min={1} max={60} {...form.register('height')} />
-      </div>
+      </FieldRow>
       <SelectField label="Project" {...form.register('projectId')}>
         {ref.projects.map((p) => (
           <option key={p.id} value={p.id}>
@@ -79,10 +80,10 @@ export function RackSpaceDialog({
         ))}
       </SelectField>
       <TextField label="Note" maxLength={200} {...form.register('note')} />
-      <p className="callout">
+      <Callout>
         Only this form shows the project. Everyone else sees &quot;Your project&apos;s space&quot; or
         &quot;Reserved&quot;.
-      </p>
+      </Callout>
     </DialogForm>
   );
 }

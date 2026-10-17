@@ -1,4 +1,5 @@
-import { type OfficeMoveMode, type RackFace } from '../enums';
+import { type OfficeMoveMode } from '../enums';
+import { type RackSpotDto } from './rack-elevation.dto';
 
 export interface CreateOfficeSwitchRequest {
   name: string;
@@ -29,5 +30,5 @@ export interface CreateInfrastructureRequest {
   outletCount?: number;
   /** DC switches. */
   ip?: string;
-  placement: { rackId: string; uPosition: number | null; face: RackFace } | null;
+  placement: RackSpotDto | null;
 }

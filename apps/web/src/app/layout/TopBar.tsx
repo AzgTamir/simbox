@@ -1,6 +1,9 @@
-import { useMe } from '../../api/session.api';
+import { AppBar, Avatar, Box, IconButton, Toolbar, Typography } from '@mui/material';
+import { useMe } from '../../api/session.queries';
 import { useSession } from '../../auth/SessionProvider';
 import { Logo } from '../../brand/Logo';
+import { PHONE } from '../../theme/theme';
+import { Button } from '../../ui/Button';
 import { initials } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import { SchemeSwitch } from './SchemeSwitch';
@@ -11,36 +14,84 @@ export function TopBar({ collapsed, onToggleNav }: { collapsed: boolean; onToggl
   const { signOut } = useSession();
   const toggleLabel = collapsed ? 'Expand menu' : 'Collapse menu';
   return (
-    <header className="topbar">
-      <button
-        className="icon-btn"
-        id="nav-toggle"
-        type="button"
-        aria-controls="nav"
-        aria-expanded={!collapsed}
-        aria-label={toggleLabel}
-        title={toggleLabel}
-        onClick={onToggleNav}
+    <AppBar
+      component="header"
+      className="topbar"
+      position="static"
+      elevation={0}
+      sx={{
+        flex: 'none',
+        zIndex: 30,
+        bgcolor: 'background.paper',
+        color: 'text.primary',
+        backgroundImage: 'none',
+        borderBottom: 1,
+        borderColor: 'divider',
+      }}
+    >
+      <Toolbar
+        disableGutters
+        sx={{
+          minHeight: 'unset',
+          flexWrap: 'wrap',
+          gap: '10px 16px',
+          px: 2,
+          py: 1,
+          pt: 'max(8px, env(safe-area-inset-top, 0px))',
+          [PHONE]: { gap: '8px 10px' },
+        }}
       >
-        <Icon name="menu" />
-      </button>
-      <div className="brand">
-        <Logo />
-        <b>SimBox</b>
-        <span>Racks, ports and power</span>
-      </div>
-      <div className="who">
-        <span className="avatar" aria-hidden="true">
-          {me ? initials(me.displayName || me.userName) : ''}
-        </span>
-        <b className="me" id="me-name" title={me?.displayName}>
-          {me?.userName}
-        </b>
-      </div>
-      <SchemeSwitch />
-      <button className="btn sm" type="button" onClick={signOut}>
-        Sign out
-      </button>
-    </header>
+        <IconButton
+          id="nav-toggle"
+          aria-controls="nav"
+          aria-expanded={!collapsed}
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={onToggleNav}
+        >
+          <Icon name="menu" />
+        </IconButton>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px', mr: 'auto' }}>
+          <Logo />
+          <Typography component="b" sx={{ font: '700 24px/1 var(--f-display)', letterSpacing: '0.02em' }}>
+            SimBox
+          </Typography>
+          <Typography
+            component="span"
+            color="text.secondary"
+            sx={{ font: '500 12px/1 var(--f-mono)', [PHONE]: { display: 'none' } }}
+          >
+            Racks, ports and power
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+          <Avatar
+            aria-hidden="true"
+            sx={{
+              width: 30,
+              height: 30,
+              font: '600 12px/1 var(--f-mono)',
+              bgcolor: 'var(--accent-soft)',
+              color: 'primary.main',
+            }}
+          >
+            {me ? initials(me.displayName || me.userName) : ''}
+          </Avatar>
+          <Typography
+            component="b"
+            id="me-name"
+            title={me?.displayName}
+            noWrap
+            sx={{ fontSize: 13.5, fontWeight: 600, minWidth: 0, [PHONE]: { display: 'none' } }}
+          >
+            {me?.userName}
+          </Typography>
+        </Box>
+        <SchemeSwitch />
+        <Button small onClick={signOut}>
+          Sign out
+        </Button>
+      </Toolbar>
+    </AppBar>
   );
 }

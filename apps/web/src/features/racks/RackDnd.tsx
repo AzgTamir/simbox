@@ -1,18 +1,21 @@
 import { type Announcements, DndContext } from '@dnd-kit/core';
 import { type RackFace, type RackViewDto } from '@simbox/contracts';
-import { createContext, type ReactNode, useContext, useMemo } from 'react';
-import { type DragData, type DragPreview, type DragStatus, useRackDrag } from './useRackDrag';
+import { type ReactNode, useMemo } from 'react';
+import { createContextWithRequiredProvider } from '../../ui/createContextWithRequiredProvider';
+import { type DraggedSubjectPayload, type DragPreview, type DragStatusMessage, useRackDrag } from './useRackDrag';
 
 interface RackDndState {
   preview: DragPreview | null;
-  status: DragStatus;
+  status: DragStatusMessage;
   draggingId: string | null;
-  justDragged: () => boolean;
+  wasDragJustEnded: () => boolean;
 }
 
-const RackDndContext = createContext<RackDndState | null>(null);
+const [RackDndContext, useRackDnd] = createContextWithRequiredProvider<RackDndState>('useRackDnd', 'RackDnd');
 
-const nameOf = (data: unknown): string => (data as DragData | undefined)?.subject.name ?? 'the item';
+export { useRackDnd };
+
+const nameOf = (data: unknown): string => (data as DraggedSubjectPayload | undefined)?.subject.name ?? 'the item';
 
 const announcements: Announcements = {
   onDragStart: ({ active }) => `Picked up ${nameOf(active.data.current)}.`,
@@ -28,10 +31,10 @@ const instructions = {
 /** Racks and the tray share one drag area: anything can be dropped on any rack of this room. */
 export function RackDnd({ racks, face, children }: { racks: RackViewDto[]; face: RackFace; children: ReactNode }) {
   const drag = useRackDrag(racks, face);
-  const { preview, status, draggingId, justDragged } = drag;
+  const { preview, status, draggingId, wasDragJustEnded } = drag;
   const state = useMemo(
-    () => ({ preview, status, draggingId, justDragged }),
-    [preview, status, draggingId, justDragged],
+    () => ({ preview, status, draggingId, wasDragJustEnded }),
+    [preview, status, draggingId, wasDragJustEnded],
   );
   return (
     <DndContext
@@ -42,13 +45,7 @@ export function RackDnd({ racks, face, children }: { racks: RackViewDto[]; face:
       onDragCancel={drag.onDragCancel}
       accessibility={{ announcements, screenReaderInstructions: instructions }}
     >
-      <RackDndContext.Provider value={state}>{children}</RackDndContext.Provider>
+      <RackDndContext value={state}>{children}</RackDndContext>
     </DndContext>
   );
-}
-
-export function useRackDnd(): RackDndState {
-  const ctx = useContext(RackDndContext);
-  if (!ctx) throw new Error('useRackDnd needs <RackDnd>');
-  return ctx;
 }

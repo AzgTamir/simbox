@@ -1,6 +1,7 @@
 import { GlobalStyles, ThemeProvider } from '@mui/material';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { brandVars } from './brandVars';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { createContextWithRequiredProvider } from '../ui/createContextWithRequiredProvider';
+import { cssVariables } from './cssVariables';
 import { applyScheme, saveScheme, savedScheme, systemScheme } from './scheme';
 import { createAppTheme, type Scheme } from './theme';
 
@@ -9,7 +10,9 @@ interface SchemeContextValue {
   setScheme: (s: Scheme) => void;
 }
 
-const SchemeContext = createContext<SchemeContextValue | null>(null);
+const [SchemeContext, useScheme] = createContextWithRequiredProvider<SchemeContextValue>('useScheme', 'SchemeProvider');
+
+export { useScheme };
 
 /** Follows the system until the user picks light or dark; then remembers the pick. */
 export function SchemeProvider({ children }: { children: ReactNode }) {
@@ -40,19 +43,14 @@ export function SchemeProvider({ children }: { children: ReactNode }) {
     [scheme],
   );
   const theme = useMemo(() => createAppTheme(scheme), [scheme]);
+  const variables = useMemo(() => cssVariables(theme, scheme), [theme, scheme]);
 
   return (
-    <SchemeContext.Provider value={value}>
+    <SchemeContext value={value}>
       <ThemeProvider theme={theme}>
-        <GlobalStyles styles={brandVars} />
+        <GlobalStyles styles={variables} />
         {children}
       </ThemeProvider>
-    </SchemeContext.Provider>
+    </SchemeContext>
   );
-}
-
-export function useScheme(): SchemeContextValue {
-  const ctx = useContext(SchemeContext);
-  if (!ctx) throw new Error('useScheme needs <SchemeProvider>');
-  return ctx;
 }

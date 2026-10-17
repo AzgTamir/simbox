@@ -1,0 +1,19 @@
+# Build context for deploy/Dockerfile (web image). Keep it small and free of local state and secrets.
+.git
+**/node_modules
+**/dist
+**/.data
+**/*.log
+**/.env
+**/.env.*
+
+# Not needed for the web image.
+apps/api/*
+!apps/api/package.json
+prototype
+e2e
+docs
+plans
+.claude
+instruction.md
+skills-lock.json

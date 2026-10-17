@@ -1,6 +1,5 @@
 import { type DeviceItem, Placement } from '@simbox/contracts';
 import { useLab } from '../../capabilities/LabContext';
-import { placementLabel } from '../../object-kinds/kinds';
 import { type DetailProps } from '../../object-kinds/registry';
 import { nameOf, namesOf } from '../../ui/format';
 import { Meta } from '../../ui/Meta';
@@ -10,6 +9,7 @@ import { PlaceActions } from '../items/PlaceActions';
 import { RelatedLink } from '../items/RelatedLink';
 import { TagChips } from '../items/TagChips';
 import { DevicePorts } from './DevicePorts';
+import { PlacementChip } from '../../ui/chips';
 
 export function DeviceDetail({ detail }: DetailProps) {
   const { ref } = useLab();
@@ -21,7 +21,7 @@ export function DeviceDetail({ detail }: DetailProps) {
       <Meta
         rows={[
           modelRow(detail),
-          { label: 'Placement', value: <span className={`chip pl-${pl}`}>{placementLabel[pl]}</span> },
+          { label: 'Placement', value: <PlacementChip placement={pl} /> },
           whereRow(detail),
           { label: 'Project', value: d.projectId ? nameOf(ref.projects, d.projectId) : 'No project' },
           monoRow('Owner', d.creator || '—'),

@@ -1,7 +1,7 @@
 import { type CapabilitiesDto, type ReferenceDto } from '@simbox/contracts';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
-import { useCapabilitiesQuery } from '../api/capabilities.api';
-import { useReferenceQuery } from '../api/reference.api';
+import { useCapabilitiesQuery } from '../api/capabilities.queries';
+import { useReferenceQuery } from '../api/reference.queries';
 
 /** What every page needs before it can draw: what you may do, and the lookup lists. */
 export interface Lab {

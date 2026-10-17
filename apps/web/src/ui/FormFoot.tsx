@@ -1,4 +1,6 @@
 import { type ReactNode } from 'react';
+import { FormActions } from './layout';
+import { Button } from './Button';
 
 /** Cancel on the left, the form's one action on the right. Extra submit buttons go in `children`. */
 export function FormFoot({
@@ -15,16 +17,14 @@ export function FormFoot({
   children?: ReactNode;
 }) {
   return (
-    <div className="form-foot">
-      <button className="btn" type="button" onClick={onCancel}>
-        Cancel
-      </button>
+    <FormActions>
+      <Button onClick={onCancel}>Cancel</Button>
       {children}
       {submitLabel && (
-        <button className={danger ? 'btn danger' : 'btn primary'} type="submit" disabled={busy}>
+        <Button primary={!danger} danger={danger} type="submit" disabled={busy}>
           {submitLabel}
-        </button>
+        </Button>
       )}
-    </div>
+    </FormActions>
   );
 }

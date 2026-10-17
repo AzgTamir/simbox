@@ -1,5 +1,5 @@
 import { type CapabilitiesDto, type MeDto, type ReferenceDto } from '@simbox/contracts';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -16,6 +16,8 @@ interface Options {
   me?: MeDto;
   route?: string;
   floating?: unknown[];
+  /** Fill the cache before the first render, e.g. an item that was opened before. */
+  seed?: (qc: QueryClient) => void;
 }
 
 /** Renders inside the app's providers, with capabilities and lookups already loaded (no network). */
@@ -25,6 +27,7 @@ export function renderWithLab(ui: ReactElement, opts: Options = {}) {
   qc.setQueryData(keys.reference, opts.ref ?? REF);
   qc.setQueryData(keys.me, opts.me ?? ME);
   qc.setQueryData(keys.floating, opts.floating ?? []);
+  opts.seed?.(qc);
   const view = render(
     <QueryClientProvider client={qc}>
       <SchemeProvider>

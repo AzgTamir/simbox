@@ -1,4 +1,6 @@
 import { type RoomDto } from '@simbox/contracts';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 import { RoomBadge } from './RoomBadge';
 
 export function RoomChips({
@@ -12,19 +14,22 @@ export function RoomChips({
 }) {
   if (!rooms.length) return <p className="hint">No rooms in this site yet.</p>;
   return (
-    <div className="room-chips" role="group" aria-label="Rooms">
+    <Tools role="group" aria-label="Rooms">
       {rooms.map((r) => (
-        <button
+        <Button
           key={r.id}
-          className={r.id === current ? 'room-chip on' : 'room-chip'}
-          type="button"
           aria-pressed={r.id === current}
           onClick={() => onPick(r.id)}
+          sx={{
+            gap: 1,
+            fontWeight: 600,
+            ...(r.id === current && { borderColor: 'primary.main', boxShadow: 'inset 0 0 0 1px currentColor' }),
+          }}
         >
-          <span className="room-name">{r.name}</span>
+          {r.name}
           <RoomBadge type={r.roomType} />
-        </button>
+        </Button>
       ))}
-    </div>
+    </Tools>
   );
 }

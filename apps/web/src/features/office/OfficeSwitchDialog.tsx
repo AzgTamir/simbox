@@ -1,13 +1,13 @@
 import { type HardwareModelDto, ObjectKind, type RoomDto, type SwitchItem } from '@simbox/contracts';
 import { z } from 'zod';
-import { useHardwareModels } from '../../api/hardware-models.api';
-import { useAllRooms } from '../../api/rooms.api';
-import { useCreateOfficeSwitch } from '../../api/switches.api';
+import { useHardwareModels } from '../../api/hardware-models.queries';
+import { useAllRooms } from '../../api/rooms.queries';
+import { useCreateOfficeSwitch } from '../../api/switches.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { roomHoldsOfficeSwitches } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow } from '../../ui/fields';
 import { modelLabel, nameOf, plural } from '../../ui/format';
 import { roomOptionLabel } from '../../ui/labels';
 import { useToast } from '../../ui/toasts/ToastProvider';
@@ -95,11 +95,11 @@ function OfficeSwitchForm({
       state={submit}
       fieldErrors={form.formState.errors}
     >
-      <div className="row2">
+      <FieldRow>
         <TextField label="Name" maxLength={100} placeholder="mk-3f-02" {...form.register('name')} />
         <TextField label="IP" maxLength={45} placeholder="10.60.3.3" {...form.register('ip')} />
-      </div>
-      <div className="row2">
+      </FieldRow>
+      <FieldRow>
         <SelectField label="Hardware model" {...form.register('modelId')}>
           {models.map((m) => (
             <option key={m.id} value={m.id}>
@@ -109,7 +109,7 @@ function OfficeSwitchForm({
           <option value="">No model</option>
         </SelectField>
         <TextField label="MAC" maxLength={17} {...form.register('mac')} />
-      </div>
+      </FieldRow>
       <NumberField label="Ports" hidden={!noModel} min={1} max={96} {...form.register('portCount')} />
       <SelectField label="Room" {...form.register('roomId')}>
         {rooms.map((r) => (

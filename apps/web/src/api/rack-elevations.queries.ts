@@ -1,7 +1,13 @@
-import { type MoveItemRequest, type PlaceItemRequest, type RackElevationDto } from '@simbox/contracts';
+import {
+  type ValidatePlacementRequest,
+  type MoveItemRequest,
+  type PlaceItemRequest,
+  type PlacementValidationDto,
+  type RackElevationDto,
+} from '@simbox/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { http } from './http';
-import { invalidateLab } from './invalidate';
+import { http, request } from './http';
+import { invalidatePlacement } from './invalidate';
 
 /** Put in a rack, move inside or between racks, or take out. The API runs the placement rules each time. */
 export type PlacementCall =
@@ -24,5 +30,15 @@ export async function runPlacement(call: PlacementCall): Promise<RackElevationDt
 /** Success or failure, the views load again: a refused move snaps back to what the server has. */
 export function usePlacementMutation() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: runPlacement, onSettled: () => invalidateLab(qc) });
+  return useMutation({ mutationFn: runPlacement, onSettled: () => invalidatePlacement(qc) });
 }
+
+/**
+ * Ask the API whether an item could go to a spot. Read-only; answers 200 for every validation result.
+ * The placement rules live in the API only: the UI never decides, it asks.
+ */
+export const validatePlacement = (
+  body: ValidatePlacementRequest,
+  signal?: AbortSignal,
+): Promise<PlacementValidationDto> =>
+  request<PlacementValidationDto>('POST', '/rack-elevations/validate-placement', { body, signal });

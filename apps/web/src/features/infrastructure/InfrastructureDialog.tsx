@@ -1,13 +1,13 @@
 import { type CapabilitiesDto, type HardwareModelDto, ObjectKind, type RackDto, RackFace } from '@simbox/contracts';
-import { useEffect } from 'react';
+import { type ChangeEvent } from 'react';
 import { z } from 'zod';
-import { useHardwareModels } from '../../api/hardware-models.api';
-import { type InfrastructureKind, useCreateInfrastructure } from '../../api/switches.api';
+import { useHardwareModels } from '../../api/hardware-models.queries';
+import { type InfrastructureKind, useCreateInfrastructure } from '../../api/switches.queries';
 import { useLab } from '../../capabilities/LabContext';
 import { kindLabel } from '../../object-kinds/kinds';
 import { DialogForm } from '../../ui/DialogForm';
 import { DialogQuery } from '../../ui/DialogQuery';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { NumberField, SelectField, TextField, FieldRow } from '../../ui/fields';
 import { modelLabel } from '../../ui/format';
 import { useToast } from '../../ui/toasts/ToastProvider';
 import { FormProblem, useSubmit } from '../../ui/useSubmit';
@@ -61,11 +61,14 @@ function InfraForm({ onClose, racks, models }: { onClose: () => void; racks: Rac
   const modelId = form.watch('modelId');
   const model = models.find((m) => m.id === modelId);
   const isPdu = kind === ObjectKind.Pdu;
+  // Display-only (which fields to show); the API is authoritative on where the item may go.
   const side = model ? model.uHeight === 0 : isPdu;
-  const { setValue } = form;
-  useEffect(() => {
-    setValue('modelId', models.find((m) => m.kind === kind)?.id ?? '');
-  }, [kind, models, setValue]);
+  const kindField = form.register('kind');
+  // The model list belongs to the kind: choosing another kind picks that kind's first model right here.
+  const pickKind = (e: ChangeEvent<HTMLSelectElement>) => {
+    void kindField.onChange(e);
+    form.setValue('modelId', modelsOf(e.target.value as ObjectKind)[0]?.id ?? '');
+  };
 
   const onValid = (v: z.output<typeof schema>) =>
     submit.run(async () => {
@@ -102,15 +105,15 @@ function InfraForm({ onClose, racks, models }: { onClose: () => void; racks: Rac
       state={submit}
       fieldErrors={form.formState.errors}
     >
-      <div className="row2">
-        <SelectField label="Kind" {...form.register('kind')}>
+      <FieldRow>
+        <SelectField label="Kind" {...kindField} onChange={pickKind}>
           {kinds.map((k) => (
             <option key={k} value={k}>
               {kindLabel(k)}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Hardware model" {...form.register('modelId')}>
+        <SelectField key={kind} label="Hardware model" {...form.register('modelId')}>
           {modelsOf(kind).map((m) => (
             <option key={m.id} value={m.id}>
               {modelLabel(m)}
@@ -118,8 +121,8 @@ function InfraForm({ onClose, racks, models }: { onClose: () => void; racks: Rac
           ))}
           <option value="">No model</option>
         </SelectField>
-      </div>
-      <div className="row2">
+      </FieldRow>
+      <FieldRow>
         <TextField label="Name" maxLength={100} placeholder="dc-sw-r03" {...form.register('name')} />
         <TextField label="IP" hidden={kind !== ObjectKind.DcSwitch} maxLength={45} {...form.register('ip')} />
         <NumberField
@@ -129,7 +132,7 @@ function InfraForm({ onClose, racks, models }: { onClose: () => void; racks: Rac
           max={96}
           {...form.register('count')}
         />
-      </div>
+      </FieldRow>
       <SelectField label="Rack" {...form.register('rackId')}>
         {racks.map((k) => (
           <option key={k.id} value={k.id}>
@@ -141,13 +144,13 @@ function InfraForm({ onClose, racks, models }: { onClose: () => void; racks: Rac
       {side ? (
         <p className="hint">0U: it mounts on the side strip.</p>
       ) : (
-        <div className="row2">
+        <FieldRow>
           <NumberField label="Lowest U" min={1} max={60} {...form.register('u')} />
           <SelectField label="Face" {...form.register('face')}>
             <option value={RackFace.Front}>Front</option>
             <option value={RackFace.Rear}>Rear</option>
           </SelectField>
-        </div>
+        </FieldRow>
       )}
       <p className="hint">It's created with all its {isPdu ? 'outlets' : 'ports'}. SimBox records where it sits.</p>
     </DialogForm>

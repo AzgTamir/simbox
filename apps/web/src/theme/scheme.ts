@@ -24,7 +24,7 @@ export function systemScheme(): Scheme {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-/** The stylesheet switches its variables on this attribute. */
+/** Marks the page with the scheme in use (for tools and tests; the stylesheet's variables come from the theme). */
 export function applyScheme(scheme: Scheme): void {
   document.documentElement.setAttribute('data-theme', scheme);
 }

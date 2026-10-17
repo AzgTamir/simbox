@@ -1,0 +1,31 @@
+# Helm values for the EXISTING SimBox chart: frontend (apps/web) image, prod.
+# Key names follow a common layout. Map them to the owner's chart if they differ.
+
+replicaCount: 3
+
+image:
+  # TODO(owner): registry and image name you push deploy/Dockerfile to.
+  repository: TODO-registry/simbox-web
+  # TODO(owner): set to the release tag you promote (never "latest" in prod).
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Port the nginx container listens on (set in deploy/nginx/default.conf.template).
+containerPort: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 128Mi
+
+config:
+  # TODO(owner): the URL the browser uses for the SimBox API.
+  #   "/api" = same origin (what apps/web uses today; your gateway must route /api to the API).
+  #   An absolute URL (https://...) = another origin. Then CORS and cookies must allow it.
+  # Sent to the container as SIMBOX_API_BASE_URL; read at start, not at build time.
+  apiBaseUrl: "/api"
+  # nginx error_log level: error | warn | notice | info.
+  logLevel: "warn"

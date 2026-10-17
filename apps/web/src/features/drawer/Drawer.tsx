@@ -1,12 +1,16 @@
 import { useEffect } from 'react';
-import { useItemDetail } from '../../api/items.api';
+import { useItemDetail } from '../../api/items.queries';
 import { toApiError } from '../../api/api-error';
 import { useLabMaybe } from '../../capabilities/LabContext';
 import { kindLabel } from '../../object-kinds/kinds';
 import { detailFor } from '../../object-kinds/registry';
 import { ApiErrorAlert } from '../../ui/ApiErrorAlert';
+import { Loading } from '../../ui/Loading';
+import { RefreshFailedNotice } from '../../ui/RefreshFailedNotice';
 import { DrawerHead } from './DrawerHead';
 import { type DrawerTarget, useDrawer } from './DrawerProvider';
+import { Button } from '../../ui/Button';
+import { Tools } from '../../ui/layout';
 
 /** Escape closes the drawer, unless a dialog is open (Escape closes that first). */
 function useEscapeCloses(close: () => void, active: boolean) {
@@ -37,27 +41,31 @@ function DrawerBody({ target, onClose }: { target: DrawerTarget; onClose: () => 
   const title = q.data?.item.name ?? target.name;
   const head = <DrawerHead eyebrow={kindLabel(q.data?.item.kind ?? target.kind)} title={title} onClose={onClose} />;
 
-  if (q.data) {
+  // Cached data shows at once and reloads in the background. If the reload says the item is gone or hidden now
+  // (changed outside the UI), say so instead of showing the old copy.
+  const error = q.isError ? toApiError(q.error) : null;
+  const goneNow = error?.status === 403 || error?.status === 404;
+  if (q.data && !goneNow) {
     const Detail = detailFor(q.data.item.kind);
     return (
       <>
         {head}
+        <RefreshFailedNotice queries={[q]} />
         <Detail detail={q.data} />
       </>
     );
   }
-  if (q.isError) {
-    const error = toApiError(q.error);
+  if (error) {
     return (
       <>
         {head}
         <ApiErrorAlert title={`Couldn't load ${target.name}`} error={error} />
         {error.status !== 403 && error.status !== 404 && (
-          <div className="dr-actions">
-            <button className="btn sm" type="button" onClick={() => void q.refetch()}>
+          <Tools mb="14px">
+            <Button small onClick={() => void q.refetch()}>
               Try again
-            </button>
-          </div>
+            </Button>
+          </Tools>
         )}
       </>
     );
@@ -65,9 +73,7 @@ function DrawerBody({ target, onClose }: { target: DrawerTarget; onClose: () => 
   return (
     <>
       {head}
-      <p className="loading" aria-busy="true">
-        Loading…
-      </p>
+      <Loading />
     </>
   );
 }

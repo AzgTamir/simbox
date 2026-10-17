@@ -1,7 +1,7 @@
 import { type DeviceItem, type DevicePort } from '@simbox/contracts';
 import { useCallback } from 'react';
 import { toApiError } from '../../api/api-error';
-import { useDisconnect } from '../../api/connections.api';
+import { useDisconnect } from '../../api/connections.queries';
 import { useToast } from '../../ui/toasts/ToastProvider';
 
 /** Unplug one device port. The answer comes as a toast. */

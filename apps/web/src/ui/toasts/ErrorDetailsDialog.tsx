@@ -1,20 +1,23 @@
+import { Stack } from '@mui/material';
 import { type ApiRequestError } from '../../api/api-error';
 import { AppDialog } from '../AppDialog';
+import { Button } from '../Button';
 import { ErrorDetails } from '../ErrorDetails';
+import { Callout, FormActions } from '../layout';
 
 /** Opened from a red toast's "Details". */
 export function ErrorDetailsDialog({ error, onClose }: { error: ApiRequestError; onClose: () => void }) {
   return (
     <AppDialog title="What went wrong" onClose={onClose}>
-      <div className="form">
-        <p className="callout">{error.message}</p>
+      <Stack gap="12px">
+        <Callout>{error.message}</Callout>
         <ErrorDetails error={error} open />
-        <div className="form-foot">
-          <button className="btn primary" type="button" onClick={onClose}>
+        <FormActions>
+          <Button primary onClick={onClose}>
             Close
-          </button>
-        </div>
-      </div>
+          </Button>
+        </FormActions>
+      </Stack>
     </AppDialog>
   );
 }

@@ -7,7 +7,7 @@ import { useDrawer } from '../drawer/DrawerProvider';
 import { itemStyle } from './rackGeometry';
 import { useRackDnd } from './RackDnd';
 import { subjectFromRackItem } from './subject';
-import { type DragData } from './useRackDrag';
+import { type DraggedSubjectPayload } from './useRackDrag';
 
 /** One item in a rack: its name only. Model, ports and the rest open on click. */
 export function RackItem({ entry, rackHeight, face }: { entry: RackViewItem; rackHeight: number; face: RackFace }) {
@@ -47,9 +47,9 @@ export function RackItem({ entry, rackHeight, face }: { entry: RackViewItem; rac
 
 function DraggableItem({ entry, style, title }: { entry: RackViewItem; style: CSSProperties; title: string }) {
   const { open } = useDrawer();
-  const { draggingId, justDragged } = useRackDnd();
+  const { draggingId, wasDragJustEnded } = useRackDnd();
   const subject = subjectFromRackItem(entry);
-  const data: DragData | undefined = subject ? { subject } : undefined;
+  const data: DraggedSubjectPayload | undefined = subject ? { subject } : undefined;
   const { setNodeRef, listeners, attributes } = useDraggable({
     id: `rack-item:${entry.elevation.id}`,
     data,
@@ -57,7 +57,7 @@ function DraggableItem({ entry, style, title }: { entry: RackViewItem; style: CS
   });
   if (!subject) return null;
   const openIt = () => {
-    if (!justDragged()) open(subject.kind, subject.id, subject.name);
+    if (!wasDragJustEnded()) open(subject.kind, subject.id, subject.name);
   };
   const onKeyDown = (ev: KeyboardEvent) => {
     if (ev.key === 'Enter' || ev.key === ' ') {

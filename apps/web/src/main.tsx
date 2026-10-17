@@ -4,6 +4,8 @@ import { Providers } from './app/providers';
 import { AppRoutes } from './app/router';
 import { installFavicon } from './brand/favicon';
 import './theme/global.css';
+import './theme/rackElevation.css';
+import './theme/faceplate.css';
 
 installFavicon();
 

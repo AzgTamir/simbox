@@ -15,6 +15,8 @@ export const RuleMessages = {
   spaceNotAssigned: "That space isn't assigned to your project.",
   leavingOtherProject: 'It sits in space that belongs to another project.',
   leavingNotAssigned: "It sits in space that isn't assigned to your project.",
+  /** Placement validation: the item already sits exactly there. */
+  currentSpot: 'Current spot',
 } as const;
 
 /** Words for other refusals SimBox makes itself. */
