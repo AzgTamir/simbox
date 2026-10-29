@@ -3,9 +3,8 @@ import { type ApiError, type ApiFieldError, SimBoxMessages } from '@simbox/contr
 /** What users read for each status when the API's own words aren't the right thing to show. */
 export const StatusMessages = {
   noResponse: "Can't reach SimBox. Check your connection and try again.",
-  server: 'Something went wrong on our side. Nothing was saved.',
+  server: 'Something went wrong on our side.',
   notFound: SimBoxMessages.notFound,
-  conflict: SimBoxMessages.versionConflict,
   sessionEnded: SimBoxMessages.sessionEnded,
 } as const;
 
@@ -15,8 +14,6 @@ const STATUS_TEXT: Record<number, string> = {
   401: 'Unauthorized',
   403: 'Forbidden',
   404: 'Not found',
-  409: 'Conflict',
-  422: 'Invalid',
   500: 'Server error',
   501: 'Not wired',
   502: 'Bad gateway',
@@ -51,7 +48,6 @@ export function userMessage(status: number, apiMessage: string | undefined): str
   if (apiMessage) return apiMessage;
   if (status === 401) return StatusMessages.sessionEnded;
   if (status === 404) return StatusMessages.notFound;
-  if (status === 409) return StatusMessages.conflict;
   return StatusMessages.server;
 }
 

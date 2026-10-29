@@ -2,13 +2,13 @@
 export interface ApiError {
   /** HTTP status. 0 = no response. */
   status: number;
-  /** Stable id: VERSION_CONFLICT, PRIVATE_DEVICE, … */
+  /** Stable id: ITEM_RESTRICTED, PRIVATE_DEVICE, … */
   code: string;
   /** Plain words, never a role name. */
   message: string;
   /** Also sent as X-Request-Id and written to the server log. */
   requestId: string;
-  /** 400 / 422 only. */
+  /** 400 only. */
   fields?: ApiFieldError[];
 }
 
@@ -24,11 +24,6 @@ export const ApiErrorCode = {
   Forbidden: 'FORBIDDEN',
   NotFound: 'NOT_FOUND',
   Validation: 'VALIDATION',
-  VersionConflict: 'VERSION_CONFLICT',
-  RuleBlocked: 'RULE_BLOCKED',
-  NotEmpty: 'NOT_EMPTY',
-  InUse: 'IN_USE',
-  SpaceOverlaps: 'SPACE_OVERLAPS',
   Restricted: 'ITEM_RESTRICTED',
   SimsApiNotWired: 'SIMS_API_NOT_WIRED',
   Internal: 'INTERNAL',

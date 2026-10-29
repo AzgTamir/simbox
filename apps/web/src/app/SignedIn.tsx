@@ -1,4 +1,3 @@
-import { CarryProvider } from '../features/carry/CarryProvider';
 import { DrawerProvider } from '../features/drawer/DrawerProvider';
 import { AppShell } from './layout/AppShell';
 
@@ -6,9 +5,7 @@ import { AppShell } from './layout/AppShell';
 export function SignedIn() {
   return (
     <DrawerProvider>
-      <CarryProvider>
-        <AppShell />
-      </CarryProvider>
+      <AppShell />
     </DrawerProvider>
   );
 }

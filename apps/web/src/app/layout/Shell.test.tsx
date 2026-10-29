@@ -46,7 +46,14 @@ describe('SideNav', () => {
     const links = within(nav)
       .getAllByRole('link')
       .map((a) => a.getAttribute('aria-label'));
-    expect(links).toEqual(['Dashboard', 'Sites & racks', 'Floating devices, 1', 'Search', 'Hardware models']);
+    expect(links).toEqual([
+      'Dashboard',
+      'Sites & racks',
+      'Floating devices, 1',
+      'Office switches',
+      'Search',
+      'Hardware models',
+    ]);
   });
 
   it('shows Permissions and Admin only when the API says so', () => {

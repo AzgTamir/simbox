@@ -54,7 +54,7 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 
 ## Phase 4 — Your side (owner: you)
 
-- [ ] Migration on your tables: `OfficeSwitch.roomId` (nullable → assign → required), `portNumber` on 3 switch-port tables, `hardwareModelId` on Device / OfficeSwitch / DeviceSwitch / SerialSwitch / PDU; tags on switches if missing
+- [ ] Migration on your tables: `portNumber` on 3 switch-port tables, `hardwareModelId` on Device / OfficeSwitch / DeviceSwitch / SerialSwitch / PDU; tags on switches if missing
 - [ ] Map the SimBox API contract to your real endpoints (incl. login and tag create)
 - [ ] Error messages fit to show users as is, with no role names
 - [ ] Your API returns `{ access: 'restricted', data: { id, kind, owner, centers, tags } }` for hidden items asked for by id
@@ -72,11 +72,13 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 
 > Note: in this file "your API" / "their API" means **SIMS**, the owner's existing backend, not the SimBox API in `apps/api` (a reference implementation that is never deployed).
 
-- Site → Room (office / dc / storage, all in a site) → Rack. Zone untouched, unrelated.
-- Sites, rooms, racks, rack space: public. Everything else: whatever your API returns.
+- **SimBox is view only (2026-10-29).** No creating, editing, moving, connecting or deleting in SimBox. All of that happens in SIMS, and every read goes to the SIMS API. The reference API keeps GET routes only (plus sign-in, sign-out and the fake's test reset). Older decisions below about editing, placement rules, creation rules and the version check no longer apply; see "View only (2026-10-29)".
+- Site → Room (dc / storage, all in a site) → Rack. Zone untouched, unrelated.
+- **Office switches have no location (2026-10-28).** No office room type, no room on an office switch, no "move to room". They have their own page, "Office switches" (`GET /office-switches`), with each switch's port map and Disconnect all. Floating and office devices may connect to any office switch; racked devices to the DC switches in their room. Migration `1759300000002` deletes existing office rooms. SIMS no longer needs `OfficeSwitch.roomId`.
+- Sites, rooms, racks, rack space: public. **DC switches, serial switches and PDUs: public too (2026-10-28)**, in full for everyone (SIMS call `getPublicByIds`, no permission or zone filter); devices plugged into them keep their own visibility, editing still needs rights. Everything else: whatever your API returns.
 - Rack space owned only by a project; the project name is never shown (only in the SysAdmin edit form).
-- Device placement: racked, office (via office switch), or floating.
-- Any item with any connection can't leave its rack. Office switch moves with its devices, or disconnect all first.
+- Device placement: racked, office (via office switch, no room), or floating.
+- Any item with any connection can't leave its rack.
 - SimBox checks only its own tables (creation config + rack space) using roles from your `me`. Your API handles everything else.
 - `isPrivate` = only the owner can release from a project. SimBox ignores it.
 - Brand colors 1–3 are consts in `palette.ts`, set by developers only. Users can only switch light / dark.
@@ -237,6 +239,19 @@ Nine read-only review agents covered the repo: architecture, API correctness, se
 - **Concurrent writes:** last writer wins. Rules still apply at write time (a move into an occupied slot is refused). No "who changed it" in messages.
 - **Styling:** migrate to MUI, accepting the risk that the browser tests are not run. Less code is better when it works as well.
 - **Commits:** the owner commits; nothing is committed by agents.
+
+### View only (2026-10-29)
+
+Owner's decision: SimBox is for visibility, not functionality. SIMS is the backend; all creation happens in SIMS, all reads go to the SIMS API.
+
+- **Web:** every form, dialog, edit/move/delete button, drag and drop, carry tray, connect/unplug, bulk edit and tag picker removed. Pages: dashboard, sites and racks, search, floating devices, office switches, hardware models, permissions (read), admin (read: rack space, rooms, racks). Clicking an item opens the drawer.
+- **API:** write modules deleted (rack elevations and the rule pipeline, connections, infrastructure, tags, creation rules and policies, item edits, bulk edit). Controllers are GET only. Two read checks remain (`access/read-access.ts`): rack space for SysAdmins, a project's permissions for its Admins.
+- **Contracts:** request types (except `LoginRequest`), `RuleMessages`, placement geometry, `version`, `canEdit` / `canMove` / `canUse*` and the write-only error codes removed. `CapabilitiesDto` is `{ accessProjectIds, labSetup }`.
+- **SIMS ports:** write methods removed; 16 `SIMS_API_CALL()` placeholders left.
+- **Docs and e2e:** routes, implementer guides, architecture and backend needs rewritten; write scenarios removed from `e2e/features`.
+- **Not changed:** `prototype/` (still shows the old editing), compiler settings, the `RackElevation.version` column (kept so the table matches its migrations).
+
+The "Still open" items below about the version check, locks, dragging and placement rules are obsolete.
 
 ### Still open
 

@@ -1,12 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  type Item,
-  type ItemDetailDto,
-  type ItemSummary,
-  type ObjectKind,
-  type SimsUser,
-  type Viewable,
-} from '@simbox/contracts';
+import { type Item, type ItemDetailDto, type ItemSummary, type ObjectKind, type Viewable } from '@simbox/contracts';
 import { HardwareModelCatalog } from '../core/hardware-model.catalog';
 import { ItemLoader } from '../core/item-loader.service';
 import { PlacementResolver } from '../core/placement.resolver';
@@ -23,11 +16,11 @@ export class ItemDetailService {
     private readonly kinds: ObjectKindRegistry,
   ) {}
 
-  async get(user: SimsUser, kind: ObjectKind, id: string): Promise<ItemDetailDto> {
-    return this.of(user, await this.loader.full(kind, id));
+  async get(kind: ObjectKind, id: string): Promise<ItemDetailDto> {
+    return this.of(await this.loader.full(kind, id));
   }
 
-  async of(user: SimsUser, item: Item): Promise<ItemDetailDto> {
+  async of(item: Item): Promise<ItemDetailDto> {
     const handler = this.kinds.get(item.kind);
     const [placement, hardwareModel, related] = await Promise.all([
       this.placements.one(item),
@@ -41,7 +34,6 @@ export class ItemDetailService {
       uHeight: placement.elevation?.uHeight ?? hardwareModel?.uHeight ?? handler.defaultHeight,
       isFullDepth: hardwareModel?.isFullDepth ?? true,
       connectionCount: handler.connectionCount(item as never),
-      canEdit: handler.canEdit(user, item as never),
       related,
     };
   }

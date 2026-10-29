@@ -1,32 +1,17 @@
 import { TableCell, TableRow } from '@mui/material';
-import { type DeviceItem, type DevicePort, type ItemDetailDto } from '@simbox/contracts';
-import { useState } from 'react';
+import { type DeviceItem, type ItemDetailDto } from '@simbox/contracts';
 import { useLab } from '../../capabilities/LabContext';
 import { nameOf } from '../../ui/format';
 import { Table } from '../../ui/Table';
-import { ConnectDialog } from '../connections/ConnectDialog';
-import { useUnplug } from '../connections/useUnplug';
 import { RelatedLink } from '../items/RelatedLink';
-import { Button } from '../../ui/Button';
 
-/** The device's ports: where each one is plugged in, with Unplug / Connect… for editors. */
+/** The device's ports: the network on each and where it's plugged in. */
 export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device: DeviceItem }) {
   const { ref } = useLab();
-  const unplug = useUnplug();
-  const [connecting, setConnecting] = useState<DevicePort | null>(null);
-  const [busy, setBusy] = useState<number | null>(null);
-  const can = detail.canEdit;
-
-  const onUnplug = async (p: DevicePort) => {
-    setBusy(p.portNumber);
-    await unplug(device, p);
-    setBusy(null);
-  };
-
   return (
     <section>
       <h3 className="sub">Ports</h3>
-      <Table heads={['#', 'Port', 'Network', 'MAC annotation', 'Switch · port', '']} empty="No ports.">
+      <Table heads={['#', 'Port', 'Network', 'MAC annotation', 'Switch · port']} empty="No ports.">
         {device.ports.map((p) => (
           <TableRow key={p.portNumber}>
             <TableCell className="num">{p.portNumber}</TableCell>
@@ -42,27 +27,9 @@ export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device:
                 <span className="muted">—</span>
               )}
             </TableCell>
-            <TableCell>
-              {can &&
-                (p.switchPort ? (
-                  <Button
-                    small
-
-                    disabled={busy === p.portNumber}
-                    onClick={() => void onUnplug(p)}
-                  >
-                    Unplug
-                  </Button>
-                ) : (
-                  <Button small onClick={() => setConnecting(p)}>
-                    Connect…
-                  </Button>
-                ))}
-            </TableCell>
           </TableRow>
         ))}
       </Table>
-      {connecting && <ConnectDialog device={device} port={connecting} onClose={() => setConnecting(null)} />}
     </section>
   );
 }

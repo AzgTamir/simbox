@@ -3,15 +3,12 @@ import { type CSSProperties } from 'react';
 import { useDrawer } from '../drawer/DrawerProvider';
 import { restrictedText } from '../../ui/format';
 import { freeOnFace, rangeStyle } from './rackGeometry';
-import { useRackDnd } from './RackDnd';
 import { RackItem } from './RackItem';
-import { type DragPreview } from './useRackDrag';
 
 const spaceLabel = (s: RackSpaceView) => (s.mine ? "Your project's space" : 'Reserved');
 
-/** One rack, U1 at the bottom. Exactly height × --u tall, so drags can measure it. */
+/** One rack, U1 at the bottom. Exactly height × --u tall. */
 export function RackElevation({ view, face }: { view: RackViewDto; face: RackFace }) {
-  const { preview } = useRackDnd();
   const H = view.rack.uHeight;
   const rail = Array.from({ length: H }, (_, i) => H - i);
   return (
@@ -30,14 +27,13 @@ export function RackElevation({ view, face }: { view: RackViewDto; face: RackFac
             </div>
           ))}
         </div>
-        <div className="rack-body" data-drop-rack={view.rack.id}>
+        <div className="rack-body" data-rack={view.rack.id}>
           {view.space.map((s) => (
             <div key={s.id} className={`band ${s.mine ? 'mine' : 'other'}`} style={rangeStyle(H, s.startU, s.height)} />
           ))}
           {view.items.map((v) => (
             <RackItem key={v.elevation.id} entry={v} rackHeight={H} face={face} />
           ))}
-          {preview?.rackId === view.rack.id && <Ghost preview={preview} rackHeight={H} />}
         </div>
         <div className="space-col">
           {view.space.map((s) => (
@@ -54,33 +50,6 @@ export function RackElevation({ view, face }: { view: RackViewDto; face: RackFac
         <SideStrip view={view} />
       </div>
     </figure>
-  );
-}
-
-function Ghost({ preview, rackHeight }: { preview: DragPreview; rackHeight: number }) {
-  const { validationResult, lowU, h } = preview;
-  const kind = validationResult.kind;
-  const good = kind === 'accepted' || kind === 'alreadyHere';
-  // While the API is asked (or can't be), the ghost is neutral: neither green nor red.
-  const neutral = kind === 'pending' || kind === 'unavailable';
-  const text =
-    kind === 'refusedWithReason'
-      ? validationResult.reason
-      : kind === 'alreadyHere'
-        ? 'Current spot'
-        : rangeLabel(lowU, h);
-  const style = neutral
-    ? {
-        ...rangeStyle(rackHeight, lowU, h),
-        borderColor: 'var(--muted)',
-        background: 'transparent',
-        color: 'var(--muted)',
-      }
-    : rangeStyle(rackHeight, lowU, h);
-  return (
-    <div className={`ghost ${good ? 'ok' : 'bad'}`} style={style} aria-hidden="true">
-      {text}
-    </div>
   );
 }
 

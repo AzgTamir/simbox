@@ -7,13 +7,3 @@ export interface RoomDto {
   roomType: RoomType;
   rackCount: number;
 }
-
-export interface CreateRoomRequest {
-  name: string;
-  siteId: string;
-  roomType: RoomType;
-}
-
-export interface UpdateRoomRequest {
-  name?: string;
-}

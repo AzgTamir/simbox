@@ -18,11 +18,9 @@ describe('demo lab: SimBox tables vs fake SIMS', () => {
     }
   });
 
-  it('rooms sit on fake SIMS sites; office switches sit in SimBox rooms', () => {
+  it('rooms sit on fake SIMS sites', () => {
     const siteIds = data.sites.map((s) => s.id);
-    const roomIds = simboxDemoData.rooms.map((r) => r.id);
     expect(simboxDemoData.rooms.every((r) => siteIds.includes(r.siteId))).toBe(true);
-    expect(data.officeSwitches.every((s) => s.roomId && roomIds.includes(s.roomId))).toBe(true);
   });
 
   it('rack space belongs to fake SIMS projects', () => {

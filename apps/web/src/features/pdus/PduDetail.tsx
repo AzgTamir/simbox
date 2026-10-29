@@ -3,9 +3,7 @@ import { type PduItem } from '@simbox/contracts';
 import { type DetailProps } from '../../object-kinds/registry';
 import { Meta } from '../../ui/Meta';
 import { Table } from '../../ui/Table';
-import { DetailActions } from '../items/DetailActions';
 import { monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
-import { PlaceActions } from '../items/PlaceActions';
 import { RelatedLink } from '../items/RelatedLink';
 import { Faceplate } from '../switches/Faceplate';
 
@@ -14,9 +12,6 @@ export function PduDetail({ detail }: DetailProps) {
   const used = pdu.outlets.filter((o) => o.deviceId);
   return (
     <>
-      <DetailActions detail={detail}>
-        <PlaceActions detail={detail} />
-      </DetailActions>
       <Meta
         rows={[
           modelRow(detail),

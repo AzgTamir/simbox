@@ -9,9 +9,7 @@ export const simboxDemoData: SimBoxDemoData = {
   rooms: [
     { id: room.dc1, name: 'DC-1', siteId: site.haifaLab, roomType: RoomType.Dc },
     { id: room.storageB, name: 'Storage B', siteId: site.haifaLab, roomType: RoomType.Storage },
-    { id: room.office3F, name: 'Office 3F', siteId: site.haifaLab, roomType: RoomType.Office },
     { id: room.dcNorth, name: 'DC-North', siteId: site.telAvivHq, roomType: RoomType.Dc },
-    { id: room.office7F, name: 'Office 7F', siteId: site.telAvivHq, roomType: RoomType.Office },
   ],
 
   racks: [

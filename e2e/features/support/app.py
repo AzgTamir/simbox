@@ -7,7 +7,6 @@ from playwright.sync_api import Page
 
 from support.config import Settings
 from support.failures import FailureInjector, failure_injector
-from support.pages.dialog import Dialog
 from support.pages.drawer import Drawer
 from support.pages.error_panel import ErrorPanel
 from support.pages.floating_page import FloatingPage
@@ -15,7 +14,6 @@ from support.pages.login_page import LoginPage
 from support.pages.racks_page import RacksPage
 from support.pages.search_page import SearchPage
 from support.pages.shell import Shell
-from support.pages.toasts import Toasts
 
 
 class SimBoxApp:
@@ -48,12 +46,6 @@ class SimBoxApp:
 
     @cached_property
     def drawer(self) -> Drawer: return Drawer(self.page)
-
-    @cached_property
-    def dialog(self) -> Dialog: return Dialog(self.page)
-
-    @cached_property
-    def toasts(self) -> Toasts: return Toasts(self.page)
 
     @cached_property
     def error_panel(self) -> ErrorPanel: return ErrorPanel(self.page)

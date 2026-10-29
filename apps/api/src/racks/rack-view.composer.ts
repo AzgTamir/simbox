@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type RackViewDto, type RackViewItem, type RackSpaceView, type SimsUser } from '@simbox/contracts';
 import { Repository } from 'typeorm';
-import { canUseSpace, canUseUnowned, isMySpace } from '../access/rack-space.policy';
+import { isMember } from '../access/role.util';
 import { findIn } from '../core/chunked';
 import { type RackOccupant, RackContentsLoader } from '../core/rack-contents.loader';
 import { toSummaryView } from '../core/viewable.util';
@@ -35,25 +35,23 @@ export class RackViewComposer {
   private view(user: SimsUser, rack: Rack, occupants: RackOccupant[], spaces: RackSlotOwnership[]): RackViewDto {
     return {
       rack: toRackDto(rack, occupants.length),
-      items: occupants.map((o) => this.item(user, o)),
+      items: occupants.map((o) => this.item(o)),
       space: [...spaces].sort((a, b) => b.startU - a.startU).map((s) => this.space(user, s)),
-      canUseUnowned: canUseUnowned(user),
     };
   }
 
-  private item(user: SimsUser, o: RackOccupant): RackViewItem {
+  private item(o: RackOccupant): RackViewItem {
     const visible = o.view.access === 'full';
     return {
       elevation: toElevationDto(o.elevation),
       isFullDepth: o.isFullDepth,
       connectionCount: visible ? this.kinds.connectionCount(o.view.data as never) : 0,
-      canMove: visible && this.kinds.canEdit(user, o.view.data as never),
       item: toSummaryView(o.view),
     };
   }
 
-  /** Never the project: only whether it's yours and whether you may use it. */
+  /** Never the project: only whether it's yours. */
   private space(user: SimsUser, s: RackSlotOwnership): RackSpaceView {
-    return { id: s.id, startU: s.startU, height: s.height, mine: isMySpace(user, s), canUse: canUseSpace(user, s) };
+    return { id: s.id, startU: s.startU, height: s.height, mine: isMember(user, s.projectId) };
   }
 }

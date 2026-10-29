@@ -14,19 +14,6 @@ import {
 export const ME: MeDto = { userName: 'noa.s', displayName: 'Noa Shalev' };
 
 export const CAPS: CapabilitiesDto = {
-  create: {
-    site: false,
-    roomTypes: [],
-    rack: false,
-    officeSwitch: true,
-    dcSwitch: false,
-    serialSwitch: false,
-    pdu: false,
-    device: true,
-    hardwareModel: false,
-    rackSpace: false,
-  },
-  deviceProjectIds: ['p1', 'p2'],
   accessProjectIds: [],
   labSetup: false,
 };
@@ -54,7 +41,6 @@ export const FLOATING: FloatingDeviceDto[] = [
     hardwareModelId: null,
     uHeight: 2,
     claimedTime: null,
-    canEdit: true,
   },
 ];
 
@@ -66,7 +52,6 @@ const elevation = (id: string, objectId: string, uPosition: number, uHeight: num
   uPosition,
   uHeight,
   face,
-  version: 1,
 });
 
 const full = (id: string, name: string) => ({
@@ -82,36 +67,31 @@ export const R01: RackViewDto = {
       elevation: elevation('e3', 'd3', 33, 2),
       isFullDepth: true,
       connectionCount: 0,
-      canMove: true,
       item: full('d3', 'sim-atlas-03'),
     },
     {
       elevation: elevation('e1', 'd1', 10, 1),
       isFullDepth: false,
       connectionCount: 2,
-      canMove: true,
       item: full('d1', 'sim-atlas-01'),
     },
     {
       elevation: elevation('e9', 'd9', 20, 1),
       isFullDepth: true,
       connectionCount: 0,
-      canMove: false,
       item: {
         access: 'restricted',
         data: { id: 'd9', kind: ObjectKind.Device, owner: 'eli.k', centers: [], tags: [] },
       },
     },
   ],
-  space: [{ id: 'sp1', startU: 30, height: 8, mine: true, canUse: true }],
-  canUseUnowned: false,
+  space: [{ id: 'sp1', startU: 30, height: 8, mine: true }],
 };
 
 export const R02: RackViewDto = {
   rack: { id: 'k2', name: 'R02', roomId: 'r1', uHeight: 42, description: null, itemCount: 0 },
   items: [],
   space: [],
-  canUseUnowned: true,
 };
 
 export const DC1 = { id: 'r1', name: 'DC-1', siteId: 's1', roomType: RoomType.Dc, rackCount: 2 };
@@ -167,7 +147,6 @@ export const ATLAS01_DETAIL: ItemDetailDto = {
   uHeight: 1,
   isFullDepth: false,
   connectionCount: 1,
-  canEdit: true,
   related: {
     sw1: { access: 'full', data: { id: 'sw1', kind: ObjectKind.DcSwitch, name: 'dc-sw-r01', hardwareModelId: null } },
   },

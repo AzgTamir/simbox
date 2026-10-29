@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type Item, type ItemsApi, type ObjectKind, type Viewable } from '@simbox/contracts';
+import { type Item, type ItemsApi, type ObjectKind, type PublicKind, type Viewable } from '@simbox/contracts';
 import { SIMS_API_CALL } from '../sims-api-call';
 
 /** ItemsApi against your API (SIMS). */
@@ -15,5 +15,14 @@ export class SimsItemsClient implements ItemsApi {
    */
   async getByIds(kind: ObjectKind, ids: string[]): Promise<Viewable<Item>[]> {
     return SIMS_API_CALL(); // SIMS items by id: full data, or the restricted shape for hidden items
+  }
+
+  /**
+   * Sends: kind (dcSwitch | serialSwitch | pdu) and ids: string[]. JWT: forward RequestContext.token() (to know the
+   *   caller is signed in), but apply NO permission or zone filter: everyone may see lab infrastructure in full.
+   * Expects: Item[] (full shapes in packages/contracts/src/items) in the same order as ids; unknown ids left out.
+   */
+  async getPublicByIds(kind: PublicKind, ids: string[]): Promise<Item[]> {
+    return SIMS_API_CALL(); // SIMS infrastructure by id, unfiltered
   }
 }

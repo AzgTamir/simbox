@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type Item, ObjectKind, type SimsUser } from '@simbox/contracts';
+import { type Item, ObjectKind } from '@simbox/contracts';
 import { OBJECT_KIND_HANDLERS } from './kinds';
 import { type ItemRef, type ObjectKindHandler } from './object-kind.handler';
 
@@ -18,10 +18,6 @@ export class ObjectKindRegistry {
     const handler = this.handlers.get(kind);
     if (!handler) throw new Error(`No handler for object kind "${kind}"`);
     return handler;
-  }
-
-  canEdit(user: SimsUser, item: Item): boolean {
-    return this.get(item.kind).canEdit(user, item as never);
   }
 
   connectionCount(item: Item): number {

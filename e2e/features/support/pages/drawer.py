@@ -13,6 +13,3 @@ class Drawer:
     def field(self, label: str) -> Locator:
         row = self.root.locator(".meta > div").filter(has=self.page.locator("dt", has_text=label))
         return row.locator("dd")
-
-    def click(self, action: str) -> None:
-        self.root.get_by_role("button", name=action, exact=True).click()

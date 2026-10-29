@@ -1,5 +1,4 @@
-import { type DeviceItem, ObjectKind, type PduItem, RackFace, Role, type SimsUser } from '@simbox/contracts';
-import { type PlacementContext } from '../rack-elevations/placement-context';
+import { type DeviceItem, ObjectKind, type PduItem, type Role, type SimsUser } from '@simbox/contracts';
 
 /** Small builders for unit tests. Only what a test sets differs from a plain, allowed case. */
 
@@ -45,28 +44,4 @@ export const pdu = (over: Partial<PduItem> = {}): PduItem => ({
   zoneId: null,
   outlets: [],
   ...over,
-});
-
-/** A Developer on p1 moving a visible, unconnected 1U device to R01 U10 front, in unowned space they may not use. */
-export const placement = (over: Partial<PlacementContext> = {}): PlacementContext => ({
-  user: withRole('p1', Role.Developer),
-  item: { access: 'full', data: device() },
-  canEdit: true,
-  connectionCount: 0,
-  isFullDepth: true,
-  height: 1,
-  from: null,
-  to: { rackId: 'k1', uPosition: 10, face: RackFace.Front },
-  toRack: { id: 'k1', name: 'R01', uHeight: 42 },
-  occupants: [],
-  spaces: [],
-  ...over,
-});
-
-export const space = (rackId: string, startU: number, height: number, projectId: string) => ({
-  id: `s-${rackId}-${startU}`,
-  rackId,
-  startU,
-  height,
-  projectId,
 });

@@ -5,8 +5,8 @@
  * Folders:
  *  - items/    SIMS-side shapes of the things SimBox shows (devices, switches, PDUs). Do not copy; SIMS owns them.
  *  - sims-api/ What SimBox needs from SIMS: one interface per area plus its input types. SIMS-side; do not copy.
- *  - dto/      SimBox-owned request / response bodies, one file per area, matching docs/api-routes.md. Copy these.
- *  - rules/    Words users read when a placement is blocked, and rack geometry. Copy these.
+ *  - dto/      SimBox-owned response bodies (and the login request), one file per area, matching docs/api-routes.md. Copy these.
+ *  - rules/    Words users read when SimBox refuses something, and rack labels. Copy these.
  *
  * Top-level files (enums, refs, viewable, api-error) are SimBox-owned too and are copied with the DTOs.
  */

@@ -10,8 +10,6 @@ export interface RackViewItem {
   isFullDepth: boolean;
   /** 0 for restricted items. */
   connectionCount: number;
-  /** You may drag it (it's visible and you can edit it). */
-  canMove: boolean;
   item: Viewable<ItemSummary>;
 }
 
@@ -22,29 +20,12 @@ export interface RackSpaceView {
   height: number;
   /** "Your project's space" when true, "Reserved" otherwise. */
   mine: boolean;
-  /** You may place items here. */
-  canUse: boolean;
 }
 
 export interface RackViewDto {
   rack: RackDto;
   items: RackViewItem[];
   space: RackSpaceView[];
-  /** You may place items in U that no project owns. */
-  canUseUnowned: boolean;
-}
-
-export interface OfficeSwitchPortRow {
-  portNumber: number;
-  device: Viewable<ItemSummary>;
-  /** Null for restricted devices. */
-  devicePortName: string | null;
-}
-
-export interface OfficeSwitchCardDto {
-  switch: ItemSummary & { ip: string; portCount: number };
-  canEdit: boolean;
-  connected: OfficeSwitchPortRow[];
 }
 
 /** Everything one room page needs, in one call. */
@@ -52,5 +33,4 @@ export interface RoomViewDto {
   room: RoomDto;
   site: Site;
   racks: RackViewDto[];
-  officeSwitches: OfficeSwitchCardDto[];
 }

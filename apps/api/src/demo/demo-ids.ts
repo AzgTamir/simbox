@@ -35,6 +35,7 @@ export const ids = {
   center: named(Group.center, ['rdInfra', 'simTeam', 'qaCenter', 'networks']),
   network: named(Group.network, ['labMgmt', 'simData', 'officeLan', 'qaIsolated']),
   tag: named(Group.tag, ['gpu', 'loaner', 'critical', 'burnIn']),
+  /** office3F and office7F are no longer rooms (office switches have none); kept so the other ids stay the same. */
   room: named(Group.room, ['dc1', 'storageB', 'office3F', 'dcNorth', 'office7F']),
   rack: named(Group.rack, ['R01', 'R02', 'ShelfS1', 'N01']),
   model: named(Group.model, [

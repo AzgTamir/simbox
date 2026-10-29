@@ -41,7 +41,6 @@ export interface SearchRowDto {
   networkIds: string[];
   tagIds: string[];
   connectionCount: number;
-  canEdit: boolean;
 }
 
 export interface SearchResultDto {

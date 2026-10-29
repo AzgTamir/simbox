@@ -5,12 +5,9 @@ import { type DetailProps } from '../../object-kinds/registry';
 import { namesOf } from '../../ui/format';
 import { Meta, type MetaRow } from '../../ui/Meta';
 import { Table } from '../../ui/Table';
-import { DetailActions } from '../items/DetailActions';
 import { monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
-import { PlaceActions } from '../items/PlaceActions';
 import { RelatedLink } from '../items/RelatedLink';
 import { TagChips } from '../items/TagChips';
-import { OfficeActions } from '../office/OfficeActions';
 import { Faceplate, type PlateSlot } from './Faceplate';
 
 /** What a switch port's far end is: the device port, or the console line on serial switches. */
@@ -23,7 +20,6 @@ export function SwitchDetail({ detail }: DetailProps) {
   const { ref } = useLab();
   const sw = detail.item as SwitchItem;
   const used = sw.ports.filter((p) => p.link);
-  const isOffice = sw.kind === ObjectKind.OfficeSwitch;
 
   const rows: MetaRow[] = [modelRow(detail), whereRow(detail), usedRow('Ports in use', used.length, sw.ports.length)];
   rows.push({ label: 'Tags', value: <TagChips ids={sw.tagIds} /> });
@@ -44,9 +40,6 @@ export function SwitchDetail({ detail }: DetailProps) {
 
   return (
     <>
-      <DetailActions detail={detail}>
-        {isOffice ? <OfficeActions detail={detail} connected={used.length} /> : <PlaceActions detail={detail} />}
-      </DetailActions>
       <Meta rows={rows} />
       {sw.description && <p className="desc">{sw.description}</p>}
       <section>

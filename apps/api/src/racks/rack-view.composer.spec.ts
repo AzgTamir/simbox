@@ -54,25 +54,18 @@ describe('RackViewComposer', () => {
     const [mine, hidden] = view.items;
     expect(mine).toMatchObject({
       connectionCount: 1,
-      canMove: true,
       item: { access: 'full', data: { id: 'd1', name: 'sim-1' } },
     });
-    expect(hidden).toMatchObject({ connectionCount: 0, canMove: false, item: { access: 'restricted' } });
+    expect(hidden).toMatchObject({ connectionCount: 0, item: { access: 'restricted' } });
     expect(JSON.stringify(hidden)).not.toContain('sim-');
   });
 
   it('never sends the owning project of rack space', async () => {
     const [view] = await composer.compose(withRole('p1', Role.Developer), [rack]);
     expect(view.space).toEqual([
-      { id: 'o1', startU: 32, height: 8, mine: true, canUse: true },
-      { id: 'o2', startU: 26, height: 6, mine: false, canUse: false },
+      { id: 'o1', startU: 32, height: 8, mine: true },
+      { id: 'o2', startU: 26, height: 6, mine: false },
     ]);
     expect(JSON.stringify(view.space)).not.toContain('p3');
-    expect(view.canUseUnowned).toBe(false);
-  });
-
-  it('only lets you move what you may change', async () => {
-    const [view] = await composer.compose(withRole('p1', Role.Viewer), [rack]);
-    expect(view.items[0].canMove).toBe(false);
   });
 });

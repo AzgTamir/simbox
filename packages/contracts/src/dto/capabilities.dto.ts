@@ -1,23 +1,7 @@
-import { type RoomType } from '../enums';
-
-/** What the signed-in user may do, worked out from SIMS `me` + creation-rules.config.ts. The UI renders only these. */
+/** Which pages the signed-in user sees, worked out from SIMS `me`. SimBox is read-only, so there is nothing to create. */
 export interface CapabilitiesDto {
-  create: {
-    site: boolean;
-    roomTypes: RoomType[];
-    rack: boolean;
-    officeSwitch: boolean;
-    dcSwitch: boolean;
-    serialSwitch: boolean;
-    pdu: boolean;
-    device: boolean;
-    hardwareModel: boolean;
-    rackSpace: boolean;
-  };
-  /** Projects you may create devices in or move devices to. */
-  deviceProjectIds: string[];
-  /** Projects whose Permissions page you manage. */
+  /** Projects whose Permissions page you may read (Admin on that project). */
   accessProjectIds: string[];
-  /** Rooms, racks and rack space setup (the Admin page). */
+  /** The Admin page: rooms, racks and who owns rack space (SysAdmin). */
   labSetup: boolean;
 }

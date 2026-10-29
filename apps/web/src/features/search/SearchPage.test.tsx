@@ -3,7 +3,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useNavigate } from 'react-router';
 import { json, renderWithLab } from '../../test/renderWithLab';
-import { CarryProvider } from '../carry/CarryProvider';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { SearchPage } from './SearchPage';
 import { SEARCH_TYPING_PAUSE_MS } from './useSearchFiltersInUrl';
@@ -19,7 +18,6 @@ const row = (id: string, name: string, kind = ObjectKind.Device): SearchRowDto =
   networkIds: [],
   tagIds: [],
   connectionCount: 0,
-  canEdit: true,
 });
 const ROWS = [row('d1', 'sim-atlas-01'), row('d3', 'sim-atlas-03'), row('sw9', 'mk-3f-01', ObjectKind.OfficeSwitch)];
 
@@ -37,9 +35,7 @@ describe('SearchPage', () => {
     );
     renderWithLab(
       <DrawerProvider>
-        <CarryProvider>
-          <SearchPage />
-        </CarryProvider>
+        <SearchPage />
       </DrawerProvider>,
       { route: '/search' },
     );
@@ -50,7 +46,7 @@ describe('SearchPage', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'atlas-03');
     await waitFor(() => expect(within(results()).queryByRole('button', { name: 'mk-3f-01' })).not.toBeInTheDocument());
     expect(within(results()).getByRole('button', { name: 'sim-atlas-03' })).toBeInTheDocument();
-    expect(screen.getByText('/search?q=atlas-03')).toBeInTheDocument();
+    expect(await screen.findByText('/search?q=atlas-03')).toBeInTheDocument();
   });
 
   it('takes its text from the URL, also when the URL changes some other way', async () => {
@@ -68,10 +64,8 @@ describe('SearchPage', () => {
     }
     renderWithLab(
       <DrawerProvider>
-        <CarryProvider>
-          <SearchPage />
-          <Jump />
-        </CarryProvider>
+        <SearchPage />
+        <Jump />
       </DrawerProvider>,
       { route: '/search?q=atlas' },
     );
@@ -94,9 +88,7 @@ describe('SearchPage', () => {
     );
     renderWithLab(
       <DrawerProvider>
-        <CarryProvider>
-          <SearchPage />
-        </CarryProvider>
+        <SearchPage />
       </DrawerProvider>,
       { route: '/search' },
     );
@@ -126,10 +118,8 @@ describe('SearchPage', () => {
     }
     renderWithLab(
       <DrawerProvider>
-        <CarryProvider>
-          <SearchPage />
-          <Jump />
-        </CarryProvider>
+        <SearchPage />
+        <Jump />
       </DrawerProvider>,
       { route: '/search?q=atlas' },
     );

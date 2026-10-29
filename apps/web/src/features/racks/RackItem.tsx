@@ -1,13 +1,9 @@
-import { useDraggable } from '@dnd-kit/core';
 import { rangeLabel, RackFace, type RackViewItem } from '@simbox/contracts';
 import { type CSSProperties, type KeyboardEvent } from 'react';
 import { kindClass } from '../../object-kinds/kinds';
 import { restrictedText } from '../../ui/format';
 import { useDrawer } from '../drawer/DrawerProvider';
 import { itemStyle } from './rackGeometry';
-import { useRackDnd } from './RackDnd';
-import { subjectFromRackItem } from './subject';
-import { type DraggedSubjectPayload } from './useRackDrag';
 
 /** One item in a rack: its name only. Model, ports and the rest open on click. */
 export function RackItem({ entry, rackHeight, face }: { entry: RackViewItem; rackHeight: number; face: RackFace }) {
@@ -36,54 +32,32 @@ export function RackItem({ entry, rackHeight, face }: { entry: RackViewItem; rac
       </div>
     );
   }
-  return (
-    <DraggableItem
-      entry={entry}
-      style={style}
-      title={`${name} · ${where}${entry.canMove ? ' · drag to move' : ' · view only'}`}
-    />
-  );
+  return <ClickableItem entry={entry} style={style} title={`${name} · ${where}`} />;
 }
 
-function DraggableItem({ entry, style, title }: { entry: RackViewItem; style: CSSProperties; title: string }) {
+function ClickableItem({ entry, style, title }: { entry: RackViewItem; style: CSSProperties; title: string }) {
   const { open } = useDrawer();
-  const { draggingId, wasDragJustEnded } = useRackDnd();
-  const subject = subjectFromRackItem(entry);
-  const data: DraggedSubjectPayload | undefined = subject ? { subject } : undefined;
-  const { setNodeRef, listeners, attributes } = useDraggable({
-    id: `rack-item:${entry.elevation.id}`,
-    data,
-    disabled: !entry.canMove || !subject,
-  });
-  if (!subject) return null;
-  const openIt = () => {
-    if (!wasDragJustEnded()) open(subject.kind, subject.id, subject.name);
-  };
+  if (entry.item.access !== 'full') return null;
+  const { kind, id, name } = entry.item.data;
+  const openIt = () => open(kind, id, name);
   const onKeyDown = (ev: KeyboardEvent) => {
     if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
       openIt();
     }
   };
-  const cls = ['item', kindClass(subject.kind), entry.canMove && 'can-drag', draggingId === subject.id && 'dragging']
-    .filter(Boolean)
-    .join(' ');
   return (
     <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      className={cls}
+      className={`item ${kindClass(kind)}`}
       style={style}
       role="button"
       tabIndex={0}
-      data-drag={subject.id}
       title={title}
       onClick={openIt}
       onKeyDown={onKeyDown}
     >
       <span className={entry.connectionCount ? 'led on' : 'led'} />
-      <span className="lbl">{subject.name}</span>
+      <span className="lbl">{name}</span>
     </div>
   );
 }

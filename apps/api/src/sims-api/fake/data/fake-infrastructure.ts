@@ -11,7 +11,7 @@ import { emptyOutlets, officePortType, SERIAL_SPEED, switchPorts } from './port-
 
 /** Switches and PDUs with every port empty. mirrorLinks() fills in what the devices are plugged into. */
 
-const { model: m, room: r, center: c, tag: g } = ids;
+const { model: m, center: c, tag: g } = ids;
 
 const dcSwitch = (id: string, name: string, ip: string, mandalabId: number, tagIds: string[] = []): DcSwitchItem => ({
   kind: ObjectKind.DcSwitch,
@@ -27,14 +27,7 @@ const dcSwitch = (id: string, name: string, ip: string, mandalabId: number, tagI
   zoneId: null,
 });
 
-const officeSwitch = (
-  id: string,
-  name: string,
-  ip: string,
-  mac: string,
-  owner: string,
-  roomId: string,
-): OfficeSwitchItem => ({
+const officeSwitch = (id: string, name: string, ip: string, mac: string, owner: string): OfficeSwitchItem => ({
   kind: ObjectKind.OfficeSwitch,
   id,
   name,
@@ -48,7 +41,6 @@ const officeSwitch = (
   mac,
   owner,
   centerIds: [c.networks],
-  roomId,
 });
 
 const pdu = (id: string, name: string, mandalabId: number): PduItem => ({
@@ -90,7 +82,7 @@ export const fakePdus: PduItem[] = [
 ];
 
 export const fakeOfficeSwitches: OfficeSwitchItem[] = [
-  officeSwitch(ids.officeSwitch.mk3f01, 'mk-3f-01', '10.60.3.2', '48:A9:8A:11:3F:01', 'itzik.b', r.office3F),
-  officeSwitch(ids.officeSwitch.mk7f01, 'mk-7f-01', '10.70.7.2', '48:A9:8A:11:7F:01', 'shira.k', r.office7F),
-  officeSwitch(ids.officeSwitch.mkSpare01, 'mk-spare-01', '10.60.9.2', '48:A9:8A:11:99:01', 'itzik.b', r.storageB),
+  officeSwitch(ids.officeSwitch.mk3f01, 'mk-3f-01', '10.60.3.2', '48:A9:8A:11:3F:01', 'itzik.b'),
+  officeSwitch(ids.officeSwitch.mk7f01, 'mk-7f-01', '10.70.7.2', '48:A9:8A:11:7F:01', 'shira.k'),
+  officeSwitch(ids.officeSwitch.mkSpare01, 'mk-spare-01', '10.60.9.2', '48:A9:8A:11:99:01', 'itzik.b'),
 ];

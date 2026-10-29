@@ -21,6 +21,12 @@ const PATHS = {
       <path d="M12 2.5v6M9 5.5l3-3 3 3" />
     </>
   ),
+  switch: (
+    <>
+      <rect x="2.5" y="7" width="19" height="10" rx="1.5" />
+      <path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01" strokeWidth={2.6} />
+    </>
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

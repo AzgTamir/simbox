@@ -38,7 +38,7 @@ const officePortOf = (item: Item): OfficePort | null =>
     : null;
 
 /**
- * Works out where items are (racked / office / floating / room / unplaced) and the "where" text,
+ * Works out where items are (racked / office / floating / unplaced) and the "where" text,
  * for many items at once with a fixed number of queries.
  */
 @Injectable()
@@ -79,16 +79,18 @@ export class PlacementResolver {
         [...elevations.values()].map((e) => e.rackId),
       ),
     );
-    const roomIds = [
-      ...[...racks.values()].map((r) => r.roomId),
-      ...[...officeSwitches.values()].flatMap((s) => (s.roomId ? [s.roomId] : [])),
-    ];
-    const rooms = byId(await findIn(this.rooms, 'id', roomIds));
+    const rooms = byId(
+      await findIn(
+        this.rooms,
+        'id',
+        [...racks.values()].map((r) => r.roomId),
+      ),
+    );
     const sites = rooms.size ? byId(await this.sites.list()) : new Map<string, Site>();
     return { elevations, racks, rooms, sites, officeSwitches };
   }
 
-  /** The office switches in the batch, plus the ones unracked devices are plugged into. */
+  /** The office switches unracked devices are plugged into (for the "switch · port" text). */
   private async officeSwitchesFor(items: Item[], elevations: Map<string, RackElevation>) {
     const known = new Map<string, OfficeSwitchItem>();
     for (const item of items) if (item.kind === ObjectKind.OfficeSwitch) known.set(item.id, item);
@@ -114,18 +116,15 @@ export class PlacementResolver {
         where: joinWhere(where.site?.name, where.room?.name, rack?.name, rackSpot(elevation)),
       };
     }
-    if (item.kind === ObjectKind.OfficeSwitch) {
-      const where = this.where(item.roomId, l);
-      return this.info(Placement.Room, where, joinWhere(where.site?.name, where.room?.name));
-    }
+    // Office switches have no room: they live on the Office switches page.
+    if (item.kind === ObjectKind.OfficeSwitch) return this.info(Placement.Office, this.where(null, l), NOWHERE);
     if (item.kind !== ObjectKind.Device) return this.info(Placement.Unplaced, this.where(null, l), NOWHERE);
 
     const port = officePortOf(item);
     if (!port) return this.info(Placement.Floating, this.where(null, l), NOWHERE);
     const sw = l.officeSwitches.get(port.switchPort.switchId);
-    const where = this.where(sw?.roomId, l);
     const spot = sw ? switchPortLabel(sw.name, port.switchPort.portNumber) : null;
-    return this.info(Placement.Office, where, joinWhere(where.site?.name, where.room?.name, spot));
+    return this.info(Placement.Office, this.where(null, l), joinWhere(spot));
   }
 
   private where(roomId: string | null | undefined, l: Lookups): Pick<PlacementInfo, 'site' | 'room'> {

@@ -1,13 +1,12 @@
 import { Stack, Typography } from '@mui/material';
-import { RoomType, type RoomViewDto } from '@simbox/contracts';
+import { type RoomViewDto } from '@simbox/contracts';
 import { roomHoldsRacks } from '../../object-kinds/kinds';
-import { OfficeSection } from '../office/OfficeSection';
 import { type ViewFace } from '../racks/FaceSeg';
 import { RackZone } from '../racks/RackZone';
 import { RoomBadge } from '../rooms/RoomBadge';
 import { RoomTools } from './RoomTools';
 
-/** One room: racks for DC and storage rooms, office switches for office and storage rooms. */
+/** One room and its racks. Office switches have their own page. */
 export function RoomSection({
   view,
   face,
@@ -39,7 +38,6 @@ export function RoomSection({
         <RoomTools view={view} face={face} onFace={onFace} />
       </Stack>
       {roomHoldsRacks(type) && <RackZone racks={view.racks} face={face} />}
-      {type !== RoomType.Dc && <OfficeSection view={view} />}
     </>
   );
 }

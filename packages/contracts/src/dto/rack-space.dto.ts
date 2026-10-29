@@ -7,13 +7,3 @@ export interface RackSpaceDto {
   projectId: string;
   note: string | null;
 }
-
-export interface CreateRackSpaceRequest {
-  rackId: string;
-  startU: number;
-  height: number;
-  projectId: string;
-  note?: string | null;
-}
-
-export type UpdateRackSpaceRequest = Partial<CreateRackSpaceRequest>;

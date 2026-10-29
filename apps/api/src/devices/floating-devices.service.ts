@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { type DevicesApi, type FloatingDeviceDto, ObjectKind, type SimsUser } from '@simbox/contracts';
+import { type DevicesApi, type FloatingDeviceDto, ObjectKind } from '@simbox/contracts';
 import { Repository } from 'typeorm';
 import { findIn } from '../core/chunked';
 import { HardwareModelCatalog } from '../core/hardware-model.catalog';
@@ -19,7 +19,7 @@ export class FloatingDevicesService {
     private readonly kinds: ObjectKindRegistry,
   ) {}
 
-  async list(user: SimsUser): Promise<FloatingDeviceDto[]> {
+  async list(): Promise<FloatingDeviceDto[]> {
     const candidates = await this.devices.listNotOnOfficeSwitch();
     const racked = await findIn(
       this.elevations,
@@ -41,7 +41,6 @@ export class FloatingDevicesService {
         hardwareModelId: d.hardwareModelId,
         uHeight: heightOf(d.hardwareModelId ? models.get(d.hardwareModelId) : null, handler.defaultHeight),
         claimedTime: d.claimedTime,
-        canEdit: handler.canEdit(user, d as never),
       }));
   }
 }

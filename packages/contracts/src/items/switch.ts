@@ -28,7 +28,7 @@ interface SwitchBase {
   ports: SwitchPort[];
 }
 
-/** SIMS OfficeSwitch. Lives in an office or storage room, never in a rack. */
+/** SIMS OfficeSwitch. Has no room and never goes in a rack. */
 export interface OfficeSwitchItem extends SwitchBase {
   kind: ObjectKind.OfficeSwitch;
   type: string;
@@ -36,8 +36,6 @@ export interface OfficeSwitchItem extends SwitchBase {
   mac: string;
   owner: string | null;
   centerIds: string[];
-  /** Added by your migration. */
-  roomId: string | null;
 }
 
 /** SIMS DeviceSwitch. */

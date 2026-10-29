@@ -1,39 +1,16 @@
-import { Checkbox, TableCell, TableRow } from '@mui/material';
-import { type HardwareModelDto, ObjectKind, type SearchRowDto } from '@simbox/contracts';
+import { TableCell, TableRow } from '@mui/material';
+import { type HardwareModelDto, type SearchRowDto } from '@simbox/contracts';
 import { useLab } from '../../capabilities/LabContext';
 import { OpenLink } from '../../object-kinds/OpenLink';
 import { kindLabel } from '../../object-kinds/kinds';
 import { modelLabel, nameOf, namesOf } from '../../ui/format';
 import { PlacementChip } from '../../ui/chips';
 
-export function ResultRow({
-  row,
-  models,
-  selected,
-  onSelect,
-}: {
-  row: SearchRowDto;
-  models: HardwareModelDto[];
-  selected: boolean;
-  onSelect: (id: string, on: boolean) => void;
-}) {
+export function ResultRow({ row, models }: { row: SearchRowDto; models: HardwareModelDto[] }) {
   const { ref } = useLab();
-  const isDevice = row.kind === ObjectKind.Device;
   const model = models.find((m) => m.id === row.hardwareModelId);
   return (
-    <TableRow selected={selected}>
-      <TableCell>
-        {isDevice && (
-          <Checkbox
-            size="small"
-            checked={selected}
-            disabled={!row.canEdit}
-            title={row.canEdit ? undefined : 'View only'}
-            onChange={(e) => onSelect(row.id, e.target.checked)}
-            slotProps={{ input: { 'aria-label': `Select ${row.name}` } }}
-          />
-        )}
-      </TableCell>
+    <TableRow>
       <TableCell>
         <OpenLink kind={row.kind} id={row.id} name={row.name} />
       </TableCell>

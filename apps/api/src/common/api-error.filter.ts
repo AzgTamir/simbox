@@ -9,14 +9,12 @@ const CODE_BY_STATUS: Record<number, string> = {
   401: ApiErrorCode.Unauthorized,
   403: ApiErrorCode.Forbidden,
   404: ApiErrorCode.NotFound,
-  409: ApiErrorCode.VersionConflict,
 };
 
 const MESSAGE_BY_STATUS: Record<number, string> = {
   401: SimBoxMessages.sessionEnded,
   403: SimBoxMessages.notAllowed,
   404: SimBoxMessages.notFound,
-  409: SimBoxMessages.versionConflict,
 };
 
 /** Every error leaves as an ApiError with X-Request-Id. Unknown errors are logged and never leak details. */

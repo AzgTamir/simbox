@@ -13,11 +13,8 @@ export const keys = {
   hardwareModels: ['hardware-models'] as const,
   item: (kind: ObjectKind | string, id: string) => ['item', kind, id] as const,
   floating: ['floating'] as const,
-  connectOptions: (deviceId: string, port: number) => ['connect-options', deviceId, port] as const,
+  officeSwitches: ['office-switches'] as const,
   search: (filters: SearchFilters) => ['search', filters] as const,
   dashboard: ['dashboard'] as const,
   permissions: (projectId: string) => ['permissions', projectId] as const,
 };
-
-/** Roots that change when anything in the lab moves, connects or is created. */
-export const LAB_ROOTS = ['room-view', 'rooms', 'racks', 'floating', 'search', 'dashboard', 'item', 'hardware-models'];

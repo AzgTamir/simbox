@@ -1,11 +1,9 @@
-import { type DeviceItem, Placement } from '@simbox/contracts';
+import { type DeviceItem } from '@simbox/contracts';
 import { useLab } from '../../capabilities/LabContext';
 import { type DetailProps } from '../../object-kinds/registry';
 import { nameOf, namesOf } from '../../ui/format';
 import { Meta } from '../../ui/Meta';
-import { DetailActions } from '../items/DetailActions';
 import { monoRow, modelRow, whereRow } from '../items/metaRows';
-import { PlaceActions } from '../items/PlaceActions';
 import { RelatedLink } from '../items/RelatedLink';
 import { TagChips } from '../items/TagChips';
 import { DevicePorts } from './DevicePorts';
@@ -17,7 +15,6 @@ export function DeviceDetail({ detail }: DetailProps) {
   const pl = detail.placement.placement;
   return (
     <>
-      <DetailActions detail={detail}>{pl !== Placement.Office && <PlaceActions detail={detail} />}</DetailActions>
       <Meta
         rows={[
           modelRow(detail),

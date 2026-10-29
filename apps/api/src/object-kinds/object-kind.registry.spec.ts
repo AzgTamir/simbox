@@ -1,5 +1,5 @@
-import { ObjectKind, PortType, Role } from '@simbox/contracts';
-import { device, pdu, sysAdmin, user, withRole } from '../testing/fixtures';
+import { ObjectKind, PortType } from '@simbox/contracts';
+import { device, pdu } from '../testing/fixtures';
 import { ObjectKindRegistry } from './object-kind.registry';
 
 describe('ObjectKindRegistry', () => {
@@ -9,22 +9,8 @@ describe('ObjectKindRegistry', () => {
     for (const kind of Object.values(ObjectKind)) expect(kinds.get(kind).kind).toBe(kind);
   });
 
-  it('never racks office switches', () => {
-    expect(kinds.get(ObjectKind.OfficeSwitch).rackable).toBe(false);
+  it('treats a PDU without a model as a 0U side mount', () => {
     expect(kinds.get(ObjectKind.Pdu).defaultHeight).toBe(0);
-  });
-
-  it('lets project members with Developer change project devices', () => {
-    expect(kinds.canEdit(withRole('p1', Role.Developer), device())).toBe(true);
-    expect(kinds.canEdit(withRole('p1', Role.Viewer), device())).toBe(false);
-    expect(kinds.canEdit(withRole('p2', Role.Admin), device())).toBe(false);
-  });
-
-  it('uses the creation rule for items without a project', () => {
-    expect(kinds.canEdit(withRole('p2', Role.Developer), device({ projectId: null }))).toBe(true);
-    expect(kinds.canEdit(withRole('p2', Role.Admin), pdu())).toBe(false);
-    expect(kinds.canEdit(sysAdmin(), pdu())).toBe(true);
-    expect(kinds.canEdit(user(), device({ projectId: null }))).toBe(false);
   });
 
   it('counts ports, outlets and the serial link of a device', () => {

@@ -12,7 +12,8 @@ export function apiBase(configured: string | undefined): string {
   return trimmed || '/api';
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+/** SimBox only reads. POST is for signing in and out. */
+type Method = 'GET' | 'POST';
 type Query = Record<string, string | number | null | undefined>;
 
 export interface RequestOptions {
@@ -93,6 +94,4 @@ export const http = {
   get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
   post: <T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'body'>) =>
     request<T>('POST', path, { ...opts, body: body ?? {} }),
-  patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, { body }),
-  delete: <T = void>(path: string, opts?: Omit<RequestOptions, 'session'>) => request<T>('DELETE', path, opts),
 };

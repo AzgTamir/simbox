@@ -6,7 +6,6 @@ import {
   type SearchFilters,
   type SearchResultDto,
   type SearchRowDto,
-  type SimsUser,
 } from '@simbox/contracts';
 import { networkIdsOf, projectIdOf, tagIdsOf } from '../core/item-fields';
 import { PlacementResolver } from '../core/placement.resolver';
@@ -26,7 +25,7 @@ export class SearchService {
     private readonly kinds: ObjectKindRegistry,
   ) {}
 
-  async search(user: SimsUser, f: SearchFilters): Promise<SearchResultDto> {
+  async search(f: SearchFilters): Promise<SearchResultDto> {
     const page = await this.sims.search({
       q: f.q?.trim() || undefined,
       projectId: f.project || undefined,
@@ -42,12 +41,12 @@ export class SearchService {
     const rows = page.items.flatMap((item) => {
       const placement = placements.get(item.id)!;
       const count = this.kinds.connectionCount(item);
-      return matchesSimBoxFilters(f, placement, count) ? [this.row(user, item, placement, count)] : [];
+      return matchesSimBoxFilters(f, placement, count) ? [this.row(item, placement, count)] : [];
     });
     return { rows, total: rows.length };
   }
 
-  private row(user: SimsUser, item: Item, placement: PlacementInfo, connectionCount: number): SearchRowDto {
+  private row(item: Item, placement: PlacementInfo, connectionCount: number): SearchRowDto {
     return {
       id: item.id,
       kind: item.kind,
@@ -59,7 +58,6 @@ export class SearchService {
       networkIds: networkIdsOf(item),
       tagIds: tagIdsOf(item),
       connectionCount,
-      canEdit: this.kinds.canEdit(user, item),
     };
   }
 }

@@ -11,7 +11,7 @@ export interface PlacementInfo {
   room: (Ref & { roomType: RoomType }) | null;
   rack: Ref | null;
   elevation: RackElevationDto | null;
-  /** "Haifa Lab · DC-1 · R01 · U33", "Tel Aviv HQ · Office 7F", or "—". */
+  /** "Haifa Lab · DC-1 · R01 · U33", "mk-7f-01 port 2", or "—". */
   where: string;
 }
 
@@ -23,7 +23,6 @@ export interface ItemDetailDto {
   uHeight: number;
   isFullDepth: boolean;
   connectionCount: number;
-  canEdit: boolean;
   /** Far ends keyed by id: switches and PDUs for a device, devices for a switch or PDU. */
   related: Record<string, Viewable<ItemSummary>>;
 }

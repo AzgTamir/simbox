@@ -1,7 +1,7 @@
 /** Every multiple-choice value in SimBox is one of these enums. Add a value here, then one registry entry on each side. */
 
+/** Rooms hold racks. Office switches have no room. */
 export enum RoomType {
-  Office = 'office',
   Dc = 'dc',
   Storage = 'storage',
 }
@@ -45,14 +45,10 @@ export enum PortType {
 export enum Placement {
   /** Has a RackElevation row. */
   Racked = 'racked',
-  /** A device plugged into an office switch. */
+  /** An office switch, or a device plugged into one. Neither has a room. */
   Office = 'office',
   /** A device linked to nothing: not racked, no office switch. */
   Floating = 'floating',
-  /** An office switch in its room. */
-  Room = 'room',
   /** A DC / serial switch or PDU that isn't racked yet. */
   Unplaced = 'unplaced',
 }
-
-export type OfficeMoveMode = 'withDevices' | 'disconnectFirst';

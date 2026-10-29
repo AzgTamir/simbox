@@ -44,6 +44,14 @@ const PAGE_LIST = [
     countsFloating: true,
   },
   {
+    key: 'office-switches',
+    path: '/office-switches',
+    label: 'Office switches',
+    icon: 'switch',
+    errorTitle: 'office switches',
+    roots: ['office-switches', 'hardware-models'],
+  },
+  {
     key: 'search',
     path: '/search',
     label: 'Search',

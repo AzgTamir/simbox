@@ -31,7 +31,7 @@ export class RackElevation {
   @Column({ type: 'simple-enum', enum: RackFace })
   face: RackFace;
 
-  /** Optimistic lock: every move and take-out must send the version it saw. */
+  /** Left over from when SimBox moved items. Kept so the table matches its migrations; nothing reads it. */
   @Column({ type: 'int', default: 1 })
   version: number;
 }

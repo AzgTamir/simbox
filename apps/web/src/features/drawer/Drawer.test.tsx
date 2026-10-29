@@ -1,12 +1,10 @@
-import { type DeviceItem, type ItemDetailDto, ObjectKind, type UpdateItemRequest } from '@simbox/contracts';
+import { type DeviceItem, type ItemDetailDto, ObjectKind } from '@simbox/contracts';
 import { type QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { act, useEffect } from 'react';
 import { keys } from '../../api/keys';
-import { ATLAS01_DETAIL, REF } from '../../test/fixtures';
+import { ATLAS01_DETAIL } from '../../test/fixtures';
 import { json, renderWithLab, stubApi } from '../../test/renderWithLab';
-import { CarryProvider } from '../carry/CarryProvider';
 import { Drawer } from './Drawer';
 import { DrawerProvider, useDrawer } from './DrawerProvider';
 
@@ -21,10 +19,8 @@ function OpenOnMount() {
 function renderDrawer(seed?: Parameters<typeof renderWithLab>[1]) {
   return renderWithLab(
     <DrawerProvider>
-      <CarryProvider>
-        <OpenOnMount />
-        <Drawer />
-      </CarryProvider>
+      <OpenOnMount />
+      <Drawer />
     </DrawerProvider>,
     seed,
   );
@@ -46,37 +42,14 @@ describe('Drawer', () => {
     expect(field('Where')).toHaveTextContent('R01 · U10');
     expect(field('Tags')).toHaveTextContent('gpu');
     expect(screen.getByRole('button', { name: 'dc-sw-r01' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Take out of rack' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Unplug' })).toBeInTheDocument();
   });
 
-  it('stays open after Edit → Save and shows the new tag', async () => {
-    const patches: UpdateItemRequest[] = [];
-    let detail: ItemDetailDto = ATLAS01_DETAIL;
-    stubApi({
-      '/api/items/device/d1': (method: string, body: UpdateItemRequest) => {
-        if (method === 'PATCH') {
-          patches.push(body);
-          const item = detail.item as DeviceItem;
-          detail = { ...detail, item: { ...item, tagIds: body.tagIds ?? item.tagIds } };
-        }
-        return detail;
-      },
-      '/api/tags': (_m: string, body: { name: string }) => ({ id: 't-new', name: body.name }),
-      '/api/reference': { ...REF, tags: [...REF.tags, { id: 't-new', name: 'burn-in' }] },
-    });
+  it('is view only: no Edit, no Take out of rack, no Unplug or Connect', async () => {
+    stubApi({ '/api/items/device/d1': ATLAS01_DETAIL });
     renderDrawer();
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    const dialog = screen.getByRole('dialog');
-    await userEvent.type(within(dialog).getByLabelText('New tag name'), 'burn-in');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add tag' }));
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(patches).toEqual([{ tagIds: ['t1', 't-new'] }]);
-    expect(document.querySelector('#drawer')).toBeInTheDocument();
-    await waitFor(() => expect(field('Tags')).toHaveTextContent('burn-in'));
-    expect(await screen.findByText('sim-atlas-01 saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Dell PowerEdge R650')).toBeInTheDocument();
+    for (const name of ['Edit', 'Take out of rack', 'Move…', 'Unplug', 'Connect…'])
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
   });
 
   it('opens an item seen before with its cached data at once, then refreshes it in the background', async () => {

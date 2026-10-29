@@ -1,19 +1,10 @@
-import { type DeviceItem, ObjectKind, type SimsUser } from '@simbox/contracts';
-import { roleOn } from '../../access/role.util';
-import { creationRules } from '../../config/creation-rules.config';
+import { type DeviceItem, ObjectKind } from '@simbox/contracts';
 import { type ItemRef, type ObjectKindHandler } from '../object-kind.handler';
-import { meetsCreationRule, uniqueRefs } from './edit-rule';
+import { uniqueRefs } from './unique-refs';
 
 export const deviceKind: ObjectKindHandler<ObjectKind.Device> = {
   kind: ObjectKind.Device,
-  rackable: true,
   defaultHeight: 1,
-
-  /** A device in a project: your role on that project. Without a project: the device creation rule. */
-  canEdit(user: SimsUser, device: DeviceItem): boolean {
-    if (device.projectId) return roleOn(user, device.projectId) >= creationRules.device.minRole;
-    return meetsCreationRule(user, 'device');
-  },
 
   connectionCount(device: DeviceItem): number {
     return device.ports.filter((p) => p.switchPort).length + device.outlets.length + (device.serial ? 1 : 0);

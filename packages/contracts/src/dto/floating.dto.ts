@@ -7,5 +7,4 @@ export interface FloatingDeviceDto {
   hardwareModelId: string | null;
   uHeight: number;
   claimedTime: string | null;
-  canEdit: boolean;
 }

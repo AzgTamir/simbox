@@ -3,13 +3,10 @@ import { useSearchParams } from 'react-router';
 import { toApiError } from '../../api/api-error';
 import { useRoomView, useSiteRooms } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
-import { roomHoldsRacks } from '../../object-kinds/kinds';
 import { ErrorPanel } from '../../ui/ErrorPanel';
 import { Loading } from '../../ui/Loading';
 import { RefreshFailedNotice } from '../../ui/RefreshFailedNotice';
-import { CarryTray } from '../carry/CarryTray';
 import { parseFace, type ViewFace } from '../racks/FaceSeg';
-import { RackDnd } from '../racks/RackDnd';
 import { RackZoneSkeleton } from '../racks/RackZoneSkeleton';
 import { pickRoom } from '../rooms/defaultRoom';
 import { RoomChips } from '../rooms/RoomChips';
@@ -71,16 +68,15 @@ function SiteView({
   }
   const v = view.data && view.data.room.id === room?.id ? view.data : undefined;
   return (
-    <RackDnd racks={v?.racks ?? []} face={face}>
+    <>
       <SiteHead site={site} onSite={onSite} />
       <RefreshFailedNotice queries={[rooms, view]} />
-      <CarryTray roomHasRacks={!!room && roomHoldsRacks(room.roomType)} roomId={room?.id} />
       {rooms.data ? (
         <RoomChips rooms={rooms.data} current={room?.id} onPick={onRoom} />
       ) : (
         <Loading label="Loading the rooms…" lines={1} />
       )}
       {room && (v ? <RoomSection view={v} face={face} onFace={(f) => onFace(f, room.id)} /> : <RackZoneSkeleton />)}
-    </RackDnd>
+    </>
   );
 }

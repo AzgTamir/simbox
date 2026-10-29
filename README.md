@@ -1,19 +1,21 @@
 # SimBox
 
-Racks, devices, switches, PDUs and port maps for the lab, on top of SIMS.
+A view of the lab's racks, devices, switches, PDUs and port maps, on top of SIMS.
 
-- SimBox owns only five tables: `Room`, `Rack`, `RackElevation`, `RackSlotOwnership`, `HardwareModel`.
-- Everything else (devices, switches, PDUs, ports, projects, users, permissions) lives in SIMS. SimBox reads and writes it through the SIMS API.
+**SimBox only shows.** Everything is created and changed in SIMS; SimBox reads it through the SIMS API (decided 2026-10-29).
+
+- SimBox reads five tables of its own: `Room`, `Rack`, `RackElevation`, `RackSlotOwnership`, `HardwareModel`. SIMS or its tools write them.
+- Everything else (devices, switches, PDUs, ports, projects, users, permissions) lives in SIMS.
 - Same MSSQL database as SIMS. The browser talks only to the SimBox API, and the SimBox API forwards the user's SIMS JWT.
 
 ## Layout
 
 ```
-packages/contracts   shared types: enums, items, DTOs, ApiError, SIMS interfaces, rule messages, rack geometry
-apps/api             NestJS + TypeORM: SimBox tables, rules, and the calls to SIMS
-apps/web             React + MUI: the UI
+packages/contracts   shared types: enums, items, DTOs, ApiError, SIMS interfaces, messages, rack labels
+apps/api             NestJS + TypeORM: GET routes over the SimBox tables and the calls to SIMS
+apps/web             React + MUI: the UI (read only)
 e2e                  behave + Playwright end-to-end tests (prototype or real app)
-prototype            the clickable prototype (the UX reference)
+prototype            the clickable prototype (the UX reference; still shows the old editing)
 docs/                architecture, API routes, implementer guides (see Documentation)
 deploy/              web Dockerfile, nginx, Helm values
 plans/               the plan and build notes
@@ -27,7 +29,7 @@ plans/               the plan and build notes
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [docs/architecture.md](docs/architecture.md)                     | Start here: ownership, repo map, request flow, glossary, where to add things |
 | [docs/api-routes.md](docs/api-routes.md)                         | Every SimBox API route (the web's contract)                                  |
-| [docs/implementing-the-api.md](docs/implementing-the-api.md)     | The human building the SimBox tables, rules and routes in the owner's backend |
+| [docs/implementing-the-api.md](docs/implementing-the-api.md)     | The human building the SimBox read routes in the owner's backend             |
 | [docs/AGENT-IMPLEMENT-API.md](docs/AGENT-IMPLEMENT-API.md)       | Instructions for a Claude agent doing that port                              |
 | [docs/backend-needs.md](docs/backend-needs.md)                   | What the web needs from the real backend (required and nice-to-have)         |
 | [deploy/README.md](deploy/README.md)                             | Web image and Helm values                                                    |
@@ -86,7 +88,7 @@ Open:
 http://localhost:5173
 
 - Sign in as `noa.s` with any password.
-- Other demo users: `itzik.b` (sets up the lab) and `dana.r` (view only).
+- Other demo users: `itzik.b` (SysAdmin: also sees the Admin page), `dana.r` (sees Atlas only) and `guest.v` (no projects).
 
 ## Connect to SIMS
 

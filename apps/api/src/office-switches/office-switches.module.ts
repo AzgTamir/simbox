@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ItemsModule } from '../items/items.module';
+import { OfficeSwitchCardBuilder } from './office-switch-card.builder';
 import { OfficeSwitchesController } from './office-switches.controller';
 import { OfficeSwitchesService } from './office-switches.service';
 
-@Module({ imports: [ItemsModule], controllers: [OfficeSwitchesController], providers: [OfficeSwitchesService] })
+@Module({
+  controllers: [OfficeSwitchesController],
+  providers: [OfficeSwitchesService, OfficeSwitchCardBuilder],
+})
 export class OfficeSwitchesModule {}

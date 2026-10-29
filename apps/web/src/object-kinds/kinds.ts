@@ -23,16 +23,13 @@ export const placementLabel: Record<Placement, string> = {
   [Placement.Racked]: 'Racked',
   [Placement.Office]: 'Office',
   [Placement.Floating]: 'Floating',
-  [Placement.Room]: 'In a room',
   [Placement.Unplaced]: 'Not placed',
 };
 
 export const roomTypeLabel: Record<RoomType, string> = {
-  [RoomType.Office]: 'Office',
   [RoomType.Dc]: 'DC',
   [RoomType.Storage]: 'Storage',
 };
 
-/** Racks live in DC and storage rooms; office switches in office and storage rooms. */
+/** Racks live in DC and storage rooms. Office switches have no room: they have their own page. */
 export const roomHoldsRacks = (t: RoomType): boolean => t === RoomType.Dc || t === RoomType.Storage;
-export const roomHoldsOfficeSwitches = (t: RoomType): boolean => t === RoomType.Office || t === RoomType.Storage;

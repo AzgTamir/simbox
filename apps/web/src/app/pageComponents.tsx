@@ -13,6 +13,7 @@ export const PAGE_COMPONENTS: Record<PageKey, ComponentType> = {
   dashboard: page(() => import('../features/dashboard/DashboardPage'), 'DashboardPage'),
   sites: page(() => import('../features/sites/SitesPage'), 'SitesPage'),
   floating: page(() => import('../features/floating/FloatingPage'), 'FloatingPage'),
+  'office-switches': page(() => import('../features/office/OfficeSwitchesPage'), 'OfficeSwitchesPage'),
   search: page(() => import('../features/search/SearchPage'), 'SearchPage'),
   'hardware-models': page(() => import('../features/hardware-models/HardwareModelsPage'), 'HardwareModelsPage'),
   permissions: page(() => import('../features/permissions/PermissionsPage'), 'PermissionsPage'),

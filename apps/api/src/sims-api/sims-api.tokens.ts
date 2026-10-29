@@ -8,12 +8,9 @@ export const SIMS = {
   Items: Symbol('SIMS.ItemsApi'),
   Search: Symbol('SIMS.SearchApi'),
   Devices: Symbol('SIMS.DevicesApi'),
-  Connections: Symbol('SIMS.ConnectionsApi'),
   OfficeSwitches: Symbol('SIMS.OfficeSwitchesApi'),
-  Infrastructure: Symbol('SIMS.InfrastructureApi'),
   Sites: Symbol('SIMS.SitesApi'),
   Reference: Symbol('SIMS.ReferenceApi'),
-  Tags: Symbol('SIMS.TagsApi'),
   ProjectAccess: Symbol('SIMS.ProjectAccessApi'),
   HardwareModelUsage: Symbol('SIMS.HardwareModelUsageApi'),
 } as const;

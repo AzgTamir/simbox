@@ -9,5 +9,4 @@ export const toElevationDto = (e: RackElevation): RackElevationDto => ({
   uPosition: e.uPosition,
   uHeight: e.uHeight,
   face: e.face,
-  version: e.version,
 });

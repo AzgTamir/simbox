@@ -10,6 +10,8 @@ export const fakeUsers: FakeUser[] = [
   { userName: 'omer.l', displayName: 'omer.l', isSysAdmin: false },
   { userName: 'ron.a', displayName: 'ron.a', isSysAdmin: false },
   { userName: 'yael.m', displayName: 'yael.m', isSysAdmin: false },
+  /** No project at all: sees only what is public (rooms, racks, infrastructure). */
+  { userName: 'guest.v', displayName: 'guest.v', isSysAdmin: false },
 ];
 
 const { access: a, project: p } = ids;

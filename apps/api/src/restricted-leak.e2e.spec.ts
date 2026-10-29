@@ -96,6 +96,7 @@ describe('restricted items never leak', () => {
       `/api/search?project=${ids.project.borealis}`,
       `/api/search?kind=${ObjectKind.Device}&placement=racked`,
       '/api/devices/floating',
+      '/api/office-switches',
       '/api/dashboard',
       '/api/hardware-models',
       '/api/reference',

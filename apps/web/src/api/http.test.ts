@@ -14,13 +14,13 @@ describe('http', () => {
   });
 
   it('turns an API refusal into one error with the request id', async () => {
-    stubFetch(json(422, { code: 'RULE_BLOCKED', message: 'U32 is taken by sim-atlas-01.', requestId: 'r-1' }));
-    const err = await http.post('/rack-elevations', {}).catch((e: unknown) => e);
+    stubFetch(json(403, { code: 'ITEM_RESTRICTED', message: "You can't see this item.", requestId: 'r-1' }));
+    const err = await http.get('/items/device/d9').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiRequestError);
     expect(err).toMatchObject({
-      status: 422,
-      code: 'RULE_BLOCKED',
-      message: 'U32 is taken by sim-atlas-01.',
+      status: 403,
+      code: 'ITEM_RESTRICTED',
+      message: "You can't see this item.",
       requestId: 'r-1',
     });
   });
@@ -59,7 +59,7 @@ describe('http', () => {
 
   it('returns nothing for 204', async () => {
     stubFetch(new Response(null, { status: 204 }));
-    await expect(http.delete('/rooms/r1')).resolves.toBeUndefined();
+    await expect(http.post('/auth/logout', undefined, { session: false })).resolves.toBeUndefined();
   });
 });
 

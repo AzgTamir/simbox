@@ -1,4 +1,4 @@
-import { type Item, type ObjectKind, type SimsUser } from '@simbox/contracts';
+import { type Item, type ObjectKind } from '@simbox/contracts';
 
 /** Points at one SIMS item. */
 export interface ItemRef {
@@ -14,12 +14,8 @@ export type ItemOf<K extends ObjectKind> = Extract<Item, { kind: K }>;
  */
 export interface ObjectKindHandler<K extends ObjectKind = ObjectKind> {
   readonly kind: K;
-  /** May get a RackElevation row. Office switches never go in a rack. */
-  readonly rackable: boolean;
   /** Height when the item has no hardware model. */
   readonly defaultHeight: number;
-  /** SimBox's pre-check; SIMS decides for real. */
-  canEdit(user: SimsUser, item: ItemOf<K>): boolean;
   /** Cables, power and serial links, counted from the item's own links. */
   connectionCount(item: ItemOf<K>): number;
   /** The items at the other end of those links. */
