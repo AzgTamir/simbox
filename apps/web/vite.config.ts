@@ -19,9 +19,6 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('/@mui/') || id.includes('/@emotion/')) return 'vendor-mui';
-          // Only the lazy pages (forms) use these: their own chunk, so the first paint doesn't download them.
-          if (id.includes('/zod/') || id.includes('/react-hook-form/') || id.includes('/@hookform/'))
-            return 'vendor-forms';
           return 'vendor';
         },
       },

@@ -29,7 +29,7 @@ describe('fake SIMS sign-in', () => {
     expect([e.getStatus(), e.code, e.message]).toEqual([401, 'BAD_CREDENTIALS', 'Wrong username or password.']);
   });
 
-  it('me() takes project roles from the access rows', async () => {
+  it('me() takes project roles from the project members', async () => {
     const me = await runAs('noa.s', () => identity.me());
     expect(me.isSysAdmin).toBe(false);
     expect(me.projectRoles).toHaveLength(2);

@@ -1,8 +1,8 @@
-import { AccessObjectType, type ProjectAccessEntry, Role } from '@simbox/contracts';
+import { Role } from '@simbox/contracts';
 import { ids } from '../../../demo/demo-ids';
-import { type FakeUser } from '../fake-sims-data';
+import { type FakeMember, type FakeUser } from '../fake-sims-data';
 
-/** Who can sign in to the fake (any non-empty password). Project roles come from the access rows below. */
+/** Who can sign in to the fake (any non-empty password). Project roles come from the members below. */
 export const fakeUsers: FakeUser[] = [
   { userName: 'noa.s', displayName: 'noa.s', isSysAdmin: false },
   { userName: 'itzik.b', displayName: 'itzik.b', isSysAdmin: true },
@@ -14,32 +14,18 @@ export const fakeUsers: FakeUser[] = [
   { userName: 'guest.v', displayName: 'guest.v', isSysAdmin: false },
 ];
 
-const { access: a, project: p } = ids;
-const user = (id: string, objectName: string, role: Role): ProjectAccessEntry => ({
-  id,
-  objectName,
-  objectType: AccessObjectType.User,
-  role,
-});
-const group = (id: string, objectName: string, role: Role): ProjectAccessEntry => ({
-  id,
-  objectName,
-  objectType: AccessObjectType.LdapGroup,
-  role,
-});
+const { project: p } = ids;
 
-/** SIMS Permission rows per project. noa.s: Developer on Atlas, Admin on Borealis. dana.r: Viewer on Atlas. */
-export const fakeAccess: Record<string, ProjectAccessEntry[]> = {
+/** Each project's members. noa.s: Developer on Atlas, Admin on Borealis. dana.r: Viewer on Atlas. */
+export const fakeRoles: Record<string, FakeMember[]> = {
   [p.atlas]: [
-    user(a.a1, 'omer.l', Role.Developer),
-    user(a.a2, 'noa.s', Role.Developer),
-    user(a.a3, 'dana.r', Role.Viewer),
-    group(a.a4, 'sim-team', Role.Viewer),
+    { userName: 'omer.l', role: Role.Developer },
+    { userName: 'noa.s', role: Role.Developer },
+    { userName: 'dana.r', role: Role.Viewer },
   ],
   [p.borealis]: [
-    user(a.a5, 'noa.s', Role.Admin),
-    user(a.a6, 'ron.a', Role.Developer),
-    group(a.a7, 'infra-ops', Role.Viewer),
+    { userName: 'noa.s', role: Role.Admin },
+    { userName: 'ron.a', role: Role.Developer },
   ],
-  [p.cobalt]: [user(a.a8, 'yael.m', Role.Admin), group(a.a9, 'qa-center', Role.Developer)],
+  [p.cobalt]: [{ userName: 'yael.m', role: Role.Admin }],
 };

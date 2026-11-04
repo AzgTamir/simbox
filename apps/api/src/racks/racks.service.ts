@@ -26,7 +26,7 @@ export class RacksService {
   async view(user: SimsUser, id: string): Promise<RackViewDto> {
     const rack = await this.racks.findOneBy({ id });
     if (!rack) throw Errors.notFound('That rack no longer exists.');
-    const [view] = await this.composer.compose(user, [rack]);
+    const [view] = await this.composer.compose([rack]);
     return view;
   }
 }

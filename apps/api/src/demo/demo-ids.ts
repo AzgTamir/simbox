@@ -21,8 +21,6 @@ const Group = {
   serialSwitch: 12,
   pdu: 13,
   elevation: 14,
-  rackSpace: 15,
-  access: 16,
 } as const;
 
 /** One id per name, numbered in the order given. */
@@ -35,9 +33,8 @@ export const ids = {
   center: named(Group.center, ['rdInfra', 'simTeam', 'qaCenter', 'networks']),
   network: named(Group.network, ['labMgmt', 'simData', 'officeLan', 'qaIsolated']),
   tag: named(Group.tag, ['gpu', 'loaner', 'critical', 'burnIn']),
-  /** office3F and office7F are no longer rooms (office switches have none); kept so the other ids stay the same. */
-  room: named(Group.room, ['dc1', 'storageB', 'office3F', 'dcNorth', 'office7F']),
-  rack: named(Group.rack, ['R01', 'R02', 'ShelfS1', 'N01']),
+  room: named(Group.room, ['dc1', 'dcNorth']),
+  rack: named(Group.rack, ['R01', 'R02', 'N01']),
   model: named(Group.model, [
     'dellR650',
     'dellR750',
@@ -86,11 +83,8 @@ export const ids = {
     'e11',
     'e12',
     'e13',
-    'e14',
     'e15',
     'e16',
     'e17',
   ]),
-  rackSpace: named(Group.rackSpace, ['o1', 'o2', 'o3', 'o4', 'o5']),
-  access: named(Group.access, ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']),
 };

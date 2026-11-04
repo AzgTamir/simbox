@@ -14,7 +14,7 @@ import { useNavCollapsed } from './useNavCollapsed';
 /**
  * Top bar, side menu, the workspace (the only part that scrolls) and the details drawer.
  * Inside the workspace, outside in: the error boundary (a crashing page leaves the shell alone), the skeleton shown
- * while a page's code downloads, then the gate that waits for capabilities and lookups.
+ * while a page's code downloads, then the gate that waits for the lookups.
  */
 export function AppShell() {
   const nav = useNavCollapsed();

@@ -1,4 +1,3 @@
-import { RoomType } from '@simbox/contracts';
 import { Column, Entity, Index } from 'typeorm';
 import { IdColumn, IdPrimaryColumn } from '../columns';
 
@@ -15,7 +14,4 @@ export class Room {
   @Index()
   @IdColumn()
   siteId: string;
-
-  @Column({ type: 'simple-enum', enum: RoomType })
-  roomType: RoomType;
 }

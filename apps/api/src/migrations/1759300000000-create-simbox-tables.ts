@@ -11,7 +11,7 @@ export class CreateSimBoxTables1759300000000 implements MigrationInterface {
     await queryRunner.createTable(
       new Table({
         name: 'Room',
-        columns: [c.id(), c.text('name', 100), c.ref('siteId'), c.roomType('roomType')],
+        columns: [c.id(), c.text('name', 100), c.ref('siteId')],
         indices: [new TableIndex({ name: 'IX_Room_siteId', columnNames: ['siteId'] })],
       }),
     );
@@ -62,33 +62,6 @@ export class CreateSimBoxTables1759300000000 implements MigrationInterface {
 
     await queryRunner.createTable(
       new Table({
-        name: 'RackSlotOwnership',
-        columns: [
-          c.id(),
-          c.ref('rackId'),
-          c.int('startU'),
-          c.int('height'),
-          c.ref('projectId'),
-          c.text('note', 500, true),
-        ],
-        indices: [
-          new TableIndex({ name: 'IX_RackSlotOwnership_rackId', columnNames: ['rackId'] }),
-          new TableIndex({ name: 'IX_RackSlotOwnership_projectId', columnNames: ['projectId'] }),
-        ],
-        foreignKeys: [
-          new TableForeignKey({
-            name: 'FK_RackSlotOwnership_Rack',
-            columnNames: ['rackId'],
-            referencedTableName: 'Rack',
-            referencedColumnNames: ['id'],
-            onDelete: 'CASCADE',
-          }),
-        ],
-      }),
-    );
-
-    await queryRunner.createTable(
-      new Table({
         name: 'HardwareModel',
         columns: [
           c.id(),
@@ -106,7 +79,7 @@ export class CreateSimBoxTables1759300000000 implements MigrationInterface {
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
-    for (const table of ['HardwareModel', 'RackSlotOwnership', 'RackElevation', 'Rack', 'Room']) {
+    for (const table of ['HardwareModel', 'RackElevation', 'Rack', 'Room']) {
       await queryRunner.dropTable(table, true);
     }
   }

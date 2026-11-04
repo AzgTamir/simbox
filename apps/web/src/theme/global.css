@@ -177,6 +177,10 @@ pre,
 }
 #work > * {
   flex-shrink: 0;
+  /* Content is centered and stops growing on very wide screens, so the page doesn't hug the menu side. */
+  width: 100%;
+  max-width: 1400px;
+  align-self: center;
 }
 #drawer {
   grid-column: 3;

@@ -46,7 +46,7 @@
 .port.restricted {
   background: repeating-linear-gradient(135deg, var(--plate-hatch-a) 0 3px, var(--plate-hatch-b) 3px 6px);
   border-color: var(--plate-hatch-line);
-  color: var(--reserved-ink);
+  color: var(--restricted-ink);
 }
 .port.sfp {
   border-radius: 0;

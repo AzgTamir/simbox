@@ -18,7 +18,7 @@ export class RoomViewComposer {
 
   async compose(user: SimsUser, room: Room): Promise<RoomViewDto> {
     const racks = await this.racks.find({ where: { roomId: room.id }, order: { name: 'ASC' } });
-    const [rackViews, sites] = await Promise.all([this.rackViews.compose(user, racks), this.sites.list()]);
+    const [rackViews, sites] = await Promise.all([this.rackViews.compose(racks), this.sites.list()]);
     const site = sites.find((s) => s.id === room.siteId) ?? { id: room.siteId, name: '—' };
     return {
       room: toRoomDto(room, racks.length),

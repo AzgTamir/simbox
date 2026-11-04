@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SessionProvider } from '../../auth/SessionProvider';
-import { CAPS, FLOATING } from '../../test/fixtures';
+import { FLOATING } from '../../test/fixtures';
 import { renderWithLab } from '../../test/renderWithLab';
 import { SideNav } from './SideNav';
 import { TopBar } from './TopBar';
@@ -54,13 +54,5 @@ describe('SideNav', () => {
       'Search',
       'Hardware models',
     ]);
-  });
-
-  it('shows Permissions and Admin only when the API says so', () => {
-    renderWithLab(<SideNav onNavigate={() => undefined} />, {
-      caps: { ...CAPS, accessProjectIds: ['p1'], labSetup: true },
-    });
-    expect(screen.getByRole('link', { name: 'Permissions' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
   });
 });

@@ -1,8 +1,8 @@
-import { ObjectKind, RackFace, Role } from '@simbox/contracts';
+import { ObjectKind, RackFace } from '@simbox/contracts';
 import { type RackOccupant } from '../core/rack-contents.loader';
-import { type Rack, type RackElevation, type RackSlotOwnership } from '../database/entities';
+import { type Rack, type RackElevation } from '../database/entities';
 import { ObjectKindRegistry } from '../object-kinds/object-kind.registry';
-import { device, withRole } from '../testing/fixtures';
+import { device } from '../testing/fixtures';
 import { RackViewComposer } from './rack-view.composer';
 
 const rack: Rack = { id: 'k1', name: 'R01', roomId: 'r1', uHeight: 42, description: null };
@@ -33,24 +33,18 @@ const occupants: RackOccupant[] = [
   },
 ];
 
-const spaces: RackSlotOwnership[] = [
-  { id: 'o1', rackId: 'k1', startU: 32, height: 8, projectId: 'p1', note: 'Atlas' },
-  { id: 'o2', rackId: 'k1', startU: 26, height: 6, projectId: 'p3', note: null },
-];
-
 describe('RackViewComposer', () => {
   const contents = { load: jest.fn(async () => new Map([['k1', occupants]])) };
-  const spaceRepo = { find: jest.fn(async () => spaces) };
-  const composer = new RackViewComposer(contents as never, spaceRepo as never, new ObjectKindRegistry());
+  const composer = new RackViewComposer(contents as never, new ObjectKindRegistry());
 
   it('builds one view per rack in one load', async () => {
-    const [view] = await composer.compose(withRole('p1', Role.Developer), [rack]);
+    const [view] = await composer.compose([rack]);
     expect(contents.load).toHaveBeenCalledWith(['k1']);
     expect(view.rack).toEqual({ ...rack, itemCount: 2 });
   });
 
   it('shows hidden items without their details', async () => {
-    const [view] = await composer.compose(withRole('p1', Role.Developer), [rack]);
+    const [view] = await composer.compose([rack]);
     const [mine, hidden] = view.items;
     expect(mine).toMatchObject({
       connectionCount: 1,
@@ -58,14 +52,5 @@ describe('RackViewComposer', () => {
     });
     expect(hidden).toMatchObject({ connectionCount: 0, item: { access: 'restricted' } });
     expect(JSON.stringify(hidden)).not.toContain('sim-');
-  });
-
-  it('never sends the owning project of rack space', async () => {
-    const [view] = await composer.compose(withRole('p1', Role.Developer), [rack]);
-    expect(view.space).toEqual([
-      { id: 'o1', startU: 32, height: 8, mine: true },
-      { id: 'o2', startU: 26, height: 6, mine: false },
-    ]);
-    expect(JSON.stringify(view.space)).not.toContain('p3');
   });
 });

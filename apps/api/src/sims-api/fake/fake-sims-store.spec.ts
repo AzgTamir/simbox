@@ -10,7 +10,7 @@ describe('FakeSimsStore', () => {
     const store = new FakeSimsStore();
     store.data.devices.splice(0, 3);
     store.get(ObjectKind.Pdu, ids.pdu.pduR01a).name = 'renamed';
-    store.data.access[ids.project.atlas] = [];
+    store.data.roles[ids.project.atlas] = [];
     store.reset();
     expect(store.data).toEqual(createFakeSimsData());
   });

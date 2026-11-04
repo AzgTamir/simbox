@@ -57,7 +57,7 @@ Start the API with the fake SIMS (in-memory demo lab, local SQLite), then the we
 
 ```
 cd ..
-SIMS_API=fake DB_TYPE=sqlite pnpm dev:api
+SIMS_API=fake ENABLE_TEST_RESET=true DB_TYPE=sqlite pnpm dev:api
 ```
 
 ```
@@ -71,7 +71,7 @@ Then run the tests:
 SIMBOX_BASE_URL=http://localhost:5173 behave
 ```
 
-- Before each scenario the tests call `POST /api/test/reset`. That resets the demo lab, so scenarios don't affect each other. The route exists only with `SIMS_API=fake`.
+- Before each scenario the tests call `POST /api/test/reset`. That resets the demo lab, so scenarios don't affect each other. The route exists only with `SIMS_API=fake` and `ENABLE_TEST_RESET=true`.
 - Failures ("the next API call fails with …") are made in the browser with `page.route`. No server change is needed.
 - Sign-in: `noa.s` with any password, as in the fake SIMS.
 - If the markup changes, fix the page object. Features and steps stay the same.

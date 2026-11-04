@@ -1,30 +1,39 @@
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, FormHelperText, Paper, Stack, TextField, Typography } from '@mui/material';
+import { type FormEvent, useState } from 'react';
 import { useLocation } from 'react-router';
-import { z } from 'zod';
+import { type ApiRequestError, toApiError } from '../api/api-error';
 import { SchemeSwitch } from '../app/layout/SchemeSwitch';
 import { Logo } from '../brand/Logo';
-import { TextField } from '../ui/fields';
-import { firstFieldError, FormMessage } from '../ui/FormMessage';
-import { useSubmit } from '../ui/useSubmit';
-import { text, useZodForm } from '../ui/useZodForm';
+import { ApiErrorAlert } from '../ui/ApiErrorAlert';
 import { type LoginState, useSession } from './SessionProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/layout';
-
-const schema = z.object({
-  userName: text.required('Enter your username.'),
-  password: z.string().min(1, 'Enter your password.'),
-});
 
 /** Your API's login: the same JWT your system already uses. */
 export function LoginPage() {
   const { signIn } = useSession();
   const state = (useLocation().state ?? {}) as LoginState;
-  const form = useZodForm(schema, { userName: '', password: '' });
-  const submit = useSubmit("Couldn't sign in");
-  const problem = firstFieldError(form.formState.errors) ?? submit.problem;
+  const [problem, setProblem] = useState<string | null>(null);
+  const [error, setError] = useState<ApiRequestError | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const onValid = (v: z.output<typeof schema>) => submit.run(() => signIn(v.userName, v.password, state.from));
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const userName = String(data.get('userName') ?? '').trim();
+    const password = String(data.get('password') ?? '');
+    setError(null);
+    setProblem(!userName ? 'Enter your username.' : !password ? 'Enter your password.' : null);
+    if (!userName || !password) return;
+    setBusy(true);
+    try {
+      await signIn(userName, password, state.from);
+    } catch (err) {
+      setError(toApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Box
@@ -50,7 +59,7 @@ export function LoginPage() {
           component="form"
           variant="outlined"
           noValidate
-          onSubmit={form.handleSubmit(onValid)}
+          onSubmit={onSubmit}
           sx={{ width: 'min(400px, 100%)', borderRadius: '12px', boxShadow: 'var(--shadow)', p: '28px 28px 22px' }}
         >
           <Stack gap="12px">
@@ -71,21 +80,30 @@ export function LoginPage() {
             </Stack>
             {state.notice && <Callout>{state.notice}</Callout>}
             <TextField
+              name="userName"
               label="Username"
               autoComplete="username"
-              maxLength={100}
+              size="small"
+              fullWidth
               autoFocus
-              {...form.register('userName')}
+              slotProps={{ htmlInput: { maxLength: 100 } }}
             />
             <TextField
+              name="password"
               label="Password"
               type="password"
               autoComplete="current-password"
-              maxLength={200}
-              {...form.register('password')}
+              size="small"
+              fullWidth
+              slotProps={{ htmlInput: { maxLength: 200 } }}
             />
-            <FormMessage problem={problem} error={submit.error?.error} errorTitle={submit.error?.title} />
-            <Button primary fullWidth type="submit" disabled={submit.busy}>
+            {problem && (
+              <FormHelperText error role="alert" sx={{ m: 0, fontSize: 13.5, fontWeight: 600 }}>
+                {problem}
+              </FormHelperText>
+            )}
+            {error && <ApiErrorAlert title="Couldn't sign in" error={error} />}
+            <Button primary fullWidth type="submit" disabled={busy}>
               Sign in
             </Button>
             <p className="hint">Use your lab account.</p>

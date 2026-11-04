@@ -73,7 +73,7 @@ Approved in the design interview on 2026-10-01. Artifact (plan + clickable proto
 > Note: in this file "your API" / "their API" means **SIMS**, the owner's existing backend, not the SimBox API in `apps/api` (a reference implementation that is never deployed).
 
 - **SimBox is view only (2026-10-29).** No creating, editing, moving, connecting or deleting in SimBox. All of that happens in SIMS, and every read goes to the SIMS API. The reference API keeps GET routes only (plus sign-in, sign-out and the fake's test reset). Older decisions below about editing, placement rules, creation rules and the version check no longer apply; see "View only (2026-10-29)".
-- Site → Room (dc / storage, all in a site) → Rack. Zone untouched, unrelated.
+- Site → Room → Rack. Every room is a DC room (no room types). Zone untouched, unrelated.
 - **Office switches have no location (2026-10-28).** No office room type, no room on an office switch, no "move to room". They have their own page, "Office switches" (`GET /office-switches`), with each switch's port map and Disconnect all. Floating and office devices may connect to any office switch; racked devices to the DC switches in their room. Migration `1759300000002` deletes existing office rooms. SIMS no longer needs `OfficeSwitch.roomId`.
 - Sites, rooms, racks, rack space: public. **DC switches, serial switches and PDUs: public too (2026-10-28)**, in full for everyone (SIMS call `getPublicByIds`, no permission or zone filter); devices plugged into them keep their own visibility, editing still needs rights. Everything else: whatever your API returns.
 - Rack space owned only by a project; the project name is never shown (only in the SysAdmin edit form).
@@ -307,3 +307,15 @@ Checked against the working tree (uncommitted changes included), not only agains
 - **C3** Low-priority tidy-ups.
 - **F1 (rest)** Tests for connected-device racking and model re-validation: they need those behaviours first.
 - **Phase 4 / Phase 5 items** that depend on the owner (SIMS migration, endpoint mapping, persona walkthrough, CI for `behave`).
+
+### Smaller (2026-11-04)
+
+Owner's decisions, done on `feature/shmargol` (the final product):
+
+- **No rack reservations, no Permissions page, no Admin page.** Removed from the web, the reference API and the contracts: `RackSlotOwnership` (the table, its migration and FK), `/rack-space`, `/capabilities`, `/projects/:id/permissions`, the rack-space dashboard widget, the hatched bands and brackets in the rack drawing, `ProjectAccessApi` and `AccessObjectType`. SimBox now reads **four** tables. The "Reserved space" and "Rack space ownership" decisions above no longer apply.
+- **Writes go through the SIMS SDK.** SimBox does not use the SDK and needs no code for it.
+- **Fewer dependencies:** `@dnd-kit/core`, `react-hook-form`, `@hookform/resolvers`, `zod` removed; the sign-in form is plain MUI. Unused CSS removed (drag ghost, carry tray). Keep only custom code that no library provides (the rack drawing and the shell grid).
+- **Layout:** racks and the legend are centered, and page content stops growing at 1400px.
+- **Reference API:** `SIMS_API` defaults to `real` and rejects unknown values; `POST /api/test/reset` needs `ENABLE_TEST_RESET=true` as well as `SIMS_API=fake`.
+- **Still to do:** strip `prototype/` and the prototype branches of `e2e/` (the e2e features already match the view-only app); run `behave` against the real app.
+- **No storage rooms, no room types (2026-11-04).** A device kept in storage is simply a floating device. `Room.roomType`, the `RoomType` enum, the room badge and the "remove office rooms" migration are gone; the demo's "Storage B" room and "Shelf S1" rack are gone too.

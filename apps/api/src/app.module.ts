@@ -13,8 +13,6 @@ import { HardwareModelsModule } from './hardware-models/hardware-models.module';
 import { ItemsModule } from './items/items.module';
 import { ObjectKindsModule } from './object-kinds/object-kinds.module';
 import { OfficeSwitchesModule } from './office-switches/office-switches.module';
-import { ProjectAccessModule } from './project-access/project-access.module';
-import { RackSpaceModule } from './rack-space/rack-space.module';
 import { RacksModule } from './racks/racks.module';
 import { ReferenceModule } from './reference/reference.module';
 import { RoomsModule } from './rooms/rooms.module';
@@ -29,14 +27,12 @@ const FEATURES = [
   ReferenceModule,
   RoomsModule,
   RacksModule,
-  RackSpaceModule,
   HardwareModelsModule,
   ItemsModule,
   DevicesModule,
   OfficeSwitchesModule,
   SearchModule,
   DashboardModule,
-  ProjectAccessModule,
   DemoModule,
 ];
 
@@ -54,7 +50,7 @@ export class AppModule {
         AccessModule,
         ObjectKindsModule,
         ...FEATURES,
-        ...(config.simsApi === 'fake' ? [TestResetModule] : []),
+        ...(config.simsApi === 'fake' && config.testReset ? [TestResetModule] : []),
       ],
     };
   }

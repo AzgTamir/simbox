@@ -1,5 +1,5 @@
 Feature: Screens never name roles
-  No roles next to the user, no "needs SysAdmin". Only the Permissions page shows roles.
+  No roles next to the user, no "needs SysAdmin".
 
   Background:
     Given I am signed in

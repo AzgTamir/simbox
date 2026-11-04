@@ -1,9 +1,7 @@
 import { Stack, Typography } from '@mui/material';
 import { type RoomViewDto } from '@simbox/contracts';
-import { roomHoldsRacks } from '../../object-kinds/kinds';
 import { type ViewFace } from '../racks/FaceSeg';
 import { RackZone } from '../racks/RackZone';
-import { RoomBadge } from '../rooms/RoomBadge';
 import { RoomTools } from './RoomTools';
 
 /** One room and its racks. Office switches have their own page. */
@@ -16,7 +14,6 @@ export function RoomSection({
   face: ViewFace;
   onFace: (f: ViewFace) => void;
 }) {
-  const type = view.room.roomType;
   return (
     <>
       <Stack
@@ -29,15 +26,12 @@ export function RoomSection({
         borderTop={1}
         borderColor="divider"
       >
-        <Stack direction="row" alignItems="center" gap="10px">
-          <Typography variant="h2" fontSize={26} lineHeight={1.1}>
-            {view.room.name}
-          </Typography>
-          <RoomBadge type={type} />
-        </Stack>
-        <RoomTools view={view} face={face} onFace={onFace} />
+        <Typography variant="h2" fontSize={26} lineHeight={1.1}>
+          {view.room.name}
+        </Typography>
+        <RoomTools face={face} onFace={onFace} />
       </Stack>
-      {roomHoldsRacks(type) && <RackZone racks={view.racks} face={face} />}
+      <RackZone racks={view.racks} face={face} />
     </>
   );
 }

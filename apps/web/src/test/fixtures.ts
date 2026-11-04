@@ -1,5 +1,4 @@
 import {
-  type CapabilitiesDto,
   type FloatingDeviceDto,
   type ItemDetailDto,
   type MeDto,
@@ -8,15 +7,9 @@ import {
   RackFace,
   type RackViewDto,
   type ReferenceDto,
-  RoomType,
 } from '@simbox/contracts';
 
 export const ME: MeDto = { userName: 'noa.s', displayName: 'Noa Shalev' };
-
-export const CAPS: CapabilitiesDto = {
-  accessProjectIds: [],
-  labSetup: false,
-};
 
 export const REF: ReferenceDto = {
   sites: [{ id: 's1', name: 'Haifa Lab' }],
@@ -85,16 +78,14 @@ export const R01: RackViewDto = {
       },
     },
   ],
-  space: [{ id: 'sp1', startU: 30, height: 8, mine: true }],
 };
 
 export const R02: RackViewDto = {
   rack: { id: 'k2', name: 'R02', roomId: 'r1', uHeight: 42, description: null, itemCount: 0 },
   items: [],
-  space: [],
 };
 
-export const DC1 = { id: 'r1', name: 'DC-1', siteId: 's1', roomType: RoomType.Dc, rackCount: 2 };
+export const DC1 = { id: 'r1', name: 'DC-1', siteId: 's1', rackCount: 2 };
 
 export const ATLAS01_DETAIL: ItemDetailDto = {
   item: {
@@ -127,7 +118,7 @@ export const ATLAS01_DETAIL: ItemDetailDto = {
   placement: {
     placement: Placement.Racked,
     site: { id: 's1', name: 'Haifa Lab' },
-    room: { id: 'r1', name: 'DC-1', roomType: RoomType.Dc },
+    room: { id: 'r1', name: 'DC-1' },
     rack: { id: 'k1', name: 'R01' },
     elevation: R01.items[1].elevation,
     where: 'Haifa Lab · DC-1 · R01 · U10',

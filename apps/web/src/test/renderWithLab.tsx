@@ -1,4 +1,4 @@
-import { type CapabilitiesDto, type MeDto, type ReferenceDto } from '@simbox/contracts';
+import { type MeDto, type ReferenceDto } from '@simbox/contracts';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { type ReactElement } from 'react';
@@ -8,10 +8,9 @@ import { createQueryClient } from '../app/queryClient';
 import { LabProvider } from '../capabilities/LabContext';
 import { SchemeProvider } from '../theme/SchemeProvider';
 import { ToastProvider } from '../ui/toasts/ToastProvider';
-import { CAPS, ME, REF } from './fixtures';
+import { ME, REF } from './fixtures';
 
 interface Options {
-  caps?: CapabilitiesDto;
   ref?: ReferenceDto;
   me?: MeDto;
   route?: string;
@@ -20,10 +19,9 @@ interface Options {
   seed?: (qc: QueryClient) => void;
 }
 
-/** Renders inside the app's providers, with capabilities and lookups already loaded (no network). */
+/** Renders inside the app's providers, with the lookups already loaded (no network). */
 export function renderWithLab(ui: ReactElement, opts: Options = {}) {
   const qc = createQueryClient();
-  qc.setQueryData(keys.capabilities, opts.caps ?? CAPS);
   qc.setQueryData(keys.reference, opts.ref ?? REF);
   qc.setQueryData(keys.me, opts.me ?? ME);
   qc.setQueryData(keys.floating, opts.floating ?? []);

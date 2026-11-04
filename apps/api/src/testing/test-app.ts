@@ -10,6 +10,7 @@ export async function createTestApp(): Promise<INestApplication> {
   const config: AppConfig = {
     ...loadAppConfig({}),
     simsApi: 'fake',
+    testReset: true,
     db: { type: 'sqlite', path: ':memory:' },
     migrateOnStart: true,
     corsOrigins: [],

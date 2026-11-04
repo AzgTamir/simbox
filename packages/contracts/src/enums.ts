@@ -1,11 +1,5 @@
 /** Every multiple-choice value in SimBox is one of these enums. Add a value here, then one registry entry on each side. */
 
-/** Rooms hold racks. Office switches have no room. */
-export enum RoomType {
-  Dc = 'dc',
-  Storage = 'storage',
-}
-
 export enum ObjectKind {
   Device = 'device',
   OfficeSwitch = 'officeSwitch',
@@ -27,12 +21,6 @@ export enum Role {
   Developer = 1,
   Admin = 2,
   SysAdmin = 3,
-}
-
-/** SIMS Permission.objectType. */
-export enum AccessObjectType {
-  User = 0,
-  LdapGroup = 1,
 }
 
 export enum PortType {

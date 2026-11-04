@@ -11,7 +11,6 @@ export const SIMS = {
   OfficeSwitches: Symbol('SIMS.OfficeSwitchesApi'),
   Sites: Symbol('SIMS.SitesApi'),
   Reference: Symbol('SIMS.ReferenceApi'),
-  ProjectAccess: Symbol('SIMS.ProjectAccessApi'),
   HardwareModelUsage: Symbol('SIMS.HardwareModelUsageApi'),
 } as const;
 

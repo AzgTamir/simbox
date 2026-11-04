@@ -10,39 +10,37 @@ If this file and the code disagree, the code wins.
 
 ## 1. What to build
 
-| Part            | What                                                                                                   | Reference code                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Five tables     | `Room`, `Rack`, `RackElevation`, `RackSlotOwnership`, `HardwareModel` (section 3). Read by SimBox only | `apps/api/src/database/entities/`, `apps/api/src/migrations/` |
-| The routes      | Every route in `docs/api-routes.md` (section 2). All GET except sign-in and sign-out                   | `apps/api/src/*/…controller.ts`                               |
-| Two read checks | Rack space list: SysAdmin only. A project's permission list: Admin on that project (section 4)         | `apps/api/src/access/read-access.ts`                          |
-| Calls to SIMS   | 16 `SIMS_API_CALL()` placeholders in 10 client files (section 5). They map onto your SIMS              | `apps/api/src/sims-api/clients/`                              |
-| Hardening       | Section 6. The reference deliberately did not do these                                                 | -                                                             |
+| Part          | What                                                                                     | Reference code                                                |
+| ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Four tables   | `Room`, `Rack`, `RackElevation`, `HardwareModel` (section 3). Read by SimBox only        | `apps/api/src/database/entities/`, `apps/api/src/migrations/` |
+| The routes    | Every route in `docs/api-routes.md` (section 2). All GET except sign-in and sign-out     | `apps/api/src/*/…controller.ts`                               |
+| Calls to SIMS | 14 `SIMS_API_CALL()` placeholders in 9 client files (section 4). They map onto your SIMS | `apps/api/src/sims-api/clients/`                              |
+| Hardening     | Section 5. The reference deliberately did not do these                                   | -                                                             |
 
 The web app is the product and is already built against `docs/api-routes.md`. **That file is the contract.** If you must change a route, change that file in the same change and tell the owner.
 
-There are no placement rules, no creation rules, no transactions and no optimistic locking in SimBox any more. Whoever writes the five tables (SIMS or its admin tools) owns those checks.
+There are no placement rules, no creation rules, no transactions and no optimistic locking in SimBox any more. Whoever writes the four tables (through the SIMS SDK) owns those checks.
 
 ## Facts that hold everywhere
 
 - SIMS ids are unique across all object kinds.
-- Role order is fixed by SIMS: Viewer=0, Developer=1, Admin=2, SysAdmin=3. SimBox reads roles only for its two read checks; SIMS decides everything else.
+- Role order is fixed by SIMS: Viewer=0, Developer=1, Admin=2, SysAdmin=3. SimBox never decides who may see what; SIMS does.
 - Errors are always the `ApiError` shape (`status, code, message, requestId, fields?`) plus an `X-Request-Id` header. Messages are fit to show users and never name a role.
 - Rooms, racks and hardware models are readable by every signed-in caller: no project or site scoping. There is **no audit log**.
 - **DC switches, serial switches and PDUs are public** (`PUBLIC_KINDS` in `packages/contracts/src/viewable.ts`): every signed-in caller sees them in full. `ItemLoader` reads them through `getPublicByIds` (no permission filter). Devices plugged into them keep their own visibility. Tested in `apps/api/src/public-infrastructure.e2e.spec.ts`.
 - A restricted item (SIMS hides it from the caller) is `{ access: 'restricted', data: { id, kind, owner, centers, tags } }`. It never leaks name, ports, IPs or project, but it still shows as taking its U. See `apps/api/src/restricted-leak.e2e.spec.ts`.
-- Rack views say only whether a rack-space range is `mine`; `/rack-space` is the only response with a range's `projectId`.
 
 ## 2. Routes
 
 The full table is `docs/api-routes.md`. Build order that keeps the web working at each step:
 
-| Step | Area                        | Routes                                                               | Needs SimBox tables                          | Needs SIMS (placeholder client)  |
-| ---- | --------------------------- | -------------------------------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| 1    | Session, capabilities       | `/auth/login`, `/auth/logout`, `/me`, `/capabilities`, `/reference`  | none                                         | Auth, Identity, Reference        |
-| 2    | Sites, rooms, racks         | `/sites`, `/rooms…`, `/racks…`, `/rooms/:id/view`, `/racks/:id/view` | Room, Rack, RackElevation, RackSlotOwnership | Sites, Items                     |
-| 3    | Hardware models, rack space | `/hardware-models`, `/rack-space`                                    | HardwareModel, RackSlotOwnership             | HardwareModelUsage, Identity     |
-| 4    | Items                       | `/items/:kind/:id`, `/devices/floating`, `/office-switches`          | RackElevation (for "where")                  | Items, Devices, OfficeSwitches   |
-| 5    | Search, dashboard, access   | `/search`, `/dashboard`, `/projects/:id/permissions`                 | RackElevation, Rack, Room                    | Search, Reference, ProjectAccess |
+| Step | Area                | Routes                                                               | Needs SimBox tables         | Needs SIMS (placeholder client) |
+| ---- | ------------------- | -------------------------------------------------------------------- | --------------------------- | ------------------------------- |
+| 1    | Session             | `/auth/login`, `/auth/logout`, `/me`, `/reference`                   | none                        | Auth, Identity, Reference       |
+| 2    | Sites, rooms, racks | `/sites`, `/rooms…`, `/racks…`, `/rooms/:id/view`, `/racks/:id/view` | Room, Rack, RackElevation   | Sites, Items                    |
+| 3    | Hardware models     | `/hardware-models`                                                   | HardwareModel               | HardwareModelUsage, Identity    |
+| 4    | Items               | `/items/:kind/:id`, `/devices/floating`, `/office-switches`          | RackElevation (for "where") | Items, Devices, OfficeSwitches  |
+| 5    | Search, dashboard   | `/search`, `/dashboard`                                              | RackElevation, Rack, Room   | Search, Reference               |
 
 `/test/reset` and the fake SIMS exist only for the reference's demo and e2e. Do **not** build them.
 
@@ -53,23 +51,21 @@ Behaviour to keep:
 | `GET /hardware-models`  | Each row has `inUse`, a count from SIMS.                                                                    | `apps/api/src/core/hardware-model.catalog.ts`                             |
 | `GET /devices/floating` | SIMS devices with no office-switch port, minus devices that have a `RackElevation` row.                     | `apps/api/src/devices/floating-devices.service.ts`                        |
 | `GET /items/:kind/:id`  | Includes `placement` (racked / office / floating / unplaced), the current `elevation` and the "where" text. | `apps/api/src/core/placement.resolver.ts`, `items/item-detail.service.ts` |
-| `GET /rack-space`       | The only response that carries `projectId`. SysAdmin only.                                                  | `apps/api/src/rack-space/rack-space.service.ts`                           |
-| Rack/room views         | Hidden items appear as "something is here" with no details; rack space in views never includes the project. | `apps/api/src/racks/rack-view.composer.ts`, `rooms/room-view.composer.ts` |
+| Rack/room views         | Hidden items appear as "something is here" with no details.                                                 | `apps/api/src/racks/rack-view.composer.ts`, `rooms/room-view.composer.ts` |
 
 Status codes the web reads: the bottom of `docs/api-routes.md`. Codes: `packages/contracts/src/api-error.ts` (`ApiErrorCode`).
 
-## 3. The five tables
+## 3. The four tables
 
 Source of truth: `apps/api/src/database/entities/*.entity.ts` and `apps/api/src/migrations/1759300000000-create-simbox-tables.ts`. The reference runs on SQLite and MSSQL; in MSSQL, ids are `uniqueidentifier`, text is `nvarchar(n)`, booleans are `bit`, enums are `nvarchar(32)`. Use your backend's own conventions (naming, id type, migrations) as long as the shapes below hold.
 
 ### Room
 
-| Column     | Type          | Null | Notes                                                                                     |
-| ---------- | ------------- | ---- | ----------------------------------------------------------------------------------------- |
-| `id`       | uuid          | no   | PK                                                                                        |
-| `name`     | nvarchar(100) | no   |                                                                                           |
-| `siteId`   | uuid          | no   | SIMS `Site.id`. Index `IX_Room_siteId`. FK to the SIMS site table is optional (see below) |
-| `roomType` | enum(32)      | no   | `dc` / `storage` (`RoomType`). No office rooms (migration `1759300000002` removes them)   |
+| Column   | Type          | Null | Notes                                                                                     |
+| -------- | ------------- | ---- | ----------------------------------------------------------------------------------------- |
+| `id`     | uuid          | no   | PK                                                                                        |
+| `name`   | nvarchar(100) | no   |                                                                                           |
+| `siteId` | uuid          | no   | SIMS `Site.id`. Index `IX_Room_siteId`. FK to the SIMS site table is optional (see below) |
 
 ### Rack
 
@@ -93,19 +89,6 @@ Source of truth: `apps/api/src/database/entities/*.entity.ts` and `apps/api/src/
 | `uHeight`    | int      | no   | Copied from the hardware model when racked (0 = side mount). Needs CHECK `uHeight >= 0`; for non-side `>= 1` |
 | `face`       | enum(32) | no   | `front` / `rear` / `side`                                                                                    |
 
-### RackSlotOwnership (rack space: a U range owned by one project)
-
-| Column      | Type          | Null | Notes                                                                                            |
-| ----------- | ------------- | ---- | ------------------------------------------------------------------------------------------------ |
-| `id`        | uuid          | no   | PK                                                                                               |
-| `rackId`    | uuid          | no   | FK `FK_RackSlotOwnership_Rack` -> `Rack.id` **ON DELETE CASCADE**; index                         |
-| `startU`    | int           | no   | Needs CHECK `startU >= 1`                                                                        |
-| `height`    | int           | no   | Needs CHECK `height >= 1`                                                                        |
-| `projectId` | uuid          | no   | SIMS `Project.id`. Index `IX_RackSlotOwnership_projectId`. FK to the SIMS project table optional |
-| `note`      | nvarchar(500) | yes  |                                                                                                  |
-
-Ranges in one rack must not overlap, and `startU + height - 1 <= rack.uHeight`. Whatever writes these rows (SIMS or its admin tools) must check both; SimBox only reads them.
-
 ### HardwareModel (one catalog for devices, switches, PDUs)
 
 | Column         | Type           | Null | Notes                                                   |
@@ -120,24 +103,13 @@ Ranges in one rack must not overlap, and `startU + height - 1 <= rack.uHeight`. 
 | `portCount`    | int            | yes  | Ports an item of this model has                         |
 | `outletCount`  | int            | yes  | Outlets a PDU of this model has                         |
 
-Optional FKs to SIMS tables: `Room.siteId` -> SIMS Site, `RackSlotOwnership.projectId` -> SIMS Project (`apps/api/src/migrations/1759300000001-sims-foreign-keys.ts`). In your backend, add them (you know the real table names). The reference adds them only when `SIMS_SITE_TABLE` / `SIMS_PROJECT_TABLE` are set and **skips them silently otherwise**; do not copy that.
+Optional FK to a SIMS table: `Room.siteId` -> SIMS Site (`apps/api/src/migrations/1759300000001-sims-foreign-keys.ts`). In your backend, add it (you know the real table name). The reference adds it only when `SIMS_SITE_TABLE` is set and **skips it silently otherwise**; do not copy that.
 
 SIMS-side columns the plan expects the owner to add (Phase 4 in `plans/01-design/simbox-plan.md`): `portNumber` on the three switch-port tables, `hardwareModelId` on Device / OfficeSwitch / DeviceSwitch / SerialSwitch / PDU.
 
-The five tables are filled by SIMS (or its admin tools), not by SimBox. The column `RackElevation.version` from the migrations is no longer read.
+The four tables are filled through the SIMS SDK, not by SimBox. The column `RackElevation.version` from the migrations is no longer read.
 
-## 4. The two read checks
-
-`apps/api/src/access/read-access.ts`. A refusal is 403 `FORBIDDEN` "You can't do that here." and never names a role.
-
-| Route                           | Who may read                             | Why                                    |
-| ------------------------------- | ---------------------------------------- | -------------------------------------- |
-| `GET /rack-space`               | SysAdmin (`labSetup` in `/capabilities`) | It shows which project owns which U    |
-| `GET /projects/:id/permissions` | Admin or higher on that project          | It lists who has access to the project |
-
-`/capabilities` answers `{ accessProjectIds, labSetup }` so the web shows the Admin and Permissions pages only to those who may read them. No role name leaves the server.
-
-## 5. SIMS calls to wire (`SIMS_API_CALL()`)
+## 4. SIMS calls to wire (`SIMS_API_CALL()`)
 
 Every call goes to SIMS with the caller's JWT forwarded. **The comment above each placeholder is the spec** (what is sent, what comes back, which errors pass through). One line each here:
 
@@ -152,28 +124,27 @@ Every call goes to SIMS with the caller's JWT forwarded. **The comment above eac
 | `hardware-model-usage.client.ts`               | `countByModel(modelIds)` -> how many devices, switches and PDUs use each `hardwareModelId`.                                                                                                              |
 | `sites.client.ts`                              | `list()`.                                                                                                                                                                                                |
 | `reference.client.ts`                          | `projects()`, `centers()`, `networks()`, `tags()`.                                                                                                                                                       |
-| `project-access.client.ts`                     | `list(projectId)` -> the SIMS Permission rows for that project.                                                                                                                                          |
 
 Rules for this layer:
 
 - **Do not invent SIMS endpoints or fields.** If SIMS has no equivalent for a call, stop and ask the owner.
 - If the SimBox code lives inside the same process as SIMS, these "calls" can be direct service calls with the same semantics. Ask the owner which it is.
 - Shapes (`Item`, `SimsUser`, ...) are in `packages/contracts/src/items/` and `packages/contracts/src/sims-api/`. They are **SIMS-side shapes: do not copy them**, map from your own models. Same for the `*Api` interfaces.
-- Error mapping: SIMS 4xx pass their status and a user-fit message; SIMS unavailable -> 502 `SIMS_UNAVAILABLE`; timeout -> 504 `SIMS_TIMEOUT` (section 6).
+- Error mapping: SIMS 4xx pass their status and a user-fit message; SIMS unavailable -> 502 `SIMS_UNAVAILABLE`; timeout -> 504 `SIMS_TIMEOUT` (section 5).
 
-## 6. Hardening checklist (findings the reference left in on purpose)
+## 5. Hardening checklist (findings the reference left in on purpose)
 
-| #   | Finding in the reference                                                                                          | Do this instead                                                                                                                                           | Reference location                              |
-| --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1   | No timeouts or retries on SIMS calls; the clients are placeholders.                                               | One shared SIMS HTTP helper: forwards the Bearer token, sets a timeout, maps network failure to 502 `SIMS_UNAVAILABLE` and timeout to 504 `SIMS_TIMEOUT`. | `sims-api/sims-api-call.ts`                     |
-| 2   | `ApiException.fromSims` exists but nothing calls it.                                                              | Use it (or its equivalent) in the SIMS helper for every non-2xx.                                                                                          | `common/api-exception.ts`                       |
-| 3   | The auth guard checks that a token **exists**, not that it is valid; room, rack and model reads never reach SIMS. | Validate the token against SIMS `me` (cache per request only) and answer 401 on every route. The web ends the session on any 401.                         | `auth/jwt-forward.guard.ts`                     |
-| 4   | Hard FKs to the SIMS Site and Project tables are skipped silently when env vars are unset.                        | Create them unconditionally in your migration.                                                                                                            | `migrations/1759300000001-sims-foreign-keys.ts` |
-| 5   | `SIMS_API` defaults to **fake** (any password accepted). A public `POST /api/test/reset` exists in that mode.     | Do not build the fake or the reset route. In any shared environment real SIMS auth is the only path.                                                      | `config/app.config.ts`, `test-reset/`           |
-| 6   | The demo seed's reset runs an unfiltered `DELETE` on all five tables.                                             | Never port the seed or reset. Your tables hold real data.                                                                                                 | `demo/seed-demo.ts`                             |
-| 7   | JWT kept in `localStorage` by the web.                                                                            | Nothing to do in the backend; accept `Authorization: Bearer`. If you later move to cookies, update the web and CORS together.                             | `apps/web/src/auth/token.ts`                    |
+| #   | Finding in the reference                                                                                                                                        | Do this instead                                                                                                                                           | Reference location                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1   | No timeouts or retries on SIMS calls; the clients are placeholders.                                                                                             | One shared SIMS HTTP helper: forwards the Bearer token, sets a timeout, maps network failure to 502 `SIMS_UNAVAILABLE` and timeout to 504 `SIMS_TIMEOUT`. | `sims-api/sims-api-call.ts`                     |
+| 2   | `ApiException.fromSims` exists but nothing calls it.                                                                                                            | Use it (or its equivalent) in the SIMS helper for every non-2xx.                                                                                          | `common/api-exception.ts`                       |
+| 3   | The auth guard checks that a token **exists**, not that it is valid; room, rack and model reads never reach SIMS.                                               | Validate the token against SIMS `me` (cache per request only) and answer 401 on every route. The web ends the session on any 401.                         | `auth/jwt-forward.guard.ts`                     |
+| 4   | The hard FK to the SIMS Site table is skipped silently when env vars are unset.                                                                                 | Create them unconditionally in your migration.                                                                                                            | `migrations/1759300000001-sims-foreign-keys.ts` |
+| 5   | `SIMS_API` defaults to **real** and rejects unknown values (done). The public `POST /api/test/reset` needs `SIMS_API=fake` and `ENABLE_TEST_RESET=true` (done). | Do not build the fake or the reset route. In any shared environment real SIMS auth is the only path.                                                      | `config/app.config.ts`, `test-reset/`           |
+| 6   | The demo seed's reset runs an unfiltered `DELETE` on all four tables.                                                                                           | Never port the seed or reset. Your tables hold real data.                                                                                                 | `demo/seed-demo.ts`                             |
+| 7   | JWT kept in `localStorage` by the web.                                                                                                                          | Nothing to do in the backend; accept `Authorization: Bearer`. If you later move to cookies, update the web and CORS together.                             | `apps/web/src/auth/token.ts`                    |
 
-## 7. Which contract objects to copy
+## 6. Which contract objects to copy
 
 The backend does not import `@simbox/contracts`. Copy objects out; the authoritative list is `packages/contracts/README.md`.
 
@@ -186,20 +157,20 @@ The backend does not import `@simbox/contracts`. Copy objects out; the authorita
 | `src/rules/geometry.ts` (`rangeLabel`, `unitsOf`)                                                |                                                             |
 | `src/enums.ts`, `src/refs.ts`                                                                    |                                                             |
 
-## 8. Test checklist: what the reference's specs prove (port them)
+## 7. Test checklist: what the reference's specs prove (port them)
 
 The reference tests are the executable spec. Jest, run with `pnpm test`.
 
-| Spec (under `apps/api/src/`)                                       | Proves                                                                                                                                    | Port? |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `app.e2e.spec.ts`                                                  | Sign-in; 401 without token; 400 with field; `/me` has names only; capabilities have no roles; rack and item views; no write routes (404). | adapt |
-| `app.lab.e2e.spec.ts`                                              | Rack space for SysAdmins only; model `inUse`; office switch cards; floating list; permission list for project Admins only.                | adapt |
-| `restricted-leak.e2e.spec.ts`                                      | Hidden items never leak name, ports, project in lists, views, search, details, port maps.                                                 | yes   |
-| `public-infrastructure.e2e.spec.ts`                                | A user in no project sees DC switches, serial switches and PDUs in full; devices plugged into them stay restricted.                       | yes   |
-| `racks/rack-view.composer.spec.ts`                                 | One load for many racks; hidden items without details; no `projectId` in views; `mine` on rack space.                                     | yes   |
-| `object-kinds/object-kind.registry.spec.ts`                        | Every kind has a handler; port/outlet/serial counting.                                                                                    | yes   |
-| `core/item-loader.service.spec.ts`                                 | Public kinds read without a permission filter; others through SIMS's check.                                                               | yes   |
-| `sims-api/clients/sims-clients.spec.ts`, `sims-api/fake/*.spec.ts` | Reference-only plumbing (fake SIMS).                                                                                                      | no    |
+| Spec (under `apps/api/src/`)                                       | Proves                                                                                                              | Port? |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----- |
+| `app.e2e.spec.ts`                                                  | Sign-in; 401 without token; 400 with field; `/me` has names only; rack and item views; no write routes (404).       | adapt |
+| `app.lab.e2e.spec.ts`                                              | Model `inUse`; office switch cards; floating list.                                                                  | adapt |
+| `restricted-leak.e2e.spec.ts`                                      | Hidden items never leak name, ports, project in lists, views, search, details, port maps.                           | yes   |
+| `public-infrastructure.e2e.spec.ts`                                | A user in no project sees DC switches, serial switches and PDUs in full; devices plugged into them stay restricted. | yes   |
+| `racks/rack-view.composer.spec.ts`                                 | One load for many racks; hidden items without details.                                                              | yes   |
+| `object-kinds/object-kind.registry.spec.ts`                        | Every kind has a handler; port/outlet/serial counting.                                                              | yes   |
+| `core/item-loader.service.spec.ts`                                 | Public kinds read without a permission filter; others through SIMS's check.                                         | yes   |
+| `sims-api/clients/sims-clients.spec.ts`, `sims-api/fake/*.spec.ts` | Reference-only plumbing (fake SIMS).                                                                                | no    |
 
 New tests you must add: an invalid token is 401 on every route.
 

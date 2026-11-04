@@ -133,7 +133,7 @@ export class PlacementResolver {
     const site = l.sites.get(room.siteId);
     return {
       site: site ? { id: site.id, name: site.name } : null,
-      room: { id: room.id, name: room.name, roomType: room.roomType },
+      room: { id: room.id, name: room.name },
     };
   }
 

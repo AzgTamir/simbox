@@ -6,7 +6,6 @@ import { FakeHardwareModelUsageApi } from './apis/fake-hardware-model-usage.api'
 import { FakeIdentityApi } from './apis/fake-identity.api';
 import { FakeItemsApi } from './apis/fake-items.api';
 import { FakeOfficeSwitchesApi } from './apis/fake-office-switches.api';
-import { FakeProjectAccessApi } from './apis/fake-project-access.api';
 import { FakeReferenceApi } from './apis/fake-reference.api';
 import { FakeSearchApi } from './apis/fake-search.api';
 import { FakeSitesApi } from './apis/fake-sites.api';
@@ -23,7 +22,6 @@ export const fakeSimsProviders: Provider[] = [
   { provide: SIMS.OfficeSwitches, useClass: FakeOfficeSwitchesApi },
   { provide: SIMS.Sites, useClass: FakeSitesApi },
   { provide: SIMS.Reference, useClass: FakeReferenceApi },
-  { provide: SIMS.ProjectAccess, useClass: FakeProjectAccessApi },
   { provide: SIMS.HardwareModelUsage, useClass: FakeHardwareModelUsageApi },
 ];
 

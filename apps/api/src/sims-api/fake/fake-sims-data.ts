@@ -5,8 +5,8 @@ import {
   type Network,
   type OfficeSwitchItem,
   type PduItem,
+  type Role,
   type Project,
-  type ProjectAccessEntry,
   type SerialSwitchItem,
   type Site,
   type Tag,
@@ -14,8 +14,13 @@ import {
 import { fakeDevices } from './data/fake-devices';
 import { fakeDcSwitches, fakeOfficeSwitches, fakePdus, fakeSerialSwitches } from './data/fake-infrastructure';
 import { fakeCenters, fakeNetworks, fakeProjects, fakeSites, fakeTags } from './data/fake-lookups';
-import { fakeAccess, fakeUsers } from './data/fake-users';
+import { fakeRoles, fakeUsers } from './data/fake-users';
 import { mirrorLinks } from './fake-links';
+
+export interface FakeMember {
+  userName: string;
+  role: Role;
+}
 
 export interface FakeUser {
   userName: string;
@@ -36,8 +41,8 @@ export interface FakeSimsData {
   dcSwitches: DcSwitchItem[];
   serialSwitches: SerialSwitchItem[];
   pdus: PduItem[];
-  /** projectId → that project's Permission rows. */
-  access: Record<string, ProjectAccessEntry[]>;
+  /** projectId → who is a member of it, and with which role. */
+  roles: Record<string, FakeMember[]>;
   /** Tags a restricted item may still show (the SIMS backend config). Empty in the demo. */
   allowedRestrictedTagIds: string[];
 }
@@ -56,7 +61,7 @@ export function createFakeSimsData(): FakeSimsData {
     dcSwitches: fakeDcSwitches,
     serialSwitches: fakeSerialSwitches,
     pdus: fakePdus,
-    access: fakeAccess,
+    roles: fakeRoles,
     allowedRestrictedTagIds: [],
   });
   mirrorLinks(data);

@@ -1,4 +1,4 @@
-import { ObjectKind, RackFace, RoomType } from '@simbox/contracts';
+import { ObjectKind, RackFace } from '@simbox/contracts';
 import { type QueryRunner, type TableColumnOptions } from 'typeorm';
 
 /**
@@ -29,7 +29,6 @@ export function columnsFor(queryRunner: QueryRunner) {
       ...(defaultValue === undefined ? {} : { default: defaultValue }),
     }),
     bool: (name: string): TableColumnOptions => ({ name, type: type('boolean') }),
-    roomType: (name: string): TableColumnOptions => ({ name, ...enumOf(RoomType) }) as TableColumnOptions,
     objectKind: (name: string): TableColumnOptions => ({ name, ...enumOf(ObjectKind) }) as TableColumnOptions,
     rackFace: (name: string): TableColumnOptions => ({ name, ...enumOf(RackFace) }) as TableColumnOptions,
   };

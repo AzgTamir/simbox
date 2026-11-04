@@ -22,9 +22,4 @@ describe('demo lab: SimBox tables vs fake SIMS', () => {
     const siteIds = data.sites.map((s) => s.id);
     expect(simboxDemoData.rooms.every((r) => siteIds.includes(r.siteId))).toBe(true);
   });
-
-  it('rack space belongs to fake SIMS projects', () => {
-    const projectIds = data.projects.map((p) => p.id);
-    expect(simboxDemoData.rackSpace.every((s) => projectIds.includes(s.projectId))).toBe(true);
-  });
 });

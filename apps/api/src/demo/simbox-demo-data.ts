@@ -1,21 +1,19 @@
-import { ObjectKind, RackFace, RoomType } from '@simbox/contracts';
+import { ObjectKind, RackFace } from '@simbox/contracts';
 import { type SimBoxDemoData } from './demo-data.types';
 import { ids } from './demo-ids';
 
-const { site, room, rack, model, device, dcSwitch, serialSwitch, pdu, elevation, rackSpace, project } = ids;
+const { site, room, rack, model, device, dcSwitch, serialSwitch, pdu, elevation } = ids;
 
 /** The prototype's lab, for SimBox's own tables. The fake SIMS holds the items these rows point at. */
 export const simboxDemoData: SimBoxDemoData = {
   rooms: [
-    { id: room.dc1, name: 'DC-1', siteId: site.haifaLab, roomType: RoomType.Dc },
-    { id: room.storageB, name: 'Storage B', siteId: site.haifaLab, roomType: RoomType.Storage },
-    { id: room.dcNorth, name: 'DC-North', siteId: site.telAvivHq, roomType: RoomType.Dc },
+    { id: room.dc1, name: 'DC-1', siteId: site.haifaLab },
+    { id: room.dcNorth, name: 'DC-North', siteId: site.telAvivHq },
   ],
 
   racks: [
     { id: rack.R01, name: 'R01', roomId: room.dc1, uHeight: 42, description: 'Sim farm, row A' },
     { id: rack.R02, name: 'R02', roomId: room.dc1, uHeight: 42, description: 'Shared servers, row A' },
-    { id: rack.ShelfS1, name: 'Shelf S1', roomId: room.storageB, uHeight: 24, description: 'Spares shelf' },
     { id: rack.N01, name: 'N01', roomId: room.dcNorth, uHeight: 42, description: 'North row' },
   ],
 
@@ -243,16 +241,6 @@ export const simboxDemoData: SimBoxDemoData = {
       version: 1,
     },
     {
-      id: elevation.e14,
-      rackId: rack.ShelfS1,
-      objectKind: ObjectKind.Device,
-      objectId: device.simSpare07,
-      uPosition: 5,
-      uHeight: 2,
-      face: RackFace.Front,
-      version: 1,
-    },
-    {
       id: elevation.e15,
       rackId: rack.N01,
       objectKind: ObjectKind.DcSwitch,
@@ -282,14 +270,5 @@ export const simboxDemoData: SimBoxDemoData = {
       face: RackFace.Side,
       version: 1,
     },
-  ],
-
-  // Owned by projects only. The project never reaches the browser outside lab setup.
-  rackSpace: [
-    { id: rackSpace.o1, rackId: rack.R01, startU: 32, height: 8, projectId: project.atlas, note: 'Atlas sim farm' },
-    { id: rackSpace.o2, rackId: rack.R01, startU: 26, height: 6, projectId: project.cobalt, note: 'QA regression' },
-    { id: rackSpace.o3, rackId: rack.R02, startU: 14, height: 10, projectId: project.borealis, note: 'Borealis build' },
-    { id: rackSpace.o4, rackId: rack.R02, startU: 10, height: 4, projectId: project.cobalt, note: null },
-    { id: rackSpace.o5, rackId: rack.N01, startU: 24, height: 12, projectId: project.atlas, note: 'Atlas north' },
   ],
 };

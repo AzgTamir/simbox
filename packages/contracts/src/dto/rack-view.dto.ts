@@ -13,19 +13,9 @@ export interface RackViewItem {
   item: Viewable<ItemSummary>;
 }
 
-/** Rack space as the browser sees it: never the project. */
-export interface RackSpaceView {
-  id: string;
-  startU: number;
-  height: number;
-  /** "Your project's space" when true, "Reserved" otherwise. */
-  mine: boolean;
-}
-
 export interface RackViewDto {
   rack: RackDto;
   items: RackViewItem[];
-  space: RackSpaceView[];
 }
 
 /** Everything one room page needs, in one call. */

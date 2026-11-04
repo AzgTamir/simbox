@@ -16,6 +16,4 @@ export const PAGE_COMPONENTS: Record<PageKey, ComponentType> = {
   'office-switches': page(() => import('../features/office/OfficeSwitchesPage'), 'OfficeSwitchesPage'),
   search: page(() => import('../features/search/SearchPage'), 'SearchPage'),
   'hardware-models': page(() => import('../features/hardware-models/HardwareModelsPage'), 'HardwareModelsPage'),
-  permissions: page(() => import('../features/permissions/PermissionsPage'), 'PermissionsPage'),
-  admin: page(() => import('../features/admin/AdminPage'), 'AdminPage'),
 };

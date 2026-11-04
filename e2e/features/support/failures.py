@@ -2,7 +2,7 @@
 
 Prototype: picks the failure in the Blueprint bar's "Next API call" menu.
 Real app: answers the next SimBox API request with an ApiError through page.route (or drops it for
-"no response"). Calls the shell makes on its own (who am I, capabilities, lookups, the menu's floating
+"no response"). Calls the shell makes on its own (who am I, lookups, the menu's floating
 count) are let through, so the failure hits the call the step is about. The features don't change."""
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ API_ERRORS = {
     "no response": None,
 }
 
-SHELL_CALLS = re.compile(r"^/api/(me|capabilities|reference|devices/floating)/?$")
+SHELL_CALLS = re.compile(r"^/api/(me|reference|devices/floating)/?$")
 
 
 class FailureInjector(Protocol):

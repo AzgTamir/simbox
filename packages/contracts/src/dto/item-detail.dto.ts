@@ -1,4 +1,4 @@
-import { type Placement, type RoomType } from '../enums';
+import { type Placement } from '../enums';
 import { type Item, type ItemSummary } from '../items';
 import { type Ref } from '../refs';
 import { type Viewable } from '../viewable';
@@ -8,7 +8,7 @@ import { type RackElevationDto } from './rack-elevation.dto';
 export interface PlacementInfo {
   placement: Placement;
   site: Ref | null;
-  room: (Ref & { roomType: RoomType }) | null;
+  room: Ref | null;
   rack: Ref | null;
   elevation: RackElevationDto | null;
   /** "Haifa Lab · DC-1 · R01 · U33", "mk-7f-01 port 2", or "—". */

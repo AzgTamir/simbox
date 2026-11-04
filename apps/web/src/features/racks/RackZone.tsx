@@ -6,7 +6,7 @@ import { RackLegend } from './RackLegend';
 export function RackZone({ racks, face }: { racks: RackViewDto[]; face: RackFace }) {
   return (
     <>
-      <p className="hint">Click an item to see its details. U1 is at the bottom. Hatched U belong to a project.</p>
+      <p className="hint">Click an item to see its details. U1 is at the bottom.</p>
       <div className="racks">
         {racks.length ? (
           racks.map((r) => <RackElevation key={r.rack.id} view={r} face={face} />)

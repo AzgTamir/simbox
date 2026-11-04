@@ -23,14 +23,6 @@ export function RackLegend() {
         Restricted
       </span>
       <span>
-        <i className="sw-mine" />
-        Your project&apos;s space
-      </span>
-      <span>
-        <i className="sw-other" />
-        Reserved
-      </span>
-      <span>
         <span className="led on legend-led" />
         Has connections
       </span>

@@ -1,7 +1,6 @@
 import { type RoomDto } from '@simbox/contracts';
 import { Button } from '../../ui/Button';
 import { Tools } from '../../ui/layout';
-import { RoomBadge } from './RoomBadge';
 
 export function RoomChips({
   rooms,
@@ -27,7 +26,6 @@ export function RoomChips({
           }}
         >
           {r.name}
-          <RoomBadge type={r.roomType} />
         </Button>
       ))}
     </Tools>

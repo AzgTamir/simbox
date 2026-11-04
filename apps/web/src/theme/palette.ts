@@ -4,7 +4,7 @@
  */
 export const palette = {
   color1: '#1d6b74', // primary: buttons, links, devices
-  color2: '#b8692a', // secondary: your rack space, PDUs, office gear
+  color2: '#b8692a', // secondary: PDUs, office gear
   color3: '#4a55a8', // tertiary: DC and serial switches
 } as const;
 
@@ -58,8 +58,7 @@ export const schemeColors = {
 /** Rack frames, brackets and faceplates stay dark in both schemes. */
 export const darkPlateColors = {
   zeroU: '#151d1f',
-  reserved: '#5d6b6d',
-  reservedInk: '#e8eeee',
+  restrictedInk: '#e8eeee',
   onDark: '#ffffff',
   plateInk: '#8fa2a4',
   plateHatchA: '#3b4648',

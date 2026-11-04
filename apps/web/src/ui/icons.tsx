@@ -39,20 +39,6 @@ const PATHS = {
       <path d="m3 13 9 5 9-5" />
     </>
   ),
-  key: (
-    <>
-      <circle cx="8" cy="15" r="4" />
-      <path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2" />
-    </>
-  ),
-  sliders: (
-    <>
-      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
-      <circle cx="15" cy="6" r="2" />
-      <circle cx="9" cy="12" r="2" />
-      <circle cx="17" cy="18" r="2" />
-    </>
-  ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   alert: (
     <>

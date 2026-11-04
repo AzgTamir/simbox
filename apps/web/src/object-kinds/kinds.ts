@@ -1,4 +1,4 @@
-import { ObjectKind, Placement, RoomType } from '@simbox/contracts';
+import { ObjectKind, Placement } from '@simbox/contracts';
 
 /** Words and rack colors per kind. A new kind is one line here plus one line in registry.tsx. */
 const KINDS: Record<ObjectKind, { label: string }> = {
@@ -25,11 +25,3 @@ export const placementLabel: Record<Placement, string> = {
   [Placement.Floating]: 'Floating',
   [Placement.Unplaced]: 'Not placed',
 };
-
-export const roomTypeLabel: Record<RoomType, string> = {
-  [RoomType.Dc]: 'DC',
-  [RoomType.Storage]: 'Storage',
-};
-
-/** Racks live in DC and storage rooms. Office switches have no room: they have their own page. */
-export const roomHoldsRacks = (t: RoomType): boolean => t === RoomType.Dc || t === RoomType.Storage;

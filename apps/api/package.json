@@ -2,7 +2,7 @@
   "name": "@simbox/api",
   "version": "0.1.0",
   "private": true,
-  "description": "SimBox API: rooms, racks, rack positions, rack space and hardware models. Everything else goes to SIMS.",
+  "description": "SimBox API: rooms, racks, rack positions and hardware models. Everything else goes to SIMS.",
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",

@@ -1,11 +1,9 @@
-import { rangeLabel, RackFace, type RackSpaceView, type RackViewDto } from '@simbox/contracts';
+import { RackFace, type RackViewDto } from '@simbox/contracts';
 import { type CSSProperties } from 'react';
 import { useDrawer } from '../drawer/DrawerProvider';
 import { restrictedText } from '../../ui/format';
-import { freeOnFace, rangeStyle } from './rackGeometry';
+import { freeOnFace } from './rackGeometry';
 import { RackItem } from './RackItem';
-
-const spaceLabel = (s: RackSpaceView) => (s.mine ? "Your project's space" : 'Reserved');
 
 /** One rack, U1 at the bottom. Exactly height × --u tall. */
 export function RackElevation({ view, face }: { view: RackViewDto; face: RackFace }) {
@@ -28,23 +26,8 @@ export function RackElevation({ view, face }: { view: RackViewDto; face: RackFac
           ))}
         </div>
         <div className="rack-body" data-rack={view.rack.id}>
-          {view.space.map((s) => (
-            <div key={s.id} className={`band ${s.mine ? 'mine' : 'other'}`} style={rangeStyle(H, s.startU, s.height)} />
-          ))}
           {view.items.map((v) => (
             <RackItem key={v.elevation.id} entry={v} rackHeight={H} face={face} />
-          ))}
-        </div>
-        <div className="space-col">
-          {view.space.map((s) => (
-            <div
-              key={s.id}
-              className={`bracket ${s.mine ? 'mine' : 'other'}`}
-              style={rangeStyle(H, s.startU, s.height, 1)}
-              title={`${spaceLabel(s)} · ${rangeLabel(s.startU, s.height)}`}
-            >
-              <span>{s.mine ? 'Yours' : 'Reserved'}</span>
-            </div>
           ))}
         </div>
         <SideStrip view={view} />

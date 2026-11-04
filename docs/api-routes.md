@@ -6,21 +6,18 @@ plus sign-in, sign-out and (with the fake SIMS) a test reset.
 Base path `/api`. Every route needs the SIMS JWT (`Authorization: Bearer <token>`, or the cookie named in `SIMS_JWT_COOKIE`) unless marked **public**.
 Types are from `@simbox/contracts`. Errors are always `ApiError` (`status, code, message, requestId, fields?`) with an `X-Request-Id` header.
 
-SIMS decides what each user may see. SimBox adds two checks of its own, both on reads (`apps/api/src/access/read-access.ts`):
-the rack space list (which project owns which U) is for SysAdmins, and a project's permission list is for that project's Admins.
-A refusal answers 403 "You can't do that here." and never names a role.
+SIMS decides what each user may see; SimBox adds no access checks of its own. A refusal never names a role.
 
 Any other method on these paths answers 404.
 
 ## Session
 
-| Method | Path            | Body → Response                  | Who / notes                                                      |
-| ------ | --------------- | -------------------------------- | ---------------------------------------------------------------- |
-| POST   | `/auth/login`   | `LoginRequest` → `LoginResponse` | **public**. 401 `BAD_CREDENTIALS` "Wrong username or password."  |
-| POST   | `/auth/logout`  | – → 204                          |                                                                  |
-| GET    | `/me`           | → `MeDto`                        | name only, never roles                                           |
-| GET    | `/capabilities` | → `CapabilitiesDto`              | `{ accessProjectIds, labSetup }`: which extra pages the UI shows |
-| GET    | `/reference`    | → `ReferenceDto`                 | sites, projects, centers, networks, tags                         |
+| Method | Path           | Body → Response                  | Who / notes                                                     |
+| ------ | -------------- | -------------------------------- | --------------------------------------------------------------- |
+| POST   | `/auth/login`  | `LoginRequest` → `LoginResponse` | **public**. 401 `BAD_CREDENTIALS` "Wrong username or password." |
+| POST   | `/auth/logout` | – → 204                          |                                                                 |
+| GET    | `/me`          | → `MeDto`                        | name only, never roles                                          |
+| GET    | `/reference`   | → `ReferenceDto`                 | sites, projects, centers, networks, tags                        |
 
 ## Sites, rooms, racks
 
@@ -32,14 +29,13 @@ Any other method on these paths answers 404.
 | GET    | `/rooms/:id/view`      | → `RoomViewDto` | anyone. The room's racks (as `RackViewDto`). Office switches have no room |
 | GET    | `/rooms/:roomId/racks` | → `RackDto[]`   | anyone                                                                    |
 | GET    | `/racks`               | → `RackDto[]`   | anyone                                                                    |
-| GET    | `/racks/:id/view`      | → `RackViewDto` | anyone. Hidden items show as restricted; space says only `mine` or not    |
+| GET    | `/racks/:id/view`      | → `RackViewDto` | anyone. Hidden items show as restricted                                   |
 
-## Rack space and hardware models
+## Hardware models
 
-| Method | Path               | Response               | Who / notes                                                         |
-| ------ | ------------------ | ---------------------- | ------------------------------------------------------------------- |
-| GET    | `/rack-space`      | → `RackSpaceDto[]`     | SysAdmin (`labSetup`). The only response with a space's `projectId` |
-| GET    | `/hardware-models` | → `HardwareModelDto[]` | anyone; `inUse` from SIMS                                           |
+| Method | Path               | Response               | Who / notes               |
+| ------ | ------------------ | ---------------------- | ------------------------- |
+| GET    | `/hardware-models` | → `HardwareModelDto[]` | anyone; `inUse` from SIMS |
 
 ## Items (devices, switches, PDUs)
 
@@ -51,19 +47,18 @@ Any other method on these paths answers 404.
 | GET    | `/devices/floating` | → `FloatingDeviceDto[]`   | anyone; SIMS's devices not on an office switch, minus racked ones                                          |
 | GET    | `/office-switches`  | → `OfficeSwitchCardDto[]` | anyone. The Office switches page: every office switch with what's plugged in                               |
 
-## Search, dashboard, permissions
+## Search and dashboard
 
-| Method | Path                                                                            | Response                 | Who / notes                                                      |
-| ------ | ------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------- |
-| GET    | `/search?q&site&room&project&center&tag&network&kind&model&placement&connected` | → `SearchResultDto`      | anyone; never restricted items; reads at most 500 rows from SIMS |
-| GET    | `/dashboard`                                                                    | → `DashboardDto`         | your projects only                                               |
-| GET    | `/projects/:projectId/permissions`                                              | → `ProjectAccessEntry[]` | Admin (or higher) on that project; read from SIMS                |
+| Method | Path                                                                            | Response            | Who / notes                                                      |
+| ------ | ------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------- |
+| GET    | `/search?q&site&room&project&center&tag&network&kind&model&placement&connected` | → `SearchResultDto` | anyone; never restricted items; reads at most 500 rows from SIMS |
+| GET    | `/dashboard`                                                                    | → `DashboardDto`    | your projects only                                               |
 
 ## Test only
 
-| Method | Path          | Response | Who / notes                                                                                                     |
-| ------ | ------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| POST   | `/test/reset` | – → 204  | **public**, exists only when `SIMS_API=fake`. Restores the demo lab (fake SIMS + SimBox tables). Used by `e2e/` |
+| Method | Path          | Response | Who / notes                                                                                                                                  |
+| ------ | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/test/reset` | – → 204  | **public**, exists only when `SIMS_API=fake` and `ENABLE_TEST_RESET=true`. Restores the demo lab (fake SIMS + SimBox tables). Used by `e2e/` |
 
 ## Status → what the user reads (web)
 

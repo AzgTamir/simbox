@@ -6,7 +6,6 @@ import { SimsHardwareModelUsageClient } from './hardware-model-usage.client';
 import { SimsIdentityClient } from './identity.client';
 import { SimsItemsClient } from './items.client';
 import { SimsOfficeSwitchesClient } from './office-switches.client';
-import { SimsProjectAccessClient } from './project-access.client';
 import { SimsReferenceClient } from './reference.client';
 import { SimsSearchClient } from './search.client';
 import { SimsSitesClient } from './sites.client';
@@ -21,7 +20,6 @@ export const simsClientProviders: Provider[] = [
   { provide: SIMS.OfficeSwitches, useClass: SimsOfficeSwitchesClient },
   { provide: SIMS.Sites, useClass: SimsSitesClient },
   { provide: SIMS.Reference, useClass: SimsReferenceClient },
-  { provide: SIMS.ProjectAccess, useClass: SimsProjectAccessClient },
   { provide: SIMS.HardwareModelUsage, useClass: SimsHardwareModelUsageClient },
 ];
 
@@ -32,7 +30,6 @@ export {
   SimsIdentityClient,
   SimsItemsClient,
   SimsOfficeSwitchesClient,
-  SimsProjectAccessClient,
   SimsReferenceClient,
   SimsSearchClient,
   SimsSitesClient,

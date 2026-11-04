@@ -1,7 +1,6 @@
 import { Badge, Chip, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
-import { useCapabilitiesQuery } from '../../api/capabilities.queries';
 import { useFloating } from '../../api/devices.queries';
 import { Icon } from '../../ui/icons';
 import { PAGES, resetPage } from '../pages';
@@ -9,15 +8,13 @@ import { PAGES, resetPage } from '../pages';
 /** The menu. A click always loads that page fresh, even the page you're on. Folded, it shows icons only. */
 export function SideNav({ onNavigate, collapsed = false }: { onNavigate: () => void; collapsed?: boolean }) {
   const qc = useQueryClient();
-  const caps = useCapabilitiesQuery().data;
   const floating = useFloating().data;
   const { pathname } = useLocation();
-  const pages = PAGES.filter((p) => !p.show || (caps && p.show(caps)));
 
   return (
     <nav id="nav" aria-label="SimBox">
       <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-        {pages.map((p) => {
+        {PAGES.map((p) => {
           const on = pathname === p.path || pathname.startsWith(`${p.path}/`);
           const count = p.countsFloating ? (floating?.length ?? 0) : 0;
           return (

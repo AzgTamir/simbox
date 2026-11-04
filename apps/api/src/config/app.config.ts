@@ -16,6 +16,8 @@ export type DbConfig =
 export interface AppConfig {
   port: number;
   simsApi: SimsApiMode;
+  /** Mounts POST /api/test/reset. Only for the e2e suite, and only works with SIMS_API=fake. */
+  testReset: boolean;
   db: DbConfig;
   /** SIMS_SITE_TABLE / SIMS_PROJECT_TABLE are read by their migration, not here. */
   migrateOnStart: boolean;
@@ -53,10 +55,17 @@ function loadDb(env: Env): DbConfig {
   return { type: 'sqlite', path: text(env, 'SQLITE_PATH', '.data/simbox.sqlite') };
 }
 
+function loadSimsApi(env: Env): SimsApiMode {
+  const mode = text(env, 'SIMS_API', 'real');
+  if (mode !== 'real' && mode !== 'fake') throw new Error(`SIMS_API must be "real" or "fake", got "${mode}".`);
+  return mode;
+}
+
 export function loadAppConfig(env: Env = process.env): AppConfig {
   return {
     port: int(env, 'PORT', 3000),
-    simsApi: text(env, 'SIMS_API', 'fake') === 'real' ? 'real' : 'fake',
+    simsApi: loadSimsApi(env),
+    testReset: flag(env, 'ENABLE_TEST_RESET', false),
     db: loadDb(env),
     migrateOnStart: flag(env, 'DB_MIGRATE_ON_START', true),
     jwtCookie: optional(env, 'SIMS_JWT_COOKIE'),

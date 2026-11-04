@@ -4,8 +4,8 @@ A view of the lab's racks, devices, switches, PDUs and port maps, on top of SIMS
 
 **SimBox only shows.** Everything is created and changed in SIMS; SimBox reads it through the SIMS API (decided 2026-10-29).
 
-- SimBox reads five tables of its own: `Room`, `Rack`, `RackElevation`, `RackSlotOwnership`, `HardwareModel`. SIMS or its tools write them.
-- Everything else (devices, switches, PDUs, ports, projects, users, permissions) lives in SIMS.
+- SimBox reads four tables of its own: `Room`, `Rack`, `RackElevation`, `HardwareModel`. SIMS or its tools write them.
+- Everything else (devices, switches, PDUs, ports, projects, users) lives in SIMS.
 - Same MSSQL database as SIMS. The browser talks only to the SimBox API, and the SimBox API forwards the user's SIMS JWT.
 
 ## Layout
@@ -63,7 +63,7 @@ The API loads the **built** contracts (`packages/contracts/dist`), so build them
 
 `SIMS_API=fake` uses an in-memory SIMS with the demo lab. SQLite stores the SimBox tables in `apps/api/.data/`. Use two terminals.
 
-`.env.example` already sets `SIMS_API=fake`, and the API defaults to `fake` when it is unset, so you can usually just run `pnpm dev:api`. To set it explicitly:
+The API defaults to `real` when `SIMS_API` is unset, and rejects any other value than `real` or `fake`. `.env.example` sets `fake`, so after copying it you can just run `pnpm dev:api`. To set it explicitly:
 
 POSIX:
 
@@ -88,7 +88,7 @@ Open:
 http://localhost:5173
 
 - Sign in as `noa.s` with any password.
-- Other demo users: `itzik.b` (SysAdmin: also sees the Admin page), `dana.r` (sees Atlas only) and `guest.v` (no projects).
+- Other demo users: `itzik.b` (SysAdmin), `dana.r` (sees Atlas only) and `guest.v` (no projects).
 
 ## Connect to SIMS
 
@@ -112,7 +112,7 @@ Until it's wired, that call answers `501 SIMS_API_NOT_WIRED`. Then set `SIMS_API
 
 - Migrations: `apps/api/src/migrations/`. They run on start when `DB_MIGRATE_ON_START=true`.
 - They use TypeORM's `Table` API, so the same files run on SQLite and MSSQL.
-- Foreign keys to the SIMS `Site` and `Project` tables are added only when `SIMS_SITE_TABLE` and `SIMS_PROJECT_TABLE` are set.
+- A foreign key from `Room.siteId` to the SIMS `Site` table is added only when `SIMS_SITE_TABLE` is set.
 - To fill an empty database with the demo lab's SimBox rows (runs the built API, so run `pnpm build` first):
 
 ```

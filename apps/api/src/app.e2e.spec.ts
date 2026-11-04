@@ -58,22 +58,14 @@ describe('SimBox API (fake SIMS, SQLite in memory)', () => {
     expect(res.body.fields).toEqual([{ field: 'userName', message: 'Enter your username.' }]);
   });
 
-  it('returns names only for /me and no roles anywhere in capabilities', async () => {
+  it('returns names only for /me, never roles', async () => {
     const me = await http().get('/api/me').set('Authorization', auth).expect(200);
     expect(Object.keys(me.body).sort()).toEqual(['displayName', 'userName']);
-    const caps = await http().get('/api/capabilities').set('Authorization', auth).expect(200);
-    expect(Object.keys(caps.body).sort()).toEqual(['accessProjectIds', 'labSetup']);
-    expect(caps.body.labSetup).toBe(false);
-    expect(caps.body.accessProjectIds).toEqual([ids.project.borealis]);
-    expect(JSON.stringify(caps.body)).not.toMatch(/role|sysadmin/i);
   });
 
   it('lists the demo rooms', async () => {
     const res = await http().get('/api/rooms').set('Authorization', auth).expect(200);
-    expect(res.body.map((r: { name: string }) => r.name)).toEqual(
-      expect.arrayContaining(['DC-1', 'Storage B', 'DC-North']),
-    );
-    expect(res.body.some((r: { roomType: string }) => r.roomType === 'office')).toBe(false);
+    expect(res.body.map((r: { name: string }) => r.name)).toEqual(expect.arrayContaining(['DC-1', 'DC-North']));
   });
 
   it('shows the rack with hidden items kept hidden', async () => {
@@ -82,7 +74,6 @@ describe('SimBox API (fake SIMS, SQLite in memory)', () => {
     expect(elevationOf(view, ids.device.simAtlas03)).toMatchObject({ uPosition: 33 });
     const hidden = view.items.find((i) => i.elevation.objectId === ids.device.srvCobalt01)!;
     expect(hidden.item.access).toBe('restricted');
-    expect(view.space.every((s) => !('projectId' in s))).toBe(true);
   });
 
   it('opens an item with where it is', async () => {
@@ -113,7 +104,6 @@ describe('SimBox API (fake SIMS, SQLite in memory)', () => {
     const dashboard = await http().get('/api/dashboard').set('Authorization', auth).expect(200);
     expect(dashboard.body.widgets.map((w: { key: string }) => w.key)).toEqual([
       'devices',
-      'rackSpace',
       'freePorts',
       'freeOutlets',
       'unconnected',

@@ -1,6 +1,5 @@
 import { ObjectKind, type OfficeSwitchCardDto } from '@simbox/contracts';
 import { screen, within } from '@testing-library/react';
-import { CAPS } from '../../test/fixtures';
 import { renderWithLab, stubApi } from '../../test/renderWithLab';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { OfficeSwitchesPage } from './OfficeSwitchesPage';
@@ -34,13 +33,12 @@ const CARD: OfficeSwitchCardDto = {
   ],
 };
 
-const page = (cards: OfficeSwitchCardDto[], caps = CAPS) => {
+const page = (cards: OfficeSwitchCardDto[]) => {
   stubApi({ '/api/office-switches': cards });
   return renderWithLab(
     <DrawerProvider>
       <OfficeSwitchesPage />
     </DrawerProvider>,
-    { caps },
   );
 };
 

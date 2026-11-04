@@ -8,7 +8,7 @@ If code and this file disagree, the code wins; fix the file.
 
 SimBox is a NetBox-style **view** of the lab: racks, devices, switches, PDUs, port maps. **The UI is the product.**
 
-**SimBox only shows; it never changes anything (decided 2026-10-29).** Rooms, racks, devices, switches, connections, rack space, hardware models and permissions are all created and changed in SIMS. SimBox reads them through the SIMS API.
+**SimBox only shows; it never changes anything (decided 2026-10-29).** Rooms, racks, devices, switches, connections and hardware models are all created and changed in SIMS. SimBox reads them through the SIMS API.
 
 | Piece           | Where                | Status                                                                                                                                       |
 | --------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,13 +18,13 @@ SimBox is a NetBox-style **view** of the lab: racks, devices, switches, PDUs, po
 | SIMS            | owner's backend      | Exists. Owns everything SimBox shows, and every change to it.                                                                                |
 | SimBox read API | owner's backend      | **Not built yet.** See `docs/implementing-the-api.md` (human) and `docs/AGENT-IMPLEMENT-API.md` (Claude agent).                              |
 
-SimBox reads five tables of its own (`Room`, `Rack`, `RackElevation`, `RackSlotOwnership`, `HardwareModel`; entities in `apps/api/src/database/entities/`). SIMS or its tools write them. Everything else comes from the SIMS API.
+SimBox reads four tables of its own (`Room`, `Rack`, `RackElevation`, `HardwareModel`; entities in `apps/api/src/database/entities/`). They are written through the SIMS SDK. Everything else comes from the SIMS API.
 
-| SimBox decides                                                                  | SIMS decides                                         |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| How to show the lab: racks, rooms, port maps, search, dashboard                 | Who the user is, their role per project (`me`)       |
-| Who may read the rack space list (SysAdmin) and a project's permissions (Admin) | What an item is, who may see it, its ports and links |
-|                                                                                 | Every create, edit, move, connect and delete         |
+| SimBox decides                                                  | SIMS decides                                         |
+| --------------------------------------------------------------- | ---------------------------------------------------- |
+| How to show the lab: racks, rooms, port maps, search, dashboard | Who the user is, their role per project (`me`)       |
+| Nothing about access: it shows what SIMS returns                | What an item is, who may see it, its ports and links |
+|                                                                 | Every create, edit, move, connect and delete         |
 
 The browser talks only to the SimBox API. The SimBox API forwards the user's SIMS JWT on every SIMS call. A single Bearer token is the only auth. Role order is fixed by SIMS: Viewer=0, Developer=1, Admin=2, SysAdmin=3 (`packages/contracts/src/enums.ts`). The UI never names a role.
 
@@ -35,14 +35,14 @@ apps/web/                 React 19 + Vite + MUI 7 + TanStack Query 5 + React Rou
   src/api/                http.ts (one fetch wrapper, GET plus sign-in), keys.ts, *.queries.ts per area, visibleTabPolling.ts
   src/app/                providers, router, pages.ts (menu + routes), pageComponents.tsx (lazy pages), layout/
   src/auth/               sign-in page, token storage, 401 handling
-  src/capabilities/       LabContext: which extra pages to show (from GET /capabilities) and lookups
+  src/capabilities/       LabContext: the lookup lists (sites, projects, centers, networks, tags)
   src/object-kinds/       what the drawer draws per ObjectKind
   src/features/<area>/    one folder per screen area (racks, sites, floating, drawer, office, ...)
   src/ui/                 shared building blocks (PageQuery, Loading, ErrorBoundary, toasts, fields)
   src/theme/              palette.ts (every color), theme.ts (MUI), cssVariables.ts, global.css (shell + utilities), rackElevation.css, faceplate.css
 apps/api/                 NestJS 11 + TypeORM 0.3 (reference only, GET routes)
   src/<area>/             one Nest module per area: controller, service
-  src/access/             capabilities, the two read checks (read-access.ts), role helpers
+  src/access/             role helpers, the caller's projects
   src/core/               shared loaders: ItemLoader, hardware-model catalog, rack contents, placement resolver
   src/object-kinds/       registry + one handler per ObjectKind
   src/database/           entities/, mappers/ (entity -> DTO), data-source
@@ -65,9 +65,9 @@ Other files that matter: `instruction.md` (stays where it is), `.claude/` (team 
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | 1   | The user picks a site and room. The web asks `GET /api/rooms/:id/view`, and polls it every 30 s while the tab is visible.                                                   | `features/sites/SitesPage.tsx`, `api/rooms.queries.ts`              |
 | 2   | The API tags the request with an id and the token; the guard lets it through if a token is present.                                                                         | `common/request-context.middleware.ts`, `auth/jwt-forward.guard.ts` |
-| 3   | The room's racks, their `RackElevation` rows and rack space are read from SimBox's tables in one go.                                                                        | `rooms/room-view.composer.ts`, `racks/rack-view.composer.ts`        |
+| 3   | The room's racks and their `RackElevation` rows are read from SimBox's tables in one go.                                                                                    | `rooms/room-view.composer.ts`, `racks/rack-view.composer.ts`        |
 | 4   | The racked items are loaded from SIMS as `Viewable<Item>`: DC switches, serial switches and PDUs through `getPublicByIds`, devices through `getByIds` (full or restricted). | `core/item-loader.service.ts`                                       |
-| 5   | The caller comes from SIMS `me` (once per request); rack space says only `mine` or not.                                                                                     | `access/my-projects.service.ts`                                     |
+| 5   | The caller comes from SIMS `me` (once per request).                                                                                                                         | `access/my-projects.service.ts`                                     |
 | 6   | The answer is a `RoomViewDto`. The web draws each rack (U1 at the bottom); a restricted item is a hatched block with no name.                                               | `features/racks/RackElevation.tsx`, `RackItem.tsx`                  |
 | 7   | Clicking an item opens the drawer: `GET /api/items/:kind/:id` (details, ports, where it is). Restricted -> 403 and a plain message.                                         | `features/drawer/`, `items/item-detail.service.ts`                  |
 
@@ -86,9 +86,7 @@ Other files that matter: `instruction.md` (stays where it is), `.claude/` (team 
 | Public kinds         | DC switches, serial switches and PDUs (`PUBLIC_KINDS`): everyone sees them in full.                                                                                                                                            |
 | Object-kind registry | One handler per `ObjectKind` (device, officeSwitch, dcSwitch, serialSwitch, pdu): `defaultHeight`, `connectionCount`, `farEnds`. API: `apps/api/src/object-kinds/`. Web: `apps/web/src/object-kinds/` (what the drawer draws). |
 | SIMS port vs fake    | See section 3.                                                                                                                                                                                                                 |
-| Rack space           | A U range of a rack owned by one SIMS project (`RackSlotOwnership`). Rack views say only `mine`; only the Admin page (SysAdmin) shows the project.                                                                             |
 | Side strip / 0U      | `RackFace.Side`: items with height 0 (PDUs); no U position.                                                                                                                                                                    |
-| Capabilities         | `GET /capabilities`: `{ accessProjectIds, labSetup }`. Which extra pages (Permissions, Admin) the menu shows. `LabContext` holds it.                                                                                           |
 
 ## 5. Where do I add X?
 
@@ -122,13 +120,13 @@ Other files that matter: `instruction.md` (stays where it is), `.claude/` (team 
 | `api/`          | Everything that talks to the API. `http.ts` is the only `fetch` (Bearer token, one `ApiError` shape, 401 ends the session, abort support; GET plus the sign-in POST). `*.queries.ts`: query hooks per area. `keys.ts`: query keys.                                                                                                                          |
 | `app/`          | Wiring: `providers.tsx` (order documented in the file), `router.tsx`, `pages.ts`, `pageComponents.tsx`, `queryClient.ts`, `layout/` (AppShell, TopBar, SideNav, ShellGate).                                                                                                                                                                                 |
 | `auth/`         | Sign-in page, token in `localStorage` (`simbox.token`), `RequireAuth`, session-ended handling.                                                                                                                                                                                                                                                              |
-| `capabilities/` | `LabContext` (caps + lookups).                                                                                                                                                                                                                                                                                                                              |
+| `capabilities/` | `LabContext` (lookups).                                                                                                                                                                                                                                                                                                                                     |
 | `features/`     | One folder per area. A feature owns its components, its hooks and its tests. Put anything used by many features in `ui/`.                                                                                                                                                                                                                                   |
 | `ui/`           | Shared pieces with no feature knowledge: `PageQuery`, `Loading`, `ErrorBoundary`, `ErrorPanel`, toasts, fields, `createContextWithRequiredProvider`.                                                                                                                                                                                                        |
 | `theme/`        | `palette.ts` (the only place a color is set: 3 brand colors plus light/dark neutrals), `theme.ts` (MUI theme and component defaults), `cssVariables.ts` (writes `--bg`, `--ink`, `--accent`, ... from the MUI theme), `SchemeProvider` (light/dark), `global.css` (shell grid, utilities), `rackElevation.css` and `faceplate.css` (rack drawing geometry). |
 | `object-kinds/` | Per-kind drawer detail (`registry.tsx`) and kind labels.                                                                                                                                                                                                                                                                                                    |
 
-Gate order for a page (outside in): `RequireAuth` -> `SignedIn` (drawer) -> `AppShell` (layout, error boundary, Suspense skeleton) -> `ShellGate` (capabilities + lookups) -> `PageGate` (page hidden for this user goes to the dashboard). Described in `app/PageGate.tsx`.
+Gate order for a page (outside in): `RequireAuth` -> `SignedIn` (drawer) -> `AppShell` (layout, error boundary, Suspense skeleton) -> `ShellGate` (lookups) -> `PageGate`. Described in `app/PageGate.tsx`.
 
 Rack geometry in the web (`features/racks/rackGeometry.ts`) is display only: where to draw a range and how many U look free.
 

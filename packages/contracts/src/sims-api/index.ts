@@ -6,5 +6,4 @@ export * from './devices.api';
 export * from './office-switches.api';
 export * from './sites.api';
 export * from './reference.api';
-export * from './project-access.api';
 export * from './hardware-model-usage.api';

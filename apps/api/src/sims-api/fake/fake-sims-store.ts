@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AccessObjectType, type Item, ObjectKind, type ProjectRole, type SimsUser } from '@simbox/contracts';
+import { type Item, ObjectKind, type ProjectRole, type SimsUser } from '@simbox/contracts';
 import { RequestContext } from '../../common/request-context';
 import { FakeErrors } from './fake-errors';
 import { createFakeSimsData, type FakeSimsData, type FakeUser } from './fake-sims-data';
@@ -62,11 +62,11 @@ export class FakeSimsStore {
     };
   }
 
-  /** Roles come from the projects' User rows, so changing access changes what the user may do. */
+  /** Roles come from the projects' members. */
   private rolesOf(userName: string): ProjectRole[] {
-    return Object.entries(this.state.access).flatMap(([projectId, rows]) => {
-      const mine = rows.filter((r) => r.objectType === AccessObjectType.User && r.objectName === userName);
-      return mine.length ? [{ projectId, role: Math.max(...mine.map((r) => r.role)) }] : [];
+    return Object.entries(this.state.roles).flatMap(([projectId, members]) => {
+      const mine = members.filter((m) => m.userName === userName);
+      return mine.length ? [{ projectId, role: Math.max(...mine.map((m) => m.role)) }] : [];
     });
   }
 }
