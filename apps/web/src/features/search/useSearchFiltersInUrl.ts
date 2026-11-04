@@ -1,6 +1,7 @@
 import { type SearchFilters } from '@simbox/contracts';
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { keepOpenItem } from '../drawer/itemParam';
 import { useDebouncedCallback } from '../../ui/useDebouncedCallback';
 import { filtersFromParams, paramsFromFilters } from './searchParams';
 
@@ -37,7 +38,7 @@ export function useSearchFiltersInUrl() {
       // Pushing the text the URL already has changes nothing, so no URL change will ever clear `pushed`: don't set it.
       const text = next.q?.trim() ?? '';
       setDraft((d) => ({ ...d, pushed: text === d.seen ? null : text }));
-      setParams(paramsFromFilters(next), { replace: true });
+      setParams((previous) => keepOpenItem(paramsFromFilters(next), previous), { replace: true });
     },
     [setParams],
   );

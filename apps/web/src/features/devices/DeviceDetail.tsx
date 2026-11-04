@@ -3,7 +3,7 @@ import { useLab } from '../../capabilities/LabContext';
 import { type DetailProps } from '../../object-kinds/registry';
 import { nameOf, namesOf } from '../../ui/format';
 import { Meta } from '../../ui/Meta';
-import { monoRow, modelRow, whereRow } from '../items/metaRows';
+import { customFieldRows, monoRow, modelRow, whereRow } from '../items/metaRows';
 import { RelatedLink } from '../items/RelatedLink';
 import { TagChips } from '../items/TagChips';
 import { DevicePorts } from './DevicePorts';
@@ -28,6 +28,7 @@ export function DeviceDetail({ detail }: DetailProps) {
           { label: 'Connections', value: String(detail.connectionCount) },
           { label: 'Claimed', value: d.claimedTime || '—' },
           monoRow('Mandalab ID', d.mandalabId ?? '—'),
+          ...customFieldRows(d.customFields),
         ]}
       />
       {d.description && <p className="desc">{d.description}</p>}

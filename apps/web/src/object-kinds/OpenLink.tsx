@@ -1,6 +1,6 @@
 import { type ItemSummary, type ObjectKind, type Viewable } from '@simbox/contracts';
 import { Link } from '@mui/material';
-import { useDrawer } from '../features/drawer/DrawerProvider';
+import { isOpenItem, useDrawer } from '../features/drawer/DrawerProvider';
 import { restrictedText } from '../ui/format';
 
 /** An item's name as a button that opens it in the drawer. Its accessible name is exactly the name. */
@@ -16,11 +16,12 @@ export function OpenLink({
   /** The item's name as a card title: display font, ink color. */
   heading?: boolean;
 }) {
-  const { open } = useDrawer();
+  const { open, current } = useDrawer();
   return (
     <Link
       component="button"
       type="button"
+      className={isOpenItem(current, kind, id) ? 'is-selected' : undefined}
       underline="hover"
       sx={heading ? { typography: 'h3', fontSize: 19, color: 'text.primary' } : { fontFamily: 'var(--f-mono)' }}
       onClick={() => open(kind, id, name)}

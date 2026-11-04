@@ -4,6 +4,7 @@ import {
   type MeDto,
   ObjectKind,
   Placement,
+  PortLayout,
   RackFace,
   type RackViewDto,
   type ReferenceDto,
@@ -100,6 +101,8 @@ export const ATLAS01_DETAIL: ItemDetailDto = {
     isPrivate: false,
     centerIds: ['c1'],
     tagIds: ['t1'],
+    portLayout: null,
+    customFields: [],
     hardwareModelId: 'm1',
     ports: [
       {
@@ -132,6 +135,7 @@ export const ATLAS01_DETAIL: ItemDetailDto = {
     isFullDepth: false,
     description: null,
     portCount: 1,
+    portLayout: PortLayout.Row,
     outletCount: null,
     inUse: 3,
   },

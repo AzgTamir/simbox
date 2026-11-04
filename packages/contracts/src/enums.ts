@@ -8,6 +8,18 @@ export enum ObjectKind {
   Pdu = 'pdu',
 }
 
+/** How the ports (or outlets) of a device, switch or PDU are laid out on its panel. The UI draws the panel from it. */
+export enum PortLayout {
+  /** Two rows: odd numbers on top, even below, like most switches. */
+  OddEvenRows = 'oddEvenRows',
+  /** Two rows in order: the first half on top, the rest below. */
+  Rows = 'rows',
+  /** One row, left to right. */
+  Row = 'row',
+  /** One column, top to bottom. */
+  Column = 'column',
+}
+
 /** Side = a 0U mount on the side strip (PDUs). */
 export enum RackFace {
   Front = 'front',

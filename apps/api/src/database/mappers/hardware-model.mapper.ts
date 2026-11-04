@@ -10,6 +10,7 @@ export const toHardwareModelDto = (m: HardwareModel, inUse: number): HardwareMod
   isFullDepth: m.isFullDepth,
   description: m.description,
   portCount: m.portCount,
+  portLayout: m.portLayout,
   outletCount: m.outletCount,
   inUse,
 });

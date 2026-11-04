@@ -1,4 +1,5 @@
-import { type ObjectKind } from '../enums';
+import { type ObjectKind, type PortLayout } from '../enums';
+import { type CustomField } from './item';
 
 /** The switch port a device port is plugged into (DevicePort.officeSwitchPort / dcSwitchPort). */
 export interface SwitchPortRef {
@@ -48,6 +49,10 @@ export interface DeviceItem {
   tagIds: string[];
   /** Added by your migration. */
   hardwareModelId: string | null;
+  /** This device's own port layout; null = the one of its hardware model. */
+  portLayout: PortLayout | null;
+  /** Extra fields added to this device in SIMS. */
+  customFields: CustomField[];
   ports: DevicePort[];
   outlets: OutletRef[];
   serial: SerialRef | null;

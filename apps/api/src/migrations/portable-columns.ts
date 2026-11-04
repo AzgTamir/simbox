@@ -1,4 +1,4 @@
-import { ObjectKind, RackFace } from '@simbox/contracts';
+import { ObjectKind, PortLayout, RackFace } from '@simbox/contracts';
 import { type QueryRunner, type TableColumnOptions } from 'typeorm';
 
 /**
@@ -30,6 +30,7 @@ export function columnsFor(queryRunner: QueryRunner) {
     }),
     bool: (name: string): TableColumnOptions => ({ name, type: type('boolean') }),
     objectKind: (name: string): TableColumnOptions => ({ name, ...enumOf(ObjectKind) }) as TableColumnOptions,
+    portLayout: (name: string): TableColumnOptions => ({ name, ...enumOf(PortLayout) }) as TableColumnOptions,
     rackFace: (name: string): TableColumnOptions => ({ name, ...enumOf(RackFace) }) as TableColumnOptions,
   };
 }

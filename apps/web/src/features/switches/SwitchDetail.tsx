@@ -5,10 +5,11 @@ import { type DetailProps } from '../../object-kinds/registry';
 import { namesOf } from '../../ui/format';
 import { Meta, type MetaRow } from '../../ui/Meta';
 import { Table } from '../../ui/Table';
-import { monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
+import { customFieldRows, monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
 import { RelatedLink } from '../items/RelatedLink';
 import { TagChips } from '../items/TagChips';
 import { Faceplate, type PlateSlot } from './Faceplate';
+import { layoutHint, layoutOf } from './portLayout';
 
 /** What a switch port's far end is: the device port, or the console line on serial switches. */
 const farPort = (p: SwitchPort): string =>
@@ -29,6 +30,7 @@ export function SwitchDetail({ detail }: DetailProps) {
     rows.push(monoRow('Owner', sw.owner || '—'), { label: 'Centers', value: namesOf(ref.centers, sw.centerIds) });
   }
   if (sw.mandalabId) rows.push(monoRow('Mandalab ID', sw.mandalabId));
+  rows.push(...customFieldRows(sw.customFields));
 
   const slots: PlateSlot[] = sw.ports.map((p) => ({
     n: p.portNumber,
@@ -44,8 +46,8 @@ export function SwitchDetail({ detail }: DetailProps) {
       {sw.description && <p className="desc">{sw.description}</p>}
       <section>
         <h3 className="sub">Ports</h3>
-        <p className="hint">Odd ports on top, even below. Hatched means a device you can&apos;t see.</p>
-        <Faceplate slots={slots} />
+        <p className="hint">{layoutHint(layoutOf(detail))}. Hatched means a device you can&apos;t see.</p>
+        <Faceplate slots={slots} layout={layoutOf(detail)} />
       </section>
       <section>
         <h3 className="sub">Port map</h3>

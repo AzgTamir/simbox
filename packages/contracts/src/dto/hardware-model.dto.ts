@@ -1,4 +1,4 @@
-import { type ObjectKind } from '../enums';
+import { type ObjectKind, type PortLayout } from '../enums';
 
 export interface HardwareModelDto {
   id: string;
@@ -11,6 +11,8 @@ export interface HardwareModelDto {
   isFullDepth: boolean;
   description: string | null;
   portCount: number | null;
+  /** How a panel of this model's ports (or outlets) is drawn. */
+  portLayout: PortLayout;
   /** PDUs only. */
   outletCount: number | null;
   /** SIMS items that use this model. */

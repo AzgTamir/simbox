@@ -40,3 +40,15 @@ The UI is the product; `apps/api` here is a reference. SimBox only shows the lab
 - **Today:** the UI sends the Bearer token on every call. Any 401 ends the session, shows the sign-in page, and returns to the same page after sign-in. It never inspects the token.
 - **Needed:** the real backend must answer 401 for an expired or invalid token, on every route. Polling means an expired token is noticed within 30 s of the tab being visible.
 - **Who:** owner's backend team.
+
+## 7. Custom fields on items
+
+- **Today:** `DeviceItem`, every switch kind and `PduItem` carry `customFields: { name, value }[]` (`CustomField` in `packages/contracts/src/items/item.ts`, value is text, a number, yes/no or empty). The details panel lists whatever comes, in the order given, after the standard facts: the name is the label, yes/no shows as Yes/No, an empty value as "—", and long text takes a full row. No field is known to the UI by name, so a field someone adds in SIMS shows without a UI change.
+- **Needed:** SIMS returns each instance's own extra fields in `customFields` (an empty list when there are none). Restricted items never include them. They are shown, not searched: the search page does not look inside them.
+- **Who:** SIMS / the owner's backend team. Say if SIMS has a different shape (typed fields, dates, lists), and the formatting follows.
+
+## 8. Port layout
+
+- **Today:** `PortLayout` (`oddEvenRows`, `rows`, `row`, `column`; `packages/contracts/src/enums.ts`) says how a panel of ports or outlets is drawn. Each hardware model has one (`HardwareModelDto.portLayout`, a column on `HardwareModel`). A device can override it (`DeviceItem.portLayout`, null = use its model's). Switches and PDUs always use their model's. The web builds the panel from the flag (`apps/web/src/features/switches/portLayout.ts`), so a new layout is one new case there plus one enum value. Devices now show a port panel above their Ports table.
+- **Needed:** SIMS returns `portLayout` on each device (null when it has no override); the SimBox `HardwareModel` table has the new column. Models without a known layout should be sent as `oddEvenRows`.
+- **Who:** SIMS / the owner's backend team.

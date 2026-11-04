@@ -1,4 +1,5 @@
 import {
+  type CustomField,
   type DcSwitchItem,
   ObjectKind,
   type OfficeSwitchItem,
@@ -13,7 +14,14 @@ import { emptyOutlets, officePortType, SERIAL_SPEED, switchPorts } from './port-
 
 const { model: m, center: c, tag: g } = ids;
 
-const dcSwitch = (id: string, name: string, ip: string, mandalabId: number, tagIds: string[] = []): DcSwitchItem => ({
+const dcSwitch = (
+  id: string,
+  name: string,
+  ip: string,
+  mandalabId: number,
+  tagIds: string[] = [],
+  customFields: CustomField[] = [],
+): DcSwitchItem => ({
   kind: ObjectKind.DcSwitch,
   id,
   name,
@@ -21,6 +29,7 @@ const dcSwitch = (id: string, name: string, ip: string, mandalabId: number, tagI
   mandalabId,
   hardwareModelId: m.lannerNca5710,
   tagIds,
+  customFields,
   ports: switchPorts(24, () => PortType.Rj45),
   type: 'DC switch',
   ip,
@@ -35,6 +44,7 @@ const officeSwitch = (id: string, name: string, ip: string, mac: string, owner: 
   mandalabId: null,
   hardwareModelId: m.mikrotikCrs326,
   tagIds: [],
+  customFields: [],
   ports: switchPorts(26, officePortType),
   type: 'Office switch',
   ip,
@@ -43,7 +53,7 @@ const officeSwitch = (id: string, name: string, ip: string, mac: string, owner: 
   centerIds: [c.networks],
 });
 
-const pdu = (id: string, name: string, mandalabId: number): PduItem => ({
+const pdu = (id: string, name: string, mandalabId: number, customFields: CustomField[] = []): PduItem => ({
   kind: ObjectKind.Pdu,
   id,
   name,
@@ -51,11 +61,23 @@ const pdu = (id: string, name: string, mandalabId: number): PduItem => ({
   mandalabId,
   hardwareModelId: m.apcAp8941,
   zoneId: null,
+  customFields,
   outlets: emptyOutlets(24),
 });
 
 export const fakeDcSwitches: DcSwitchItem[] = [
-  dcSwitch(ids.dcSwitch.dcSwR01, 'dc-sw-r01', '10.20.0.11', 4101, [g.critical]),
+  dcSwitch(
+    ids.dcSwitch.dcSwR01,
+    'dc-sw-r01',
+    '10.20.0.11',
+    4101,
+    [g.critical],
+    [
+      { name: 'Firmware', value: '7.14.2' },
+      { name: 'Uplink speed (Gbps)', value: 40 },
+      { name: 'Management VLAN', value: 'vlan-20' },
+    ],
+  ),
   dcSwitch(ids.dcSwitch.dcSwR02, 'dc-sw-r02', '10.20.0.12', 4102),
   dcSwitch(ids.dcSwitch.dcSwN01, 'dc-sw-n01', '10.40.0.11', 4201),
 ];
@@ -69,6 +91,7 @@ export const fakeSerialSwitches: SerialSwitchItem[] = [
     mandalabId: 4301,
     hardwareModelId: m.mrvLx4016T,
     tagIds: [],
+    customFields: [],
     ports: switchPorts(16, () => PortType.Serial, SERIAL_SPEED),
     type: 'Serial switch',
     zoneId: null,
@@ -76,7 +99,10 @@ export const fakeSerialSwitches: SerialSwitchItem[] = [
 ];
 
 export const fakePdus: PduItem[] = [
-  pdu(ids.pdu.pduR01a, 'pdu-r01-a', 4401),
+  pdu(ids.pdu.pduR01a, 'pdu-r01-a', 4401, [
+    { name: 'Circuit', value: 'B-14' },
+    { name: 'Max load (A)', value: 32 },
+  ]),
   pdu(ids.pdu.pduR02a, 'pdu-r02-a', 4402),
   pdu(ids.pdu.pduN01a, 'pdu-n01-a', 4403),
 ];

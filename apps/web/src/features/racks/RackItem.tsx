@@ -2,7 +2,7 @@ import { rangeLabel, RackFace, type RackViewItem } from '@simbox/contracts';
 import { type CSSProperties, type KeyboardEvent } from 'react';
 import { kindClass } from '../../object-kinds/kinds';
 import { restrictedText } from '../../ui/format';
-import { useDrawer } from '../drawer/DrawerProvider';
+import { isOpenItem, useDrawer } from '../drawer/DrawerProvider';
 import { itemStyle } from './rackGeometry';
 
 /** One item in a rack: its name only. Model, ports and the rest open on click. */
@@ -36,7 +36,7 @@ export function RackItem({ entry, rackHeight, face }: { entry: RackViewItem; rac
 }
 
 function ClickableItem({ entry, style, title }: { entry: RackViewItem; style: CSSProperties; title: string }) {
-  const { open } = useDrawer();
+  const { open, current } = useDrawer();
   if (entry.item.access !== 'full') return null;
   const { kind, id, name } = entry.item.data;
   const openIt = () => open(kind, id, name);
@@ -48,7 +48,7 @@ function ClickableItem({ entry, style, title }: { entry: RackViewItem; style: CS
   };
   return (
     <div
-      className={`item ${kindClass(kind)}`}
+      className={`item ${kindClass(kind)}${isOpenItem(current, kind, id) ? ' is-selected' : ''}`}
       style={style}
       role="button"
       tabIndex={0}

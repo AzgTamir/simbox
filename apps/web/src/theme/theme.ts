@@ -73,7 +73,7 @@ export function createAppTheme(scheme: Scheme): Theme {
         styleOverrides: {
           root: {
             padding: '7px 10px',
-            fontSize: 13.5,
+            fontSize: 15,
             lineHeight: 1.5,
             borderBottom: `1px solid ${colors.line}`,
             verticalAlign: 'top',

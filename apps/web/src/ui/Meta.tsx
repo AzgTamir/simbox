@@ -10,8 +10,8 @@ export interface MetaRow {
 export function Meta({ rows }: { rows: MetaRow[] }) {
   return (
     <dl className="meta">
-      {rows.map((r) => (
-        <div key={r.label} className={r.wide ? 'wide' : undefined}>
+      {rows.map((r, i) => (
+        <div key={`${i}:${r.label}`} className={r.wide ? 'wide' : undefined}>
           <dt>{r.label}</dt>
           <dd>{r.value}</dd>
         </div>

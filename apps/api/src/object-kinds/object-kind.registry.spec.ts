@@ -68,6 +68,7 @@ describe('ObjectKindRegistry', () => {
       mandalabId: null,
       hardwareModelId: null,
       tagIds: [],
+      customFields: [],
       type: '',
       ip: '',
       zoneId: null,

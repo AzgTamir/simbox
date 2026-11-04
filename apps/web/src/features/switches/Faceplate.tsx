@@ -1,6 +1,7 @@
-import { type ItemSummary, type Viewable } from '@simbox/contracts';
-import { useDrawer } from '../drawer/DrawerProvider';
+import { type ItemSummary, type PortLayout, type Viewable } from '@simbox/contracts';
+import { isOpenItem, useDrawer } from '../drawer/DrawerProvider';
 import { restrictedText } from '../../ui/format';
+import { portGrid } from './portLayout';
 
 export interface PlateSlot {
   n: number;
@@ -13,17 +14,23 @@ export interface PlateSlot {
   farNote?: string;
 }
 
-/** Ports or outlets laid out like the real panel: odd on top, even below. Plugged ones open the far end. */
-export function Faceplate({ slots, pdu }: { slots: PlateSlot[]; pdu?: boolean }) {
-  const { open } = useDrawer();
+/** Ports or outlets laid out like the real panel, as the layout flag says. Plugged ones open the far end. */
+export function Faceplate({ slots, layout, pdu }: { slots: PlateSlot[]; layout: PortLayout; pdu?: boolean }) {
+  const { open, current } = useDrawer();
+  const grid = portGrid(layout, slots.length);
   return (
     <div className={pdu ? 'faceplate k-pdu-plate' : 'faceplate'}>
-      <div className="ports">
-        {slots.map((s) => {
+      <div
+        className="ports"
+        style={{ gridTemplateRows: `repeat(${grid.rows}, 32px)`, gridTemplateColumns: `repeat(${grid.cols}, 32px)` }}
+      >
+        {slots.map((s, i) => {
           const cls = `port${s.sfp ? ' sfp' : ''}`;
+          const cell = grid.at(i);
+          const place = { gridRow: cell.row, gridColumn: cell.col };
           if (!s.far) {
             return (
-              <span key={s.n} className={cls} title={`${s.label} · free`}>
+              <span key={s.n} className={cls} style={place} title={`${s.label} · free`}>
                 {s.n}
               </span>
             );
@@ -33,6 +40,7 @@ export function Faceplate({ slots, pdu }: { slots: PlateSlot[]; pdu?: boolean })
               <span
                 key={s.n}
                 className={`${cls} restricted`}
+                style={place}
                 title={`${s.label} · Restricted · ${restrictedText(s.far.data)}`}
               >
                 {s.n}
@@ -43,7 +51,8 @@ export function Faceplate({ slots, pdu }: { slots: PlateSlot[]; pdu?: boolean })
           return (
             <button
               key={s.n}
-              className={`${cls} on`}
+              className={`${cls} on${isOpenItem(current, far.kind, far.id) ? ' is-selected' : ''}`}
+              style={place}
               type="button"
               title={`${s.label} → ${far.name}${s.farNote ? ` ${s.farNote}` : ''}`}
               onClick={() => open(far.kind, far.id, far.name)}

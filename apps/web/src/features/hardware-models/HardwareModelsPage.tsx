@@ -5,6 +5,7 @@ import { kindLabel } from '../../object-kinds/kinds';
 import { PageQuery } from '../../ui/PageQuery';
 import { Table } from '../../ui/Table';
 import { WorkHead } from '../../ui/WorkHead';
+import { layoutLabel } from '../switches/portLayout';
 
 /** One catalog for devices, switches and PDUs. Read-only: models are managed in SIMS. */
 export function HardwareModelsPage() {
@@ -28,7 +29,7 @@ export function HardwareModelsPage() {
 function ModelTable({ models }: { models: HardwareModelDto[] }) {
   return (
     <Table
-      heads={['Make', 'Model', 'Used for', 'Height', 'Full depth', 'Ports', 'In use']}
+      heads={['Make', 'Model', 'Used for', 'Height', 'Full depth', 'Ports', 'Port layout', 'In use']}
       empty="No hardware models yet."
     >
       {models.map((m) => (
@@ -41,6 +42,7 @@ function ModelTable({ models }: { models: HardwareModelDto[] }) {
           <TableCell className="num">
             {m.kind === ObjectKind.Pdu ? `${m.outletCount ?? 0} outlets` : `${m.portCount ?? 0} ports`}
           </TableCell>
+          <TableCell>{layoutLabel(m.portLayout)}</TableCell>
           <TableCell className="num">{m.inUse}</TableCell>
         </TableRow>
       ))}

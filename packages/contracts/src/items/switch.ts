@@ -1,4 +1,5 @@
 import { type ObjectKind, type PortType } from '../enums';
+import { type CustomField } from './item';
 
 /** What a switch port is plugged into. `devicePortNumber` is null on serial ports (the device's console). */
 export interface SwitchPortLink {
@@ -24,6 +25,8 @@ interface SwitchBase {
   hardwareModelId: string | null;
   /** Switches carry tags like devices (your migration adds the join if missing). */
   tagIds: string[];
+  /** Extra fields added to this switch in SIMS. */
+  customFields: CustomField[];
   /** All ports exist from creation, numbered 1…N. */
   ports: SwitchPort[];
 }

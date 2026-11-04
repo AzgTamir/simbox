@@ -91,17 +91,18 @@ Source of truth: `apps/api/src/database/entities/*.entity.ts` and `apps/api/src/
 
 ### HardwareModel (one catalog for devices, switches, PDUs)
 
-| Column         | Type           | Null | Notes                                                   |
-| -------------- | -------------- | ---- | ------------------------------------------------------- |
-| `id`           | uuid           | no   | PK. SIMS items point here with `hardwareModelId`        |
-| `manufacturer` | nvarchar(100)  | no   |                                                         |
-| `model`        | nvarchar(100)  | no   |                                                         |
-| `kind`         | enum(32)       | no   | `ObjectKind`. A model only applies to items of its kind |
-| `uHeight`      | int            | no   | 0 = 0U side mount. Needs CHECK `uHeight >= 0`           |
-| `isFullDepth`  | bool           | no   | Full depth blocks the same U on both faces              |
-| `description`  | nvarchar(1000) | yes  |                                                         |
-| `portCount`    | int            | yes  | Ports an item of this model has                         |
-| `outletCount`  | int            | yes  | Outlets a PDU of this model has                         |
+| Column         | Type           | Null | Notes                                                    |
+| -------------- | -------------- | ---- | -------------------------------------------------------- |
+| `id`           | uuid           | no   | PK. SIMS items point here with `hardwareModelId`         |
+| `manufacturer` | nvarchar(100)  | no   |                                                          |
+| `model`        | nvarchar(100)  | no   |                                                          |
+| `kind`         | enum(32)       | no   | `ObjectKind`. A model only applies to items of its kind  |
+| `uHeight`      | int            | no   | 0 = 0U side mount. Needs CHECK `uHeight >= 0`            |
+| `isFullDepth`  | bool           | no   | Full depth blocks the same U on both faces               |
+| `description`  | nvarchar(1000) | yes  |                                                          |
+| `portCount`    | int            | yes  | Ports an item of this model has                          |
+| `portLayout`   | enum(32)       | no   | `PortLayout`: how a panel of this model's ports is drawn |
+| `outletCount`  | int            | yes  | Outlets a PDU of this model has                          |
 
 Optional FK to a SIMS table: `Room.siteId` -> SIMS Site (`apps/api/src/migrations/1759300000001-sims-foreign-keys.ts`). In your backend, add it (you know the real table name). The reference adds it only when `SIMS_SITE_TABLE` is set and **skips it silently otherwise**; do not copy that.
 

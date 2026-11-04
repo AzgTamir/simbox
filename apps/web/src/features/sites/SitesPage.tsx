@@ -1,5 +1,6 @@
 import { type Site } from '@simbox/contracts';
 import { useSearchParams } from 'react-router';
+import { keepOpenItem } from '../drawer/itemParam';
 import { toApiError } from '../../api/api-error';
 import { useRoomView, useSiteRooms } from '../../api/rooms.queries';
 import { useLab } from '../../capabilities/LabContext';
@@ -18,7 +19,7 @@ export function SitesPage() {
   const { ref } = useLab();
   const [params, setParams] = useSearchParams();
   const site = ref.sites.find((s) => s.id === params.get('site')) ?? ref.sites[0];
-  const go = (next: Record<string, string>) => setParams(next);
+  const go = (next: Record<string, string>) => setParams((previous) => keepOpenItem(next, previous));
 
   if (!site) {
     return (

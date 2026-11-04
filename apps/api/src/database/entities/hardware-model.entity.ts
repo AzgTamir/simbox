@@ -1,4 +1,4 @@
-import { ObjectKind } from '@simbox/contracts';
+import { ObjectKind, PortLayout } from '@simbox/contracts';
 import { Column, Entity } from 'typeorm';
 import { IdPrimaryColumn } from '../columns';
 
@@ -29,6 +29,9 @@ export class HardwareModel {
 
   @Column({ type: 'int', nullable: true })
   portCount: number | null;
+
+  @Column({ type: 'simple-enum', enum: PortLayout })
+  portLayout: PortLayout;
 
   @Column({ type: 'int', nullable: true })
   outletCount: number | null;

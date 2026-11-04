@@ -1,6 +1,7 @@
 import { type DeviceItem, type ItemDetailDto, ObjectKind } from '@simbox/contracts';
 import { type QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { act, useEffect } from 'react';
 import { keys } from '../../api/keys';
 import { ATLAS01_DETAIL } from '../../test/fixtures';
@@ -91,5 +92,15 @@ describe('Drawer', () => {
     });
     await waitFor(() => expect(screen.queryByText(/Couldn't refresh this/)).not.toBeInTheDocument());
     expect(field('Hardware model').textContent).toBe('Dell PowerEdge R650');
+  });
+
+  it('has an Open in Sima button that does nothing yet', async () => {
+    stubApi({ '/api/items/device/d1': ATLAS01_DETAIL });
+    renderDrawer();
+    const button = await screen.findByRole('button', { name: 'Open in Sima' });
+    const before = window.location.href;
+    await userEvent.click(button);
+    expect(window.location.href).toBe(before);
+    expect(screen.getByRole('heading', { level: 2, name: 'sim-atlas-01' })).toBeInTheDocument();
   });
 });

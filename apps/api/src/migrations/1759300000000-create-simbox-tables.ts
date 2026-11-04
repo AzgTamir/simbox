@@ -72,6 +72,7 @@ export class CreateSimBoxTables1759300000000 implements MigrationInterface {
           c.bool('isFullDepth'),
           c.text('description', 1000, true),
           c.int('portCount', true),
+          c.portLayout('portLayout'),
           c.int('outletCount', true),
         ],
       }),

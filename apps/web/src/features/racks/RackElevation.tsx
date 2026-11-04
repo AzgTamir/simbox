@@ -1,6 +1,6 @@
 import { RackFace, type RackViewDto } from '@simbox/contracts';
 import { type CSSProperties } from 'react';
-import { useDrawer } from '../drawer/DrawerProvider';
+import { isOpenItem, useDrawer } from '../drawer/DrawerProvider';
 import { restrictedText } from '../../ui/format';
 import { freeOnFace } from './rackGeometry';
 import { RackItem } from './RackItem';
@@ -38,7 +38,7 @@ export function RackElevation({ view, face }: { view: RackViewDto; face: RackFac
 
 /** 0U items (PDUs) on the side strip. */
 function SideStrip({ view }: { view: RackViewDto }) {
-  const { open } = useDrawer();
+  const { open, current } = useDrawer();
   return (
     <div className="zero-u">
       {view.items
@@ -47,7 +47,7 @@ function SideStrip({ view }: { view: RackViewDto }) {
           v.item.access === 'full' ? (
             <button
               key={v.elevation.id}
-              className="zero-item"
+              className={`zero-item${isOpenItem(current, v.item.data.kind, v.item.data.id) ? ' is-selected' : ''}`}
               type="button"
               title={`${v.item.data.name} · 0U`}
               onClick={() => v.item.access === 'full' && open(v.item.data.kind, v.item.data.id, v.item.data.name)}

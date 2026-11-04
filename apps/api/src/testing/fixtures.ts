@@ -27,6 +27,8 @@ export const device = (over: Partial<DeviceItem> = {}): DeviceItem => ({
   isPrivate: false,
   centerIds: [],
   tagIds: [],
+  portLayout: null,
+  customFields: [],
   hardwareModelId: null,
   ports: [],
   outlets: [],
@@ -42,6 +44,7 @@ export const pdu = (over: Partial<PduItem> = {}): PduItem => ({
   mandalabId: null,
   hardwareModelId: null,
   zoneId: null,
+  customFields: [],
   outlets: [],
   ...over,
 });

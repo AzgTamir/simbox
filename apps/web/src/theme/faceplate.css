@@ -1,5 +1,5 @@
-/* Switch and PDU faceplate: ports laid out like the real panel. */
-/* switch faceplate: odd ports on top, even below, like the real panel */
+/* Faceplate: ports laid out like the real panel. Rows, columns and each port's cell come from the port layout
+   (features/switches/portLayout.ts), set inline. */
 .faceplate {
   background: var(--panel-dark);
   border-radius: 5px;
@@ -8,9 +8,6 @@
 }
 .ports {
   display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(2, 26px);
-  grid-auto-columns: 26px;
   gap: 5px;
 }
 .port {
@@ -18,11 +15,11 @@
   background: transparent;
   border-radius: 3px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  font: 600 9px/1 var(--f-mono);
+  font: 600 12px/1 var(--f-mono);
   color: var(--plate-ink);
-  padding: 0 0 3px;
+  padding: 0;
   cursor: default;
 }
 .port.on {

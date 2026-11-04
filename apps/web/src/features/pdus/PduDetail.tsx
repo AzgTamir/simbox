@@ -3,9 +3,10 @@ import { type PduItem } from '@simbox/contracts';
 import { type DetailProps } from '../../object-kinds/registry';
 import { Meta } from '../../ui/Meta';
 import { Table } from '../../ui/Table';
-import { monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
+import { customFieldRows, monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
 import { RelatedLink } from '../items/RelatedLink';
 import { Faceplate } from '../switches/Faceplate';
+import { layoutOf } from '../switches/portLayout';
 
 export function PduDetail({ detail }: DetailProps) {
   const pdu = detail.item as PduItem;
@@ -18,6 +19,7 @@ export function PduDetail({ detail }: DetailProps) {
           whereRow(detail),
           usedRow('Outlets in use', used.length, pdu.outlets.length),
           monoRow('Mandalab ID', pdu.mandalabId ?? '—'),
+          ...customFieldRows(pdu.customFields),
         ]}
       />
       {pdu.description && <p className="desc">{pdu.description}</p>}
@@ -25,6 +27,7 @@ export function PduDetail({ detail }: DetailProps) {
         <h3 className="sub">Outlets</h3>
         <Faceplate
           pdu
+          layout={layoutOf(detail)}
           slots={pdu.outlets.map((o) => ({
             n: o.outletNumber,
             label: `Outlet ${o.outletNumber}`,

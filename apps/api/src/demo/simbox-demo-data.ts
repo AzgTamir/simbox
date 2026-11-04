@@ -1,4 +1,4 @@
-import { ObjectKind, RackFace } from '@simbox/contracts';
+import { ObjectKind, PortLayout, RackFace } from '@simbox/contracts';
 import { type SimBoxDemoData } from './demo-data.types';
 import { ids } from './demo-ids';
 
@@ -25,6 +25,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.Device,
       uHeight: 1,
       isFullDepth: true,
+      portLayout: PortLayout.Row,
       description: '1U compute',
       portCount: 4,
       outletCount: null,
@@ -36,6 +37,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.Device,
       uHeight: 2,
       isFullDepth: true,
+      portLayout: PortLayout.Row,
       description: '2U compute',
       portCount: 4,
       outletCount: null,
@@ -47,6 +49,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.Device,
       uHeight: 2,
       isFullDepth: false,
+      portLayout: PortLayout.Row,
       description: 'Short-depth sim box',
       portCount: 2,
       outletCount: null,
@@ -58,6 +61,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.Device,
       uHeight: 4,
       isFullDepth: true,
+      portLayout: PortLayout.Row,
       description: '4U storage chassis',
       portCount: 2,
       outletCount: null,
@@ -69,6 +73,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.DcSwitch,
       uHeight: 1,
       isFullDepth: true,
+      portLayout: PortLayout.OddEvenRows,
       description: 'DC switch',
       portCount: 24,
       outletCount: null,
@@ -80,6 +85,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.SerialSwitch,
       uHeight: 1,
       isFullDepth: false,
+      portLayout: PortLayout.Rows,
       description: 'Serial console server',
       portCount: 16,
       outletCount: null,
@@ -91,6 +97,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.OfficeSwitch,
       uHeight: 1,
       isFullDepth: false,
+      portLayout: PortLayout.OddEvenRows,
       description: 'Office switch, 24 RJ45 + 2 SFP',
       portCount: 26,
       outletCount: null,
@@ -102,6 +109,7 @@ export const simboxDemoData: SimBoxDemoData = {
       kind: ObjectKind.Pdu,
       uHeight: 0,
       isFullDepth: false,
+      portLayout: PortLayout.Rows,
       description: '0U switched PDU',
       portCount: null,
       outletCount: 24,

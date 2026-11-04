@@ -1,6 +1,6 @@
 /* One rack unit on screen. Racks are exactly height x --u tall. */
 :root {
-  --u: 20px;
+  --u: 24px;
 }
 
 /* The rack elevation drawing: frame, rails, items, and the legend.
@@ -35,12 +35,12 @@
   letter-spacing: 0.04em;
 }
 .rack-head span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .rack-frame {
   display: grid;
-  grid-template-columns: 30px 200px 24px;
+  grid-template-columns: 36px 240px 28px;
   height: calc(var(--u) * var(--h));
   background: var(--rack-frame);
   border: 6px solid var(--rack-frame);
@@ -53,7 +53,7 @@
 }
 .u-num {
   height: var(--u);
-  font: 10px/var(--u) var(--f-mono);
+  font: 12px/var(--u) var(--f-mono);
   text-align: right;
   padding-right: 6px;
   color: var(--rail-ink);
@@ -82,7 +82,7 @@
   border-radius: 2px;
   cursor: pointer;
   writing-mode: vertical-rl;
-  font: 500 10px/1 var(--f-mono);
+  font: 500 12px/1 var(--f-mono);
   padding: 6px 0;
 }
 .zero-item.restricted {
@@ -102,7 +102,7 @@
   gap: 6px;
   padding: 0 7px;
   overflow: hidden;
-  font: 500 11.5px/1.15 var(--f-mono);
+  font: 500 14px/1.15 var(--f-mono);
   text-align: left;
   color: var(--ink);
   cursor: pointer;
@@ -120,7 +120,7 @@
   min-width: 0;
 }
 .item-sub {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.15;
   color: var(--muted);
   white-space: nowrap;
@@ -194,7 +194,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
   align-items: center;
 }

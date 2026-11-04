@@ -1,4 +1,11 @@
-import { type DeviceItem, type DevicePort, ObjectKind, type OutletRef, type SwitchPortRef } from '@simbox/contracts';
+import {
+  type DeviceItem,
+  type DevicePort,
+  ObjectKind,
+  type OutletRef,
+  PortLayout,
+  type SwitchPortRef,
+} from '@simbox/contracts';
 import { ids } from '../../../demo/demo-ids';
 import { SERIAL_SPEED } from './port-builders';
 
@@ -54,6 +61,8 @@ const device = (s: DeviceSpec): DeviceItem => ({
   claimedTime: null,
   isPrivate: false,
   tagIds: [],
+  portLayout: null,
+  customFields: [],
   outlets: [],
   serial: null,
   ...s,
@@ -71,6 +80,13 @@ export const fakeDevices: DeviceItem[] = [
     isPrivate: true,
     centerIds: [c.simTeam],
     tagIds: [g.gpu],
+    customFields: [
+      { name: 'Warranty until', value: '2027-03-01' },
+      { name: 'Cost center', value: 'CC-4410' },
+      { name: 'Backed up', value: true },
+      { name: 'GPUs', value: 8 },
+      { name: 'Asset note', value: 'Moved from the old lab in September. Keep away from the loud air conditioner.' },
+    ],
     hardwareModelId: m.supermicro6029P,
     ports: ports(
       { networkId: n.labMgmt, switchPort: toDc(dc.dcSwR01, 3), macAnnotation: '3C:EC:EF:10:00:01' },
@@ -101,6 +117,7 @@ export const fakeDevices: DeviceItem[] = [
     claimedTime: '2026-09-30',
     centerIds: [c.simTeam],
     tagIds: [g.burnIn],
+    portLayout: PortLayout.Column,
     hardwareModelId: m.dellR650,
     ports: ports({ networkId: n.simData }, { networkId: null }),
   }),

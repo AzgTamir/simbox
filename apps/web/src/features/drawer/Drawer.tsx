@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useItemDetail } from '../../api/items.queries';
 import { toApiError } from '../../api/api-error';
 import { useLabMaybe } from '../../capabilities/LabContext';
@@ -7,7 +7,9 @@ import { detailFor } from '../../object-kinds/registry';
 import { ApiErrorAlert } from '../../ui/ApiErrorAlert';
 import { Loading } from '../../ui/Loading';
 import { RefreshFailedNotice } from '../../ui/RefreshFailedNotice';
+import { QrDialog } from '../qr/QrDialog';
 import { DrawerHead } from './DrawerHead';
+import { itemShareUrl } from './itemShareUrl';
 import { type DrawerTarget, useDrawer } from './DrawerProvider';
 import { Button } from '../../ui/Button';
 import { Tools } from '../../ui/layout';
@@ -39,7 +41,16 @@ export function Drawer() {
 function DrawerBody({ target, onClose }: { target: DrawerTarget; onClose: () => void }) {
   const q = useItemDetail(target.kind, target.id);
   const title = q.data?.item.name ?? target.name;
-  const head = <DrawerHead eyebrow={kindLabel(q.data?.item.kind ?? target.kind)} title={title} onClose={onClose} />;
+  const [qrOpen, setQrOpen] = useState(false);
+  const head = (
+    <DrawerHead
+      eyebrow={kindLabel(q.data?.item.kind ?? target.kind)}
+      title={title}
+      onClose={onClose}
+      onShowQr={q.data ? () => setQrOpen(true) : undefined}
+      showOpenInSima={!!q.data}
+    />
+  );
 
   // Cached data shows at once and reloads in the background. If the reload says the item is gone or hidden now
   // (changed outside the UI), say so instead of showing the old copy.
@@ -52,6 +63,7 @@ function DrawerBody({ target, onClose }: { target: DrawerTarget; onClose: () => 
         {head}
         <RefreshFailedNotice queries={[q]} />
         <Detail detail={q.data} />
+        {qrOpen && <QrDialog url={itemShareUrl(q.data)} name={title} onClose={() => setQrOpen(false)} />}
       </>
     );
   }
