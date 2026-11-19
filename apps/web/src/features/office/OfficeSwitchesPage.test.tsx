@@ -1,5 +1,6 @@
 import { ObjectKind, type OfficeSwitchCardDto } from '@simbox/contracts';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithLab, stubApi } from '../../test/renderWithLab';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { OfficeSwitchesPage } from './OfficeSwitchesPage';
@@ -33,6 +34,22 @@ const CARD: OfficeSwitchCardDto = {
   ],
 };
 
+const OTHER: OfficeSwitchCardDto = {
+  switch: { ...CARD.switch, id: 'os2', name: 'mk-1f-02', ip: '10.60.1.4', portCount: 8 },
+  connected: [
+    {
+      portNumber: 2,
+      device: {
+        access: 'full',
+        data: { id: 'd2', kind: ObjectKind.Device, name: 'printer-1f', hardwareModelId: null },
+      },
+      devicePortName: 'lan',
+    },
+  ],
+};
+
+const cardOf = async (name: string) => (await screen.findByRole('button', { name })).closest('article') as HTMLElement;
+
 const page = (cards: OfficeSwitchCardDto[]) => {
   stubApi({ '/api/office-switches': cards });
   return renderWithLab(
@@ -61,5 +78,38 @@ describe('OfficeSwitchesPage', () => {
     page([]);
     expect(await screen.findByText('No office switches yet.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '+ Office switch' })).not.toBeInTheDocument();
+  });
+
+  describe('search', () => {
+    const search = () => screen.findByRole('searchbox', { name: 'Search office switches' });
+
+    it('keeps the switches whose name or IP matches, with all their ports', async () => {
+      page([CARD, OTHER]);
+      await userEvent.type(await search(), '10.60.1');
+      expect(await cardOf('mk-1f-02')).toHaveTextContent('printer-1f');
+      expect(screen.queryByRole('button', { name: 'mk-3f-01' })).not.toBeInTheDocument();
+      expect(screen.getByText('1 of 2 office switches')).toBeInTheDocument();
+    });
+
+    it('finds a switch by a device plugged into it, and shows only that row', async () => {
+      page([CARD, OTHER]);
+      await userEvent.type(await search(), 'LAPTOP');
+      const card = await cardOf('mk-3f-01');
+      expect(within(card).getAllByRole('row')).toHaveLength(2);
+      expect(within(card).getByRole('button', { name: 'laptop-sim-01' })).toBeInTheDocument();
+      expect(card).toHaveTextContent('2/26');
+      expect(screen.queryByRole('button', { name: 'mk-1f-02' })).not.toBeInTheDocument();
+    });
+
+    it('never matches a hidden device, and says when nothing matches', async () => {
+      page([CARD, OTHER]);
+      await userEvent.type(await search(), 'omer');
+      expect(await screen.findByText('No office switch or plugged-in device matches “omer”.')).toBeInTheDocument();
+      expect(screen.queryByRole('article')).not.toBeInTheDocument();
+      await userEvent.clear(await search());
+      expect(await cardOf('mk-3f-01')).toBeInTheDocument();
+      expect(await cardOf('mk-1f-02')).toBeInTheDocument();
+      expect(screen.queryByText(/matches|of 2 office switches/)).not.toBeInTheDocument();
+    });
   });
 });
