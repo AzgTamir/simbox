@@ -51,6 +51,7 @@ describe('SideNav', () => {
       'Sites & racks',
       'Floating devices, 1',
       'Office switches',
+      'USB switches',
       'Search',
       'Hardware models',
     ]);

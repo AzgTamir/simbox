@@ -20,6 +20,7 @@ import { SearchModule } from './search/search.module';
 import { SimsApiModule } from './sims-api/sims-api.module';
 import { SitesModule } from './sites/sites.module';
 import { TestResetModule } from './test-reset/test-reset.module';
+import { UsbSwitchesModule } from './usb-switches/usb-switches.module';
 
 /** Feature modules, one per area of the API: all read-only (GET), plus sign-in. Add a feature: one module, one line here. */
 const FEATURES = [
@@ -31,6 +32,7 @@ const FEATURES = [
   ItemsModule,
   DevicesModule,
   OfficeSwitchesModule,
+  UsbSwitchesModule,
   SearchModule,
   DashboardModule,
   DemoModule,

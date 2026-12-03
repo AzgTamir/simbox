@@ -25,7 +25,7 @@ You are a Claude agent. Your job: implement the SimBox read routes in the owner'
 ## 2. Steps (do them in order; finish and verify each before the next)
 
 1. **Survey the backend.** Write down (in your reply, not a file in the repo) where models, routes, services, migrations and tests live, how auth identifies the user and how errors are shaped.
-2. **Resolve SIMS access.** For each of the 14 `SIMS_API_CALL()` placeholders in `apps/api/src/sims-api/clients/*.client.ts`, find the equivalent in the owner's backend. Make a table: placeholder -> existing endpoint or service method -> gaps. Do **not** write code for a gap. List every gap for the owner and stop on that call.
+2. **Resolve SIMS access.** For each of the 16 `SIMS_API_CALL()` placeholders in `apps/api/src/sims-api/clients/*.client.ts`, find the equivalent in the owner's backend. Make a table: placeholder -> existing endpoint or service method -> gaps. Do **not** write code for a gap. List every gap for the owner and stop on that call.
 3. **Contracts.** Copy the SimBox-owned objects: `src/dto/*.ts`, `api-error.ts`, `viewable.ts`, `rules/messages.ts`, `rules/geometry.ts`, `enums.ts`, `refs.ts`. Keep message **text** exactly as is.
 4. **Tables.** If SIMS does not already have them, create the migration for `Room`, `Rack`, `RackElevation`, `HardwareModel` as in `docs/implementing-the-api.md` section 3, with the unique (`objectKind`, `objectId`) index, FKs and CHECK constraints. Writes go through the SIMS SDK; SimBox only reads.
 5. **Routes**, in the order of the table in `docs/implementing-the-api.md` section 2.

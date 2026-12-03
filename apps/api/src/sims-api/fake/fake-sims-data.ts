@@ -10,10 +10,13 @@ import {
   type SerialSwitchItem,
   type Site,
   type Tag,
+  type UsbPortItem,
+  type UsbSwitchItem,
 } from '@simbox/contracts';
 import { fakeDevices } from './data/fake-devices';
 import { fakeDcSwitches, fakeOfficeSwitches, fakePdus, fakeSerialSwitches } from './data/fake-infrastructure';
 import { fakeCenters, fakeNetworks, fakeProjects, fakeSites, fakeTags } from './data/fake-lookups';
+import { fakeUsbPorts, fakeUsbSwitches } from './data/fake-usb-switches';
 import { fakeRoles, fakeUsers } from './data/fake-users';
 import { mirrorLinks } from './fake-links';
 
@@ -41,6 +44,9 @@ export interface FakeSimsData {
   dcSwitches: DcSwitchItem[];
   serialSwitches: SerialSwitchItem[];
   pdus: PduItem[];
+  usbSwitches: UsbSwitchItem[];
+  /** usbSwitchId → its USB ports. */
+  usbPorts: Record<string, UsbPortItem[]>;
   /** projectId → who is a member of it, and with which role. */
   roles: Record<string, FakeMember[]>;
   /** Tags a restricted item may still show (the SIMS backend config). Empty in the demo. */
@@ -61,6 +67,8 @@ export function createFakeSimsData(): FakeSimsData {
     dcSwitches: fakeDcSwitches,
     serialSwitches: fakeSerialSwitches,
     pdus: fakePdus,
+    usbSwitches: fakeUsbSwitches,
+    usbPorts: fakeUsbPorts,
     roles: fakeRoles,
     allowedRestrictedTagIds: [],
   });

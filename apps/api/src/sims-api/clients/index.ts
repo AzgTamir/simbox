@@ -9,6 +9,7 @@ import { SimsOfficeSwitchesClient } from './office-switches.client';
 import { SimsReferenceClient } from './reference.client';
 import { SimsSearchClient } from './search.client';
 import { SimsSitesClient } from './sites.client';
+import { SimsUsbSwitchesClient } from './usb-switches.client';
 
 /** SIMS_API=real: every SIMS token → its placeholder client. Wire the SIMS_API_CALL()s inside each client. */
 export const simsClientProviders: Provider[] = [
@@ -18,6 +19,7 @@ export const simsClientProviders: Provider[] = [
   { provide: SIMS.Search, useClass: SimsSearchClient },
   { provide: SIMS.Devices, useClass: SimsDevicesClient },
   { provide: SIMS.OfficeSwitches, useClass: SimsOfficeSwitchesClient },
+  { provide: SIMS.UsbSwitches, useClass: SimsUsbSwitchesClient },
   { provide: SIMS.Sites, useClass: SimsSitesClient },
   { provide: SIMS.Reference, useClass: SimsReferenceClient },
   { provide: SIMS.HardwareModelUsage, useClass: SimsHardwareModelUsageClient },
@@ -33,4 +35,5 @@ export {
   SimsReferenceClient,
   SimsSearchClient,
   SimsSitesClient,
+  SimsUsbSwitchesClient,
 };

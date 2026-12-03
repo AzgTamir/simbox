@@ -14,6 +14,7 @@ export const PAGE_COMPONENTS: Record<PageKey, ComponentType> = {
   sites: page(() => import('../features/sites/SitesPage'), 'SitesPage'),
   floating: page(() => import('../features/floating/FloatingPage'), 'FloatingPage'),
   'office-switches': page(() => import('../features/office/OfficeSwitchesPage'), 'OfficeSwitchesPage'),
+  'usb-switches': page(() => import('../features/usb/UsbSwitchesPage'), 'UsbSwitchesPage'),
   search: page(() => import('../features/search/SearchPage'), 'SearchPage'),
   'hardware-models': page(() => import('../features/hardware-models/HardwareModelsPage'), 'HardwareModelsPage'),
 };

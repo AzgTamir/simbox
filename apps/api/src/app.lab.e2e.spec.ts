@@ -1,9 +1,10 @@
 import { type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ids } from './demo/demo-ids';
+import { USB_SWITCH_IDS } from './sims-api/fake/data/fake-usb-switches';
 import { bearer, createTestApp } from './testing/test-app';
 
-describe('SimBox API: hardware models, office switches and floating devices (read only)', () => {
+describe('SimBox API: hardware models, office and USB switches, floating devices (read only)', () => {
   let app: INestApplication;
   const as = (userName: string) => {
     const auth = bearer(userName);
@@ -39,5 +40,32 @@ describe('SimBox API: hardware models, office switches and floating devices (rea
     const atlas05 = res.body.find((d: { id: string }) => d.id === ids.device.simAtlas05);
     expect(atlas05).toBeDefined();
     expect(atlas05).not.toHaveProperty('canEdit');
+  });
+
+  it('lists every USB switch with who created it', async () => {
+    const res = await viewer().get('/api/usb-switches').expect(200);
+    expect(res.body.map((s: { name: string }) => s.name)).toEqual(['usb-lab-01', 'usb-lab-02', 'usb-qa-01']);
+    expect(res.body[0]).toEqual({
+      id: USB_SWITCH_IDS.hubLab1,
+      name: 'usb-lab-01',
+      ip: '10.40.1.21',
+      type: 'USB 3.0 16-port',
+      creator: 'itzik.b',
+    });
+  });
+
+  it('shows every USB device on a USB port, and free ports as empty', async () => {
+    const res = await viewer().get(`/api/usb-switches/${USB_SWITCH_IDS.hubLab1}/ports`).expect(200);
+    expect(res.body).toHaveLength(16);
+    expect(res.body[0].port).toBe('1');
+    expect(res.body[0].attachments).toEqual([
+      { manufacture: 'Yubico', product: 'YubiKey 5 NFC', serialNumber: 'YK-23011', usb: '1-1.1' },
+      { manufacture: 'Identiv', product: 'SCR3310 Smart Card Reader', serialNumber: 'SCR-118', usb: '1-1.2' },
+    ]);
+    expect(res.body[1]).toEqual({ port: '2', attachments: [] });
+  });
+
+  it('answers 404 for a USB switch SIMS does not have', async () => {
+    await viewer().get('/api/usb-switches/no-such-switch/ports').expect(404);
   });
 });

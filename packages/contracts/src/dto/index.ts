@@ -10,3 +10,4 @@ export * from './floating.dto';
 export * from './search.dto';
 export * from './dashboard.dto';
 export * from './reference.dto';
+export * from './usb-switch.dto';

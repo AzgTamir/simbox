@@ -9,6 +9,7 @@ import { FakeOfficeSwitchesApi } from './apis/fake-office-switches.api';
 import { FakeReferenceApi } from './apis/fake-reference.api';
 import { FakeSearchApi } from './apis/fake-search.api';
 import { FakeSitesApi } from './apis/fake-sites.api';
+import { FakeUsbSwitchesApi } from './apis/fake-usb-switches.api';
 import { FakeSimsStore } from './fake-sims-store';
 
 /** SIMS_API=fake: one shared in-memory store, and every SIMS token → its fake. */
@@ -20,6 +21,7 @@ export const fakeSimsProviders: Provider[] = [
   { provide: SIMS.Search, useClass: FakeSearchApi },
   { provide: SIMS.Devices, useClass: FakeDevicesApi },
   { provide: SIMS.OfficeSwitches, useClass: FakeOfficeSwitchesApi },
+  { provide: SIMS.UsbSwitches, useClass: FakeUsbSwitchesApi },
   { provide: SIMS.Sites, useClass: FakeSitesApi },
   { provide: SIMS.Reference, useClass: FakeReferenceApi },
   { provide: SIMS.HardwareModelUsage, useClass: FakeHardwareModelUsageApi },

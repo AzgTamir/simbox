@@ -7,3 +7,4 @@ export * from './office-switches.api';
 export * from './sites.api';
 export * from './reference.api';
 export * from './hardware-model-usage.api';
+export * from './usb-switches.api';

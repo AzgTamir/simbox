@@ -12,6 +12,8 @@ export const keys = {
   item: (kind: ObjectKind | string, id: string) => ['item', kind, id] as const,
   floating: ['floating'] as const,
   officeSwitches: ['office-switches'] as const,
+  usbSwitches: ['usb-switches'] as const,
+  usbPorts: (usbSwitchId: string) => ['usb-ports', usbSwitchId] as const,
   search: (filters: SearchFilters) => ['search', filters] as const,
   dashboard: ['dashboard'] as const,
 };

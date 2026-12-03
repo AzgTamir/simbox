@@ -27,6 +27,15 @@ const PATHS = {
       <path d="M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01" strokeWidth={2.6} />
     </>
   ),
+  usb: (
+    <>
+      <path d="M12 21V4M9 6.5l3-3.5 3 3.5" />
+      <path d="M12 15.5 7 12V9.5M12 13l5-3V8" />
+      <circle cx="7" cy="8.5" r="1" />
+      <rect x="16" y="6.5" width="2" height="2" />
+      <circle cx="12" cy="20" r="1.5" />
+    </>
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

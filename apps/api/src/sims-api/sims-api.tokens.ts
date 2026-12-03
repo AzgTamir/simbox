@@ -9,6 +9,7 @@ export const SIMS = {
   Search: Symbol('SIMS.SearchApi'),
   Devices: Symbol('SIMS.DevicesApi'),
   OfficeSwitches: Symbol('SIMS.OfficeSwitchesApi'),
+  UsbSwitches: Symbol('SIMS.UsbSwitchesApi'),
   Sites: Symbol('SIMS.SitesApi'),
   Reference: Symbol('SIMS.ReferenceApi'),
   HardwareModelUsage: Symbol('SIMS.HardwareModelUsageApi'),

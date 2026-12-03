@@ -50,6 +50,14 @@ const PAGE_LIST = [
     roots: ['office-switches', 'hardware-models'],
   },
   {
+    key: 'usb-switches',
+    path: '/usb-switches',
+    label: 'USB switches',
+    icon: 'usb',
+    errorTitle: 'USB switches',
+    roots: ['usb-switches', 'usb-ports'],
+  },
+  {
     key: 'search',
     path: '/search',
     label: 'Search',
