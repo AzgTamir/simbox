@@ -1,7 +1,8 @@
 import { ObjectKind, type OfficeSwitchCardDto } from '@simbox/contracts';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithLab, stubApi } from '../../test/renderWithLab';
+import { stubApi } from '../../test/fetchStubs';
+import { renderWithLab } from '../../test/renderWithLab';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { OfficeSwitchesPage } from './OfficeSwitchesPage';
 

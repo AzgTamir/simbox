@@ -1,9 +1,8 @@
 import { type Site } from '@simbox/contracts';
-import { useLab } from '../../capabilities/LabContext';
+import { useLab } from '../../lab/LabContext';
 import { Seg } from '../../ui/Seg';
 import { WorkHead } from '../../ui/WorkHead';
 
-/** The site's name as the page title, and the site switcher. */
 export function SiteHead({ site, onSite }: { site?: Site; onSite: (id: string) => void }) {
   const { ref } = useLab();
   return (

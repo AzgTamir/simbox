@@ -1,17 +1,11 @@
-/**
- * The only place brand colors live. Developers change them here; users can't.
- * Light and dark are both worked out from these three (theme.ts, brandVars.ts).
- */
+/** The only place brand colors live. Light and dark are both worked out from these three. */
 export const palette = {
   color1: '#1d6b74', // primary: buttons, links, devices
   color2: '#b8692a', // secondary: PDUs, office gear
   color3: '#4a55a8', // tertiary: DC and serial switches
 } as const;
 
-/**
- * Every other color, per scheme: page and card surfaces, text, lines, status colors and the rack drawing's greys.
- * theme.ts feeds these to MUI and cssVariables.ts to the stylesheet, so nothing else in the app sets a color.
- */
+/** Every other color, per scheme. theme.ts feeds them to MUI and cssVariables.ts to the stylesheet. */
 export const schemeColors = {
   light: {
     background: '#eef2f2',

@@ -1,4 +1,4 @@
-/** Signs a user in to SIMS and returns the same JWT the rest of your system already uses. */
+/** The same JWT the rest of the system already uses. */
 export interface Session {
   token: string;
   expiresAt: string | null;

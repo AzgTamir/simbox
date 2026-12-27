@@ -1,7 +1,6 @@
-import { WidgetGrid } from './Widget';
 import { Loading, SkeletonBlock } from '../../ui/Loading';
+import { WidgetGrid } from './WidgetGrid';
 
-/** Cards where the widgets will be, in the same grid as the widgets. */
 export function WidgetsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <Loading label="Loading the dashboard…">

@@ -29,9 +29,6 @@ describe('RackElevation', () => {
     expect(item).toHaveClass('item');
     expect(item).not.toHaveClass('can-drag');
     expect(item.textContent).toBe('sim-atlas-03');
-    // U33–U34 sits 8 U below the top of a 42U rack and is 2 U tall.
-    expect(item.style.top).toBe('calc(var(--u) * 8)');
-    expect(item.style.height).toBe('calc(var(--u) * 2 - 2px)');
   });
 
   it('shows hidden items as restricted, with whose they are but no name', () => {

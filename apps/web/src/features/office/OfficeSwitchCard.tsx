@@ -2,12 +2,10 @@ import { Chip, Stack, TableCell, TableRow } from '@mui/material';
 import { ObjectKind, type OfficeSwitchCardDto, type OfficeSwitchPortRow } from '@simbox/contracts';
 import { OpenLink, ViewableLink } from '../../object-kinds/OpenLink';
 import { Panel, Tools } from '../../ui/layout';
+import { EMPTY } from '../../ui/format';
 import { Table } from '../../ui/Table';
 
-/**
- * One office switch on the Office switches page, with what's plugged into it. `rows` narrows the port map to what a
- * search matched; the ports-in-use count always covers the whole switch.
- */
+/** An office switch and what's plugged into it. `rows` narrows the port map; the in-use count covers every port. */
 export function OfficeSwitchCard({
   card,
   rows = card.connected,
@@ -16,7 +14,6 @@ export function OfficeSwitchCard({
   rows?: OfficeSwitchPortRow[];
 }) {
   const s = card.switch;
-  const n = card.connected.length;
   return (
     <Panel component="article">
       <Stack direction="row" flexWrap="wrap" justifyContent="space-between" alignItems="flex-start" gap="10px">
@@ -25,7 +22,7 @@ export function OfficeSwitchCard({
           <p className="muted hint">{s.ip || 'no IP'}</p>
         </div>
         <Tools>
-          <Chip size="small" label={`${n}/${s.portCount}`} title="Ports in use" />
+          <Chip size="small" label={`${card.connected.length}/${s.portCount}`} title="Ports in use" />
         </Tools>
       </Stack>
       {rows.length ? (
@@ -36,7 +33,7 @@ export function OfficeSwitchCard({
               <TableCell>
                 <ViewableLink item={row.device} />
               </TableCell>
-              <TableCell className="mono">{row.devicePortName ?? '—'}</TableCell>
+              <TableCell className="mono">{row.devicePortName ?? EMPTY}</TableCell>
             </TableRow>
           ))}
         </Table>

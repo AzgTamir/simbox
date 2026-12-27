@@ -1,6 +1,5 @@
 import { palette } from '../theme/palette';
 
-/** The browser-tab icon is the logo cube drawn from palette.ts, so no file repeats the brand colors. */
 export function installFavicon(): void {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` +

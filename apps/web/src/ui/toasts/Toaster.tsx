@@ -1,14 +1,10 @@
 import { Alert, AlertTitle, Stack } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../Button';
 import { CloseButton } from '../CloseButton';
 import { type ToastItem } from './ToastProvider';
-import { Button } from '../Button';
 
-/**
- * Short messages at the bottom of the screen. Red ones are errors.
- * Every toast, red or not, goes away by itself; hovering or focusing it holds the clock, so there is time to
- * read it, press Undo or open Details. The × closes it at once.
- */
+/** Short messages at the bottom of the screen. Each goes away by itself; hovering or focusing it stops the clock. */
 export function Toaster({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: number) => void }) {
   return (
     <Stack
@@ -33,16 +29,15 @@ export function Toaster({ items, onDismiss }: { items: ToastItem[]; onDismiss: (
 
 function Toast({ item: t, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
   const [held, setHeld] = useState(false);
-  /** Time left; counted down while the toast is not held. */
-  const left = useRef(t.ms);
+  const msLeft = useRef(t.ms);
 
   useEffect(() => {
     if (held) return;
     const startedAt = Date.now();
-    const timer = setTimeout(() => onDismiss(t.id), left.current);
+    const timer = setTimeout(() => onDismiss(t.id), msLeft.current);
     return () => {
       clearTimeout(timer);
-      left.current = Math.max(left.current - (Date.now() - startedAt), 0);
+      msLeft.current = Math.max(msLeft.current - (Date.now() - startedAt), 0);
     };
   }, [held, onDismiss, t.id]);
 

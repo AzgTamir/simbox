@@ -2,10 +2,7 @@ import { type Theme } from '@mui/material/styles';
 import { darkPlateColors, palette, schemeColors } from './palette';
 import { brandInk, fonts, type Scheme } from './theme';
 
-/**
- * The stylesheet's variables (--bg, --ink, --accent, ...), written from the MUI theme and palette.ts so there is
- * one token system. global.css, rackElevation.css and faceplate.css only read them.
- */
+/** The stylesheet's variables, written from the MUI theme so the CSS files and MUI share one set of colors. */
 export function cssVariables(theme: Theme, scheme: Scheme): string {
   const colors = schemeColors[scheme];
   const plate = darkPlateColors;

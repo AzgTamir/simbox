@@ -24,7 +24,7 @@ function Harness() {
 }
 
 describe('ErrorBoundary', () => {
-  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => undefined));
+  beforeEach(() => void jest.spyOn(console, 'error').mockImplementation(() => undefined));
 
   it('shows the error panel instead of a blank page, and Try again draws it again', async () => {
     render(<Harness />);

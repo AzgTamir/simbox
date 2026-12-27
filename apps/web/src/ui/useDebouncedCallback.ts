@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useLatestRef } from './useLatestRef';
 
-/**
- * `run(...)` calls `fn` once the calls have stopped for `ms`. Always calls the most recently passed `fn`.
- * `cancel()` drops a pending call; unmounting does too.
- */
+/** `run(...)` calls the latest `fn` once calls have stopped for `ms`. `cancel()` and unmounting drop a pending call. */
 export function useDebouncedCallback<A extends unknown[]>(fn: (...args: A) => void, ms: number) {
-  const latestFunctionRef = useLatestRef(fn);
+  const latestFn = useLatestRef(fn);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cancel = useCallback(() => {
@@ -19,10 +16,10 @@ export function useDebouncedCallback<A extends unknown[]>(fn: (...args: A) => vo
       cancel();
       timer.current = setTimeout(() => {
         timer.current = null;
-        latestFunctionRef.current(...args);
+        latestFn.current(...args);
       }, ms);
     },
-    [cancel, latestFunctionRef, ms],
+    [cancel, latestFn, ms],
   );
 
   useEffect(() => {

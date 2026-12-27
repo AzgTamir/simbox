@@ -1,8 +1,7 @@
-/** Every error either API answers has this shape. `message` is shown to the user as is. */
+/** The shape of every API error. `message` is shown to the user as is. */
 export interface ApiError {
-  /** HTTP status. 0 = no response. */
+  /** 0 = no response. */
   status: number;
-  /** Stable id: ITEM_RESTRICTED, PRIVATE_DEVICE, … */
   code: string;
   /** Plain words, never a role name. */
   message: string;

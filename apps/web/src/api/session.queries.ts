@@ -7,6 +7,5 @@ export const login = (body: LoginRequest) => http.post<LoginResponse>('/auth/log
 
 export const logout = () => http.post<void>('/auth/logout', undefined, { session: false });
 
-/** Who is signed in: name only. Roles never reach the browser. */
 export const useMe = () =>
   useQuery({ queryKey: keys.me, queryFn: () => http.get<MeDto>('/me'), staleTime: 5 * 60_000 });

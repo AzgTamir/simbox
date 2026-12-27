@@ -1,20 +1,16 @@
 import { Box } from '@mui/material';
-import { Tools } from '../../ui/layout';
-import { plural } from '../../ui/format';
-import { useToast } from '../../ui/toasts/ToastProvider';
 import { Button } from '../../ui/Button';
+import { plural } from '../../ui/format';
+import { Tools } from '../../ui/layout';
+import { useCopyToClipboard } from '../../ui/useCopyToClipboard';
 
-/** "3 results · link to this search", with Copy link. */
 export function ShareLine({ total, link }: { total: number; link: string }) {
-  const toast = useToast();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}${link}`);
-      toast.show('Link copied.');
-    } catch {
-      toast.show('Copying is blocked here. Select the link and copy it.');
-    }
-  };
+  const copy = useCopyToClipboard();
+  const copyLink = () =>
+    void copy(`${window.location.origin}${link}`, {
+      copied: 'Link copied.',
+      blocked: 'Copying is blocked here. Select the link and copy it.',
+    });
   return (
     <Tools fontSize={13}>
       <span className="muted">{plural(total, 'result')} · link to this search</span>
@@ -34,7 +30,7 @@ export function ShareLine({ total, link }: { total: number; link: string }) {
       >
         {link}
       </Box>
-      <Button small onClick={() => void copy()}>
+      <Button small onClick={copyLink}>
         Copy link
       </Button>
     </Tools>

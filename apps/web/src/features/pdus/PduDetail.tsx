@@ -1,16 +1,21 @@
 import { TableCell, TableRow } from '@mui/material';
-import { type PduItem } from '@simbox/contracts';
+import { type PduItem, type PduOutlet } from '@simbox/contracts';
 import { type DetailProps } from '../../object-kinds/registry';
+import { EMPTY } from '../../ui/format';
 import { Meta } from '../../ui/Meta';
 import { Table } from '../../ui/Table';
-import { customFieldRows, monoRow, modelRow, usedRow, whereRow } from '../items/metaRows';
-import { RelatedLink } from '../items/RelatedLink';
-import { Faceplate } from '../switches/Faceplate';
-import { layoutOf } from '../switches/portLayout';
+import { Faceplate } from '../faceplate/Faceplate';
+import { layoutOf } from '../faceplate/portLayout';
+import { customFieldRows, modelRow, monoRow, usedRow, whereRow } from '../item-details/metaRows';
+import { RelatedLink } from '../item-details/RelatedLink';
+
+type UsedOutlet = PduOutlet & { deviceId: string };
+
+const isUsed = (o: PduOutlet): o is UsedOutlet => o.deviceId !== null;
 
 export function PduDetail({ detail }: DetailProps) {
   const pdu = detail.item as PduItem;
-  const used = pdu.outlets.filter((o) => o.deviceId);
+  const used = pdu.outlets.filter(isUsed);
   return (
     <>
       <Meta
@@ -18,7 +23,7 @@ export function PduDetail({ detail }: DetailProps) {
           modelRow(detail),
           whereRow(detail),
           usedRow('Outlets in use', used.length, pdu.outlets.length),
-          monoRow('Mandalab ID', pdu.mandalabId ?? '—'),
+          monoRow('Mandalab ID', pdu.mandalabId ?? EMPTY),
           ...customFieldRows(pdu.customFields),
         ]}
       />
@@ -31,7 +36,7 @@ export function PduDetail({ detail }: DetailProps) {
           slots={pdu.outlets.map((o) => ({
             n: o.outletNumber,
             label: `Outlet ${o.outletNumber}`,
-            far: o.deviceId ? detail.related[o.deviceId] : undefined,
+            far: isUsed(o) ? detail.related[o.deviceId] : undefined,
           }))}
         />
       </section>
@@ -43,7 +48,7 @@ export function PduDetail({ detail }: DetailProps) {
               <TableRow key={o.outletNumber}>
                 <TableCell className="num">{o.outletNumber}</TableCell>
                 <TableCell>
-                  <RelatedLink detail={detail} id={o.deviceId!} />
+                  <RelatedLink detail={detail} id={o.deviceId} />
                 </TableCell>
               </TableRow>
             ))}

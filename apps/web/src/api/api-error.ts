@@ -1,6 +1,9 @@
 import { type ApiError, type ApiFieldError, SimBoxMessages } from '@simbox/contracts';
+import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
-/** What users read for each status when the API's own words aren't the right thing to show. */
+/** Not an HTTP status: the request never got an answer. */
+export const NO_RESPONSE_STATUS = 0;
+
 export const StatusMessages = {
   noResponse: "Can't reach SimBox. Check your connection and try again.",
   server: 'Something went wrong on our side.',
@@ -8,19 +11,16 @@ export const StatusMessages = {
   sessionEnded: SimBoxMessages.sessionEnded,
 } as const;
 
-const STATUS_TEXT: Record<number, string> = {
-  0: 'No response',
-  400: 'Bad request',
-  401: 'Unauthorized',
-  403: 'Forbidden',
-  404: 'Not found',
-  500: 'Server error',
-  501: 'Not wired',
-  502: 'Bad gateway',
-  503: 'Unavailable',
-};
+/** "Not Found", "Forbidden", …; empty for a status the library doesn't know. */
+function reasonPhrase(status: number): string {
+  if (status === NO_RESPONSE_STATUS) return 'No response';
+  try {
+    return getReasonPhrase(status);
+  } catch {
+    return '';
+  }
+}
 
-/** An ApiError plus the request it came from, for "Details for support". */
 export class ApiRequestError extends Error implements ApiError {
   readonly status: number;
   readonly code: string;
@@ -41,19 +41,22 @@ export class ApiRequestError extends Error implements ApiError {
   }
 }
 
-/** Plain words for a status. The API's message wins, except for server errors and no answer at all. */
+/**
+ * The API's message wins, except when nothing answered and for server errors (their text is for developers).
+ * Not Implemented is the exception: it says, in plain words, that a part of SimBox isn't connected to SIMS yet.
+ */
 export function userMessage(status: number, apiMessage: string | undefined): string {
-  if (status === 0) return StatusMessages.noResponse;
-  if (status >= 500 && status !== 501) return StatusMessages.server;
+  if (status === NO_RESPONSE_STATUS) return StatusMessages.noResponse;
+  if (status >= StatusCodes.INTERNAL_SERVER_ERROR && status !== StatusCodes.NOT_IMPLEMENTED)
+    return StatusMessages.server;
   if (apiMessage) return apiMessage;
-  if (status === 401) return StatusMessages.sessionEnded;
-  if (status === 404) return StatusMessages.notFound;
+  if (status === StatusCodes.UNAUTHORIZED) return StatusMessages.sessionEnded;
+  if (status === StatusCodes.NOT_FOUND) return StatusMessages.notFound;
   return StatusMessages.server;
 }
 
-export const statusLine = (e: Pick<ApiError, 'status'>): string => `${e.status} ${STATUS_TEXT[e.status] ?? ''}`.trim();
+export const statusLine = (e: Pick<ApiError, 'status'>): string => `${e.status} ${reasonPhrase(e.status)}`.trim();
 
-/** One line for support: status, code, request and request id. */
 export const errorText = (e: ApiRequestError): string =>
   `${statusLine(e)} · ${e.code} · ${e.method} ${e.path} · ${e.requestId}`;
 
@@ -61,7 +64,7 @@ export const errorText = (e: ApiRequestError): string =>
 export function toApiError(err: unknown): ApiRequestError {
   if (err instanceof ApiRequestError) return err;
   return new ApiRequestError({
-    status: 0,
+    status: NO_RESPONSE_STATUS,
     code: 'CLIENT_ERROR',
     message: StatusMessages.server,
     requestId: 'none',

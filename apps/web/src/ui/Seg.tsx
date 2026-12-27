@@ -1,7 +1,9 @@
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 
-/** A small segmented control: one choice out of a few. Each button says whether it is pressed. Picking the chosen one again still reports it
- * (the light / dark switch saves the choice that way). */
+/**
+ * One choice out of a few. Picking the chosen one again still calls `onChange`
+ * (the light / dark switch saves the choice that way).
+ */
 export function Seg<T extends string>({
   label,
   value,

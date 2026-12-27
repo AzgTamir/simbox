@@ -1,4 +1,3 @@
-/** The SimBox cube: one brand color per face, rack slots and LEDs on the front. Colors come from the stylesheet. */
 export function Logo({ size }: { size?: number }) {
   return (
     <svg

@@ -5,7 +5,7 @@ export interface ProjectRole {
   role: Role;
 }
 
-/** SIMS `me`: who the JWT belongs to. Roles stay on the server; the web never gets them. */
+/** Who the JWT belongs to. Roles stay on the server. */
 export interface SimsUser {
   userName: string;
   displayName: string;

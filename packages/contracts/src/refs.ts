@@ -1,4 +1,4 @@
-/** A thing that only needs an id and a display name in SimBox. */
+/** Something SimBox only needs an id and a display name for. */
 export interface Ref {
   id: string;
   name: string;

@@ -1,12 +1,14 @@
+import { StatusCodes } from 'http-status-codes';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiRequestError } from '../../api/api-error';
+import { useFakeTimers } from '../../test/fakeTimers';
 import { ToastProvider, useToast } from './ToastProvider';
 
-function Buttons({ undo = vi.fn() }: { undo?: () => void }) {
+function Buttons({ undo = jest.fn() }: { undo?: () => void }) {
   const toast = useToast();
   const error = new ApiRequestError({
-    status: 422,
+    status: StatusCodes.UNPROCESSABLE_ENTITY,
     code: 'RULE_BLOCKED',
     message: 'U32 is taken.',
     requestId: 'r1',
@@ -27,11 +29,10 @@ const open = (undo?: () => void) =>
       <Buttons undo={undo} />
     </ToastProvider>,
   );
-const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const tick = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 
 describe('Toaster', () => {
-  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => void useFakeTimers({ advanceTimers: true }));
 
   it('dismisses an error toast by itself', async () => {
     open();
@@ -73,12 +74,12 @@ describe('Toaster', () => {
   });
 
   it('keeps Undo on screen long enough to press it', async () => {
-    const undo = vi.fn();
+    const undo = jest.fn();
     open(undo);
     await userEvent.click(screen.getByText('ok'));
     await tick(6_000);
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(undo).toHaveBeenCalledOnce();
+    expect(undo).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

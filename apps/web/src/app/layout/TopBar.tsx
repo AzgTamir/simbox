@@ -8,7 +8,7 @@ import { initials } from '../../ui/format';
 import { Icon } from '../../ui/icons';
 import { SchemeSwitch } from './SchemeSwitch';
 
-/** Who is signed in, by name only. Never roles. */
+/** Who is signed in, by name only: roles never reach the browser. */
 export function TopBar({ collapsed, onToggleNav }: { collapsed: boolean; onToggleNav: () => void }) {
   const me = useMe().data;
   const { signOut } = useSession();

@@ -9,7 +9,7 @@
     "noEmit": true,
     "isolatedModules": true,
     "useDefineForClassFields": true,
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+    "types": ["vite/client", "jest", "@testing-library/jest-dom"],
     "paths": {
       "@simbox/contracts": ["../../packages/contracts/src/index.ts"]
     }

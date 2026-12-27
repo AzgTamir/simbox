@@ -2,7 +2,8 @@ import { type ItemDetailDto, ObjectKind, Placement, RackFace } from '@simbox/con
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ATLAS01_DETAIL } from '../../test/fixtures';
-import { renderWithLab, stubApi } from '../../test/renderWithLab';
+import { stubApi } from '../../test/fetchStubs';
+import { renderWithLab } from '../../test/renderWithLab';
 import { Drawer } from '../drawer/Drawer';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { itemShareUrl } from '../drawer/itemShareUrl';
@@ -42,6 +43,12 @@ describe('item share address', () => {
       `${origin}/floating?item=${ObjectKind.Device}%3A${id}`,
     );
     expect(itemShareUrl(at({ placement: Placement.Office }), origin)).toContain('/office-switches?');
+  });
+
+  it('leaves the face out for the front, and falls back to search when the room is unknown', () => {
+    expect(new URL(itemShareUrl(ATLAS01_DETAIL, origin)).searchParams.has('face')).toBe(false);
+    expect(new URL(itemShareUrl(at({ room: null }), origin)).pathname).toBe('/search');
+    expect(new URL(itemShareUrl(at({ placement: Placement.Unplaced }), origin)).pathname).toBe('/search');
   });
 });
 

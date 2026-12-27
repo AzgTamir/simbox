@@ -1,9 +1,6 @@
 import { createContext, useContext } from 'react';
 
-/**
- * A context that must have its provider above it. Returns the provider component and a hook that throws
- * "useX needs <XProvider>" instead of handing back null, so callers never check for it.
- */
+/** A context whose hook throws "useX needs <XProvider>" instead of returning null, so callers never check. */
 export function createContextWithRequiredProvider<T>(hookName: string, providerName: string) {
   const Context = createContext<T | null>(null);
   function useRequired(): T {

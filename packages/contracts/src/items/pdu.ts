@@ -6,7 +6,7 @@ export interface PduOutlet {
   deviceId: string | null;
 }
 
-/** SIMS PowerDistributionUnit. `name` is its Hostname; `outlets.length` is outletsAmount. */
+/** `name` is the PDU's hostname. */
 export interface PduItem {
   kind: ObjectKind.Pdu;
   id: string;
@@ -15,7 +15,6 @@ export interface PduItem {
   mandalabId: number | null;
   hardwareModelId: string | null;
   zoneId: string | null;
-  /** Extra fields added to this PDU in SIMS. */
   customFields: CustomField[];
   outlets: PduOutlet[];
 }

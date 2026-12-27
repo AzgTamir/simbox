@@ -3,11 +3,12 @@ import { Seg } from '../../ui/Seg';
 
 export type ViewFace = RackFace.Front | RackFace.Rear;
 
-export const FACE_CHOICES = [
-  { value: RackFace.Front as ViewFace, label: 'Front' },
-  { value: RackFace.Rear as ViewFace, label: 'Rear' },
+const FACE_CHOICES: { value: ViewFace; label: string }[] = [
+  { value: RackFace.Front, label: 'Front' },
+  { value: RackFace.Rear, label: 'Rear' },
 ];
 
+/** Anything but "rear" is the front. */
 export const parseFace = (v: string | null): ViewFace => (v === RackFace.Rear ? RackFace.Rear : RackFace.Front);
 
 export function FaceSeg({ value, onChange }: { value: ViewFace; onChange: (f: ViewFace) => void }) {

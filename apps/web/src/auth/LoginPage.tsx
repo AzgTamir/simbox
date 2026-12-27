@@ -5,11 +5,14 @@ import { type ApiRequestError, toApiError } from '../api/api-error';
 import { SchemeSwitch } from '../app/layout/SchemeSwitch';
 import { Logo } from '../brand/Logo';
 import { ApiErrorAlert } from '../ui/ApiErrorAlert';
-import { type LoginState, useSession } from './SessionProvider';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/layout';
+import { type LoginState } from './loginState';
+import { useSession } from './SessionProvider';
 
-/** Your API's login: the same JWT your system already uses. */
+const loginProblem = (userName: string, password: string): string | null =>
+  !userName ? 'Enter your username.' : !password ? 'Enter your password.' : null;
+
 export function LoginPage() {
   const { signIn } = useSession();
   const state = (useLocation().state ?? {}) as LoginState;
@@ -22,9 +25,10 @@ export function LoginPage() {
     const data = new FormData(e.currentTarget);
     const userName = String(data.get('userName') ?? '').trim();
     const password = String(data.get('password') ?? '');
+    const missing = loginProblem(userName, password);
     setError(null);
-    setProblem(!userName ? 'Enter your username.' : !password ? 'Enter your password.' : null);
-    if (!userName || !password) return;
+    setProblem(missing);
+    if (missing) return;
     setBusy(true);
     try {
       await signIn(userName, password, state.from);

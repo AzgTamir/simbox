@@ -1,13 +1,15 @@
-import '@testing-library/jest-dom/vitest';
+import '@testing-library/jest-dom';
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { restoreGlobals } from './globals';
 
-// findBy / waitFor give up after 1s by default; debounced search plus MUI renders can take longer on a busy machine.
+// The default 1 s is too short for debounced search plus MUI renders on a busy machine.
 configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
+  sessionStorage.clear();
+  restoreGlobals();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
 });

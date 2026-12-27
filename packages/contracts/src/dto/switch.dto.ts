@@ -8,7 +8,7 @@ export interface OfficeSwitchPortRow {
   devicePortName: string | null;
 }
 
-/** One card on the Office switches page (GET /office-switches): the switch and what is plugged into it. */
+/** One card on the Office switches page (GET /office-switches). */
 export interface OfficeSwitchCardDto {
   switch: ItemSummary & { ip: string; portCount: number };
   connected: OfficeSwitchPortRow[];

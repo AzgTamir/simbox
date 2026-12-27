@@ -13,4 +13,10 @@ describe('search filters in the URL', () => {
     expect(shareLink(f)).toBe('/search?q=atlas&project=none&connected=no');
     expect(shareLink({})).toBe('/search');
   });
+
+  it('drops filters that are only spaces, and encodes what needs it', () => {
+    expect(filtersFromParams(new URLSearchParams('q=%20%20&tag=t1'))).toEqual({ tag: 't1' });
+    expect(shareLink({ q: '   ' })).toBe('/search');
+    expect(shareLink({ q: 'a&b c' })).toBe('/search?q=a%26b+c');
+  });
 });

@@ -1,4 +1,4 @@
-/** Every multiple-choice value in SimBox is one of these enums. Add a value here, then one registry entry on each side. */
+/** Every multiple-choice value in SimBox is one of these. A new value needs one registry entry on each side. */
 
 export enum ObjectKind {
   Device = 'device',
@@ -8,15 +8,13 @@ export enum ObjectKind {
   Pdu = 'pdu',
 }
 
-/** How the ports (or outlets) of a device, switch or PDU are laid out on its panel. The UI draws the panel from it. */
+/** How the ports (or outlets) of a device, switch or PDU are laid out on its panel. */
 export enum PortLayout {
-  /** Two rows: odd numbers on top, even below, like most switches. */
+  /** Odd numbers on top, even below, like most switches. */
   OddEvenRows = 'oddEvenRows',
-  /** Two rows in order: the first half on top, the rest below. */
+  /** The first half on top, the rest below. */
   Rows = 'rows',
-  /** One row, left to right. */
   Row = 'row',
-  /** One column, top to bottom. */
   Column = 'column',
 }
 
@@ -27,7 +25,7 @@ export enum RackFace {
   Side = 'side',
 }
 
-/** SIMS roles, reused as is. Never shown in the UI outside the Permissions page. */
+/** SIMS roles, reused as is. Never shown in the UI. */
 export enum Role {
   Viewer = 0,
   Developer = 1,

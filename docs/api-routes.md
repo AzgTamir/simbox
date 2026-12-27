@@ -47,7 +47,7 @@ Any other method on these paths answers 404.
 | GET    | `/devices/floating`       | → `FloatingDeviceDto[]`   | anyone; SIMS's devices not on an office switch, minus racked ones                                                              |
 | GET    | `/office-switches`        | → `OfficeSwitchCardDto[]` | anyone. The Office switches page: every office switch with what's plugged in                                                   |
 | GET    | `/usb-switches`           | → `UsbSwitchDto[]`        | anyone SIMS shows them to. The USB switches page: name, IP, type, creator. From SIMS `GET /switches/usb`                       |
-| GET    | `/usb-switches/:id/ports` | → `UsbPortDto[]`          | Every USB port of one USB switch, each with every USB device on it. From SIMS `GET /switches/usb/{id}/ports`. Unknown id → 404 |
+| GET    | `/usb-switches/:id/ports` | → `UsbPortDto[]`          | Every USB port of one USB switch (port number, client id), each with every USB device on it. From SIMS `GET /switches/usb/{id}/ports`. Unknown id → 404 |
 
 ## Search and dashboard
 

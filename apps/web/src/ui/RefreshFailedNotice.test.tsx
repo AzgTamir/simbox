@@ -1,5 +1,6 @@
 import { type UseQueryResult } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { useFakeTimers } from '../test/fakeTimers';
 import { formatClockTime } from './format';
 import { RefreshFailedNotice } from './RefreshFailedNotice';
 
@@ -28,10 +29,7 @@ const failedRefresh = (over: FakeQuery = {}) => query({ isError: true, errorUpda
 
 describe('RefreshFailedNotice', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ now: NOW_MS });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
+    useFakeTimers({ now: NOW_MS });
   });
 
   it('says nothing while every refresh works', () => {
@@ -53,9 +51,9 @@ describe('RefreshFailedNotice', () => {
 
   it('counts down, then says it is trying again', async () => {
     render(<RefreshFailedNotice queries={[failedRefresh()]} />);
-    await vi.advanceTimersByTimeAsync(5000);
+    await act(() => jest.advanceTimersByTimeAsync(5000));
     expect(screen.getByRole('status')).toHaveTextContent('Trying again in 15 s.');
-    await vi.advanceTimersByTimeAsync(20_000);
+    await act(() => jest.advanceTimersByTimeAsync(20_000));
     expect(screen.getByRole('status')).toHaveTextContent('Trying again…');
   });
 

@@ -1,4 +1,5 @@
-/** The HTTP client reports a 401 here; the session provider listens and sends you to sign in. */
+// The HTTP client reports a 401 here; SessionProvider listens and sends you to sign in.
+
 type Listener = () => void;
 
 const listeners = new Set<Listener>();
@@ -9,5 +10,5 @@ export function onSessionEnded(listener: Listener): () => void {
 }
 
 export function reportSessionEnded(): void {
-  listeners.forEach((l) => l());
+  listeners.forEach((listener) => listener());
 }

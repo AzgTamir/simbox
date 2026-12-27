@@ -1,12 +1,11 @@
-import { useLab } from '../../capabilities/LabContext';
 import { Stack } from '@mui/material';
+import { useLab } from '../../lab/LabContext';
 import { TagChip } from '../../ui/chips';
-import { nameOf } from '../../ui/format';
+import { EMPTY, nameOf } from '../../ui/format';
 
-/** Tag names as chips, or "—". */
 export function TagChips({ ids }: { ids: string[] }) {
   const { ref } = useLab();
-  if (!ids.length) return <>—</>;
+  if (!ids.length) return <>{EMPTY}</>;
   return (
     <Stack component="span" direction="row" flexWrap="wrap" gap="4px" display="inline-flex">
       {ids.map((id) => (

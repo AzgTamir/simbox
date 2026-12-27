@@ -2,7 +2,7 @@ import { GlobalStyles, ThemeProvider } from '@mui/material';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { createContextWithRequiredProvider } from '../ui/createContextWithRequiredProvider';
 import { cssVariables } from './cssVariables';
-import { applyScheme, saveScheme, savedScheme, systemScheme } from './scheme';
+import { applyScheme, DARK_QUERY, saveScheme, savedScheme, systemScheme } from './scheme';
 import { createAppTheme, type Scheme } from './theme';
 
 interface SchemeContextValue {
@@ -14,7 +14,7 @@ const [SchemeContext, useScheme] = createContextWithRequiredProvider<SchemeConte
 
 export { useScheme };
 
-/** Follows the system until the user picks light or dark; then remembers the pick. */
+/** Follows the system until the user picks light or dark, then remembers the pick. */
 export function SchemeProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<Scheme | null>(savedScheme);
   const [system, setSystem] = useState<Scheme>(systemScheme);
@@ -22,7 +22,7 @@ export function SchemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
-    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const mq = matchMedia(DARK_QUERY);
     const onChange = () => setSystem(mq.matches ? 'dark' : 'light');
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);

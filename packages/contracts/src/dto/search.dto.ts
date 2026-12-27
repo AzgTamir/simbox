@@ -1,6 +1,6 @@
 import { type ObjectKind, type Placement } from '../enums';
 
-/** Query string of GET /api/search. The same keys live in the web URL so a search can be shared. */
+/** Query string of GET /api/search. The web URL uses the same keys, so a search can be shared. */
 export interface SearchFilters {
   q?: string;
   site?: string;

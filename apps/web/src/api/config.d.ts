@@ -1,4 +1,4 @@
-/** Set by /config.js (written by nginx at container start; a stub in public/ for dev). */
+/** Set by /config.js: written by nginx when the container starts, a stub in public/ for dev. */
 interface SimboxRuntimeConfig {
   apiBaseUrl?: string;
 }

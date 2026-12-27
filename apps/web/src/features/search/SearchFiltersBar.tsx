@@ -1,10 +1,14 @@
-import { type HardwareModelDto, type RoomDto, type SearchFilters } from '@simbox/contracts';
 import { Box, NativeSelect, OutlinedInput } from '@mui/material';
-import { useLab } from '../../capabilities/LabContext';
+import { type HardwareModelDto, type Ref, type RoomDto, type SearchFilters } from '@simbox/contracts';
+import { useLab } from '../../lab/LabContext';
 import { ALL_KINDS, kindLabel, placementLabel } from '../../object-kinds/kinds';
 import { modelLabel, nameOf } from '../../ui/format';
 
 type FilterKey = Exclude<keyof SearchFilters, 'q'>;
+/** [value, label] */
+type Choice = [string, string];
+
+const choicesOf = (list: Ref[]): Choice[] => list.map((x) => [x.id, x.name]);
 
 function FilterSelect({
   k,
@@ -16,7 +20,7 @@ function FilterSelect({
   k: FilterKey;
   label: string;
   value: string | undefined;
-  pairs: [string, string][];
+  pairs: Choice[];
   onChange: (k: FilterKey, v: string) => void;
 }) {
   return (
@@ -36,7 +40,6 @@ function FilterSelect({
   );
 }
 
-/** The search box and one menu per filter. */
 export function SearchFiltersBar({
   q,
   onQ,
@@ -53,8 +56,7 @@ export function SearchFiltersBar({
   models: HardwareModelDto[];
 }) {
   const { ref } = useLab();
-  const refs = (list: { id: string; name: string }[]): [string, string][] => list.map((x) => [x.id, x.name]);
-  const select = (k: FilterKey, label: string, pairs: [string, string][]) => (
+  const select = (k: FilterKey, label: string, pairs: Choice[]) => (
     <FilterSelect k={k} label={label} value={filters[k]} pairs={pairs} onChange={onFilter} />
   );
   return (
@@ -67,16 +69,16 @@ export function SearchFiltersBar({
         onChange={(e) => onQ(e.target.value)}
         slotProps={{ input: { id: 'filter-q', type: 'search', 'aria-label': 'Search' } }}
       />
-      {select('site', 'Site', refs(ref.sites))}
+      {select('site', 'Site', choicesOf(ref.sites))}
       {select(
         'room',
         'Room',
         rooms.map((r) => [r.id, `${nameOf(ref.sites, r.siteId)} · ${r.name}`]),
       )}
-      {select('project', 'Project', [...refs(ref.projects), ['none', 'No project']])}
-      {select('center', 'Center', refs(ref.centers))}
-      {select('tag', 'Tag', refs(ref.tags))}
-      {select('network', 'Network', refs(ref.networks))}
+      {select('project', 'Project', [...choicesOf(ref.projects), ['none', 'No project']])}
+      {select('center', 'Center', choicesOf(ref.centers))}
+      {select('tag', 'Tag', choicesOf(ref.tags))}
+      {select('network', 'Network', choicesOf(ref.networks))}
       {select(
         'kind',
         'Kind',

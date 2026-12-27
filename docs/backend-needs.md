@@ -49,6 +49,6 @@ The UI is the product; `apps/api` here is a reference. SimBox only shows the lab
 
 ## 8. Port layout
 
-- **Today:** `PortLayout` (`oddEvenRows`, `rows`, `row`, `column`; `packages/contracts/src/enums.ts`) says how a panel of ports or outlets is drawn. Each hardware model has one (`HardwareModelDto.portLayout`, a column on `HardwareModel`). A device can override it (`DeviceItem.portLayout`, null = use its model's). Switches and PDUs always use their model's. The web builds the panel from the flag (`apps/web/src/features/switches/portLayout.ts`), so a new layout is one new case there plus one enum value. Devices now show a port panel above their Ports table.
+- **Today:** `PortLayout` (`oddEvenRows`, `rows`, `row`, `column`; `packages/contracts/src/enums.ts`) says how a panel of ports or outlets is drawn. Each hardware model has one (`HardwareModelDto.portLayout`, a column on `HardwareModel`). A device can override it (`DeviceItem.portLayout`, null = use its model's). Switches and PDUs always use their model's. The web builds the panel from the flag (`apps/web/src/features/faceplate/portLayout.ts`), so a new layout is one new case there plus one enum value. Devices now show a port panel above their Ports table.
 - **Needed:** SIMS returns `portLayout` on each device (null when it has no override); the SimBox `HardwareModel` table has the new column. Models without a known layout should be sent as `oddEvenRows`.
 - **Who:** SIMS / the owner's backend team.

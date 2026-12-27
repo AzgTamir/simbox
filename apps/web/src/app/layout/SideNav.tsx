@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
 import { useFloating } from '../../api/devices.queries';
 import { Icon } from '../../ui/icons';
-import { PAGES, resetPage } from '../pages';
+import { isOnPage, PAGES, resetPage } from '../pages';
 
 /** The menu. A click always loads that page fresh, even the page you're on. Folded, it shows icons only. */
 export function SideNav({ onNavigate, collapsed = false }: { onNavigate: () => void; collapsed?: boolean }) {
@@ -15,7 +15,7 @@ export function SideNav({ onNavigate, collapsed = false }: { onNavigate: () => v
     <nav id="nav" aria-label="SimBox">
       <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {PAGES.map((p) => {
-          const on = pathname === p.path || pathname.startsWith(`${p.path}/`);
+          const on = isOnPage(pathname, p);
           const count = p.countsFloating ? (floating?.length ?? 0) : 0;
           return (
             <ListItem key={p.key} disablePadding>

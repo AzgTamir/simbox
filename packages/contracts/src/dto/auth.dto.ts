@@ -8,7 +8,7 @@ export interface LoginResponse {
   expiresAt: string | null;
 }
 
-/** Who is signed in. Name only: roles never reach the browser. */
+/** Name only: roles never reach the browser. */
 export interface MeDto {
   userName: string;
   displayName: string;

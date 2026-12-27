@@ -3,8 +3,9 @@ import { palette, schemeColors } from './palette';
 
 export type Scheme = 'light' | 'dark';
 
-/** Phones: the same width the menu uses to fold to an icon rail. */
-export const PHONE = '@media (max-width: 820px)';
+/** Phones. The side menu starts folded at this width too. */
+export const PHONE_QUERY = '(max-width: 820px)';
+export const PHONE = `@media ${PHONE_QUERY}`;
 
 export const fonts = {
   body: '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -12,7 +13,7 @@ export const fonts = {
   mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
 };
 
-/** MUI theme for one scheme. Both come from the same three palette colors (palette.ts). */
+/** The MUI theme for one scheme. Both schemes come from the same three brand colors. */
 export function createAppTheme(scheme: Scheme): Theme {
   const dark = scheme === 'dark';
   const colors = schemeColors[scheme];

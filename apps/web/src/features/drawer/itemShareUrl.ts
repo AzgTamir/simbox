@@ -1,22 +1,30 @@
-import { type ItemDetailDto, Placement, RackFace } from '@simbox/contracts';
+import { type ItemDetailDto, type PlacementInfo, Placement, RackFace } from '@simbox/contracts';
 import { formatItemParam, ITEM_PARAM } from './itemParam';
 
-/**
- * The address that opens an item where it is: a racked item opens its room and rack face, a floating device the
- * Floating page, and so on, with the item open in the side panel. Clicking an item in the app leads to the same
- * address, so this is what a QR code carries.
- */
+function pageFor(placement: PlacementInfo): { path: string; params: Record<string, string> } {
+  switch (placement.placement) {
+    case Placement.Racked:
+      if (!placement.site || !placement.room) break;
+      return {
+        path: '/sites',
+        params: {
+          site: placement.site.id,
+          room: placement.room.id,
+          ...(placement.elevation?.face === RackFace.Rear ? { face: RackFace.Rear } : {}),
+        },
+      };
+    case Placement.Office:
+      return { path: '/office-switches', params: {} };
+    case Placement.Floating:
+      return { path: '/floating', params: {} };
+  }
+  return { path: '/search', params: {} };
+}
+
+/** The address that opens an item where it is, with the item in the drawer. A QR code carries it. */
 export function itemShareUrl({ item, placement }: ItemDetailDto, origin = window.location.origin): string {
-  const item_ = formatItemParam(item.kind, item.id);
-  const params = new URLSearchParams();
-  let path = '/search';
-  if (placement.placement === Placement.Racked && placement.site && placement.room) {
-    path = '/sites';
-    params.set('site', placement.site.id);
-    params.set('room', placement.room.id);
-    if (placement.elevation?.face === RackFace.Rear) params.set('face', RackFace.Rear);
-  } else if (placement.placement === Placement.Office) path = '/office-switches';
-  else if (placement.placement === Placement.Floating) path = '/floating';
-  params.set(ITEM_PARAM, item_);
-  return `${origin}${path}?${params}`;
+  const { path, params } = pageFor(placement);
+  const search = new URLSearchParams(params);
+  search.set(ITEM_PARAM, formatItemParam(item.kind, item.id));
+  return `${origin}${path}?${search}`;
 }

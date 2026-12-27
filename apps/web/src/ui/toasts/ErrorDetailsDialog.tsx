@@ -5,7 +5,6 @@ import { Button } from '../Button';
 import { ErrorDetails } from '../ErrorDetails';
 import { Callout, FormActions } from '../layout';
 
-/** Opened from a red toast's "Details". */
 export function ErrorDetailsDialog({ error, onClose }: { error: ApiRequestError; onClose: () => void }) {
   return (
     <AppDialog title="What went wrong" onClose={onClose}>

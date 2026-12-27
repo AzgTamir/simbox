@@ -1,17 +1,19 @@
 import { ObjectKind } from '@simbox/contracts';
 
-/** The open item lives in the page's address (`?item=device:<id>`), so a link opens the page with the item showing. */
+/** The open item lives in the page's address (`?item=device:<id>`), so a link opens the page with it showing. */
 export const ITEM_PARAM = 'item';
 
 const KINDS = new Set<string>(Object.values(ObjectKind));
 
 export const formatItemParam = (kind: ObjectKind | string, id: string): string => `${kind}:${id}`;
 
+/** Null unless it is `knownKind:nonEmptyId`. The id may itself contain colons. */
 export function parseItemParam(raw: string | null): { kind: ObjectKind; id: string } | null {
-  const at = raw?.indexOf(':') ?? -1;
-  if (!raw || at < 1) return null;
-  const kind = raw.slice(0, at);
-  const id = raw.slice(at + 1);
+  if (!raw) return null;
+  const colon = raw.indexOf(':');
+  if (colon < 1) return null;
+  const kind = raw.slice(0, colon);
+  const id = raw.slice(colon + 1);
   return KINDS.has(kind) && id ? { kind: kind as ObjectKind, id } : null;
 }
 

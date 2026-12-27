@@ -1,4 +1,4 @@
-// Rack labels shared by both apps. U1 is at the bottom. SimBox only shows racks, so there are no placement rules here.
+// Rack labels shared by both apps. U1 is at the bottom.
 
 /** "U33" or "U32–U33". */
 export const rangeLabel = (lowU: number, height: number): string =>

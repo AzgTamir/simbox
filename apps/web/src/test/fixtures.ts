@@ -81,13 +81,6 @@ export const R01: RackViewDto = {
   ],
 };
 
-export const R02: RackViewDto = {
-  rack: { id: 'k2', name: 'R02', roomId: 'r1', uHeight: 42, description: null, itemCount: 0 },
-  items: [],
-};
-
-export const DC1 = { id: 'r1', name: 'DC-1', siteId: 's1', rackCount: 2 };
-
 export const ATLAS01_DETAIL: ItemDetailDto = {
   item: {
     kind: ObjectKind.Device,

@@ -4,12 +4,12 @@ import { useReferenceQuery } from '../../api/reference.queries';
 import { PageQuery } from '../../ui/PageQuery';
 import { pageAt } from '../pages';
 
-/** Pages draw once the lookups are in. If those fail, the page's error panel says so. (Chain: see PageGate.) */
+/** Pages draw once the lookups are in; if those fail, the page's error panel says so. */
 export function ShellGate({ children }: { children: ReactNode }) {
   const page = pageAt(useLocation().pathname);
-  const ref = useReferenceQuery();
+  const reference = useReferenceQuery();
   return (
-    <PageQuery title={page.errorTitle} queries={[ref]}>
+    <PageQuery title={page.errorTitle} queries={[reference]}>
       {() => children}
     </PageQuery>
   );

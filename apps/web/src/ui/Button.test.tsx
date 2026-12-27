@@ -5,8 +5,8 @@ import { Seg } from './Seg';
 
 describe('Button', () => {
   it('is a plain button by name, and never submits a form unless asked', async () => {
-    const onClick = vi.fn();
-    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const onClick = jest.fn();
+    const onSubmit = jest.fn((e: { preventDefault: () => void }) => e.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <Button onClick={onClick}>Cancel</Button>
@@ -17,10 +17,10 @@ describe('Button', () => {
     );
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('type', 'button');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick).toHaveBeenCalledTimes(1);
     expect(onSubmit).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('can be disabled', () => {
@@ -36,7 +36,7 @@ describe('Seg', () => {
   ];
 
   it('is a labelled group whose buttons say which one is pressed', async () => {
-    const onChange = vi.fn();
+    const onChange = jest.fn();
     render(<Seg label="Light or dark" value="light" choices={choices} onChange={onChange} />);
     expect(screen.getByRole('group', { name: 'Light or dark' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
@@ -46,7 +46,7 @@ describe('Seg', () => {
   });
 
   it('still reports a click on the choice that is already picked', async () => {
-    const onChange = vi.fn();
+    const onChange = jest.fn();
     render(<Seg label="Light or dark" value="light" choices={choices} onChange={onChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Light' }));
     expect(onChange).toHaveBeenCalledWith('light');

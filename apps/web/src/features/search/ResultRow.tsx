@@ -1,14 +1,13 @@
 import { TableCell, TableRow } from '@mui/material';
 import { type HardwareModelDto, type SearchRowDto } from '@simbox/contracts';
-import { useLab } from '../../capabilities/LabContext';
-import { OpenLink } from '../../object-kinds/OpenLink';
+import { useLab } from '../../lab/LabContext';
 import { kindLabel } from '../../object-kinds/kinds';
-import { modelLabel, nameOf, namesOf } from '../../ui/format';
+import { OpenLink } from '../../object-kinds/OpenLink';
 import { PlacementChip } from '../../ui/chips';
+import { EMPTY, modelLabel, nameOf, namesOf } from '../../ui/format';
 
-export function ResultRow({ row, models }: { row: SearchRowDto; models: HardwareModelDto[] }) {
+export function ResultRow({ row, model }: { row: SearchRowDto; model: HardwareModelDto | undefined }) {
   const { ref } = useLab();
-  const model = models.find((m) => m.id === row.hardwareModelId);
   return (
     <TableRow>
       <TableCell>
@@ -16,7 +15,9 @@ export function ResultRow({ row, models }: { row: SearchRowDto; models: Hardware
       </TableCell>
       <TableCell>{kindLabel(row.kind)}</TableCell>
       <TableCell>{modelLabel(model)}</TableCell>
-      <TableCell>{row.projectId ? nameOf(ref.projects, row.projectId) : <span className="muted">—</span>}</TableCell>
+      <TableCell>
+        {row.projectId ? nameOf(ref.projects, row.projectId) : <span className="muted">{EMPTY}</span>}
+      </TableCell>
       <TableCell>
         <PlacementChip placement={row.placement} />
       </TableCell>

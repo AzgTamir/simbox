@@ -1,5 +1,6 @@
-import { PortLayout } from '@simbox/contracts';
-import { portGrid } from './portLayout';
+import { type ItemDetailDto, PortLayout } from '@simbox/contracts';
+import { ATLAS01_DETAIL } from '../../test/fixtures';
+import { layoutLabel, layoutOf, portGrid } from './portLayout';
 
 const cells = (layout: PortLayout, count: number) => {
   const g = portGrid(layout, count);
@@ -36,5 +37,27 @@ describe('portGrid', () => {
     expect(cells(PortLayout.OddEvenRows, 5)).toMatchObject({ rows: 2, cols: 3 });
     expect(cells(PortLayout.OddEvenRows, 1)).toMatchObject({ rows: 1, cols: 1 });
     expect(cells(PortLayout.Rows, 0)).toMatchObject({ rows: 1, cols: 1 });
+  });
+});
+
+describe('layoutOf', () => {
+  const withLayouts = (own: PortLayout | null, model: PortLayout | null): ItemDetailDto => ({
+    ...ATLAS01_DETAIL,
+    item: { ...ATLAS01_DETAIL.item, portLayout: own } as ItemDetailDto['item'],
+    hardwareModel:
+      model && ATLAS01_DETAIL.hardwareModel ? { ...ATLAS01_DETAIL.hardwareModel, portLayout: model } : null,
+  });
+
+  it("uses the device's own layout, else its model's, else odd / even rows", () => {
+    expect(layoutOf(withLayouts(PortLayout.Column, PortLayout.Row))).toBe(PortLayout.Column);
+    expect(layoutOf(withLayouts(null, PortLayout.Row))).toBe(PortLayout.Row);
+    expect(layoutOf(withLayouts(null, null))).toBe(PortLayout.OddEvenRows);
+  });
+});
+
+describe('layoutLabel', () => {
+  it('says how to read each layout, and shows an unknown one as it came', () => {
+    expect(layoutLabel(PortLayout.Rows)).toBe('First half on top, the rest below');
+    expect(layoutLabel('zigzag' as PortLayout)).toBe('zigzag');
   });
 });

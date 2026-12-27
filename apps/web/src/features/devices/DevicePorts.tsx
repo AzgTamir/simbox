@@ -1,13 +1,14 @@
 import { TableCell, TableRow } from '@mui/material';
 import { type DeviceItem, type ItemDetailDto } from '@simbox/contracts';
-import { useLab } from '../../capabilities/LabContext';
-import { nameOf } from '../../ui/format';
+import { useLab } from '../../lab/LabContext';
+import { EMPTY, nameOf } from '../../ui/format';
 import { Table } from '../../ui/Table';
-import { RelatedLink } from '../items/RelatedLink';
-import { Faceplate } from '../switches/Faceplate';
-import { layoutOf } from '../switches/portLayout';
+import { Faceplate } from '../faceplate/Faceplate';
+import { layoutOf } from '../faceplate/portLayout';
+import { RelatedLink } from '../item-details/RelatedLink';
 
-/** The device's ports: the network on each and where it's plugged in. */
+const none = <span className="muted">{EMPTY}</span>;
+
 export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device: DeviceItem }) {
   const { ref } = useLab();
   return (
@@ -36,17 +37,11 @@ export function DevicePorts({ detail, device }: { detail: ItemDetailDto; device:
             <TableCell className="mono">{p.name}</TableCell>
             <TableCell sx={{ whiteSpace: 'nowrap' }}>{nameOf(ref.networks, p.networkId)}</TableCell>
             <TableCell className="mono" sx={{ fontSize: 13.5, whiteSpace: 'nowrap' }}>
-              {p.macAnnotation || '—'}
+              {p.macAnnotation || EMPTY}
             </TableCell>
-            <TableCell>
-              {p.switchPort ? (
-                <RelatedLink detail={detail} id={p.switchPort.switchId} />
-              ) : (
-                <span className="muted">—</span>
-              )}
-            </TableCell>
+            <TableCell>{p.switchPort ? <RelatedLink detail={detail} id={p.switchPort.switchId} /> : none}</TableCell>
             <TableCell align="center" className="num">
-              {p.switchPort?.portNumber ?? <span className="muted">—</span>}
+              {p.switchPort?.portNumber ?? none}
             </TableCell>
           </TableRow>
         ))}

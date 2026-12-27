@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { FLOATING } from '../../test/fixtures';
-import { renderWithLab, stubApi } from '../../test/renderWithLab';
+import { stubApi } from '../../test/fetchStubs';
+import { renderWithLab } from '../../test/renderWithLab';
 import { DrawerProvider } from '../drawer/DrawerProvider';
 import { FloatingPage } from './FloatingPage';
 

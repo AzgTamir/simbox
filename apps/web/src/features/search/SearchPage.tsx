@@ -7,7 +7,7 @@ import { SearchFiltersBar } from './SearchFiltersBar';
 import { SearchResults } from './SearchResults';
 import { useSearchFiltersInUrl } from './useSearchFiltersInUrl';
 
-/** Search everything you can see. The filters live in the URL (see useSearchFiltersInUrl); the text box updates it as you type. */
+/** Everything the user can see. The filters live in the address, so a search can be shared. */
 export function SearchPage() {
   const { filters, q, setQ, setFilter } = useSearchFiltersInUrl();
   const rooms = useAllRooms();

@@ -16,7 +16,7 @@ export interface WidgetListRow {
   placement: Placement | null;
 }
 
-/** One generic shape for every widget, so a new widget is one API file and no web change. */
+/** One generic shape for every widget, so a new widget needs no web change. */
 export interface WidgetDto {
   key: string;
   title: string;
@@ -28,7 +28,7 @@ export interface WidgetDto {
   empty: string | null;
 }
 
-/** Scoped to the projects you're in. */
+/** Scoped to the caller's projects. */
 export interface DashboardDto {
   projects: Ref[];
   widgets: WidgetDto[];

@@ -1,9 +1,6 @@
 import { Loading, SkeletonBlock } from '../../ui/Loading';
 
-/**
- * Stands in for the room while it loads: the same room bar and a rack-sized block, so the page doesn't jump.
- * A rack is U × 42 tall plus its frame and caption (--u is the stylesheet's U size); other heights adjust once loaded.
- */
+/** The room bar and two 42U racks, so the page doesn't jump when the room arrives. */
 export function RackZoneSkeleton() {
   return (
     <Loading label="Loading the room…">

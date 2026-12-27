@@ -1,6 +1,6 @@
 import { type ObjectKind, type RackFace } from '../enums';
 
-/** One item placed in a rack. No row means the item isn't racked. */
+/** One item placed in a rack. An item with no row isn't racked. */
 export interface RackElevationDto {
   id: string;
   rackId: string;

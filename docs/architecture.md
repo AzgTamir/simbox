@@ -32,10 +32,10 @@ The browser talks only to the SimBox API. The SimBox API forwards the user's SIM
 
 ```
 apps/web/                 React 19 + Vite + MUI 7 + TanStack Query 5 + React Router 7
-  src/api/                http.ts (one fetch wrapper, GET plus sign-in), keys.ts, *.queries.ts per area, visibleTabPolling.ts
+  src/api/                http.ts (one fetch wrapper, GET plus sign-in), keys.ts, *.queries.ts per area, refetchPolicy.ts
   src/app/                providers, router, pages.ts (menu + routes), pageComponents.tsx (lazy pages), layout/
   src/auth/               sign-in page, token storage, 401 handling
-  src/capabilities/       LabContext: the lookup lists (sites, projects, centers, networks, tags)
+  src/lab/                LabContext: the lookup lists (sites, projects, centers, networks, tags)
   src/object-kinds/       what the drawer draws per ObjectKind
   src/features/<area>/    one folder per screen area (racks, sites, floating, drawer, office, ...)
   src/ui/                 shared building blocks (PageQuery, Loading, ErrorBoundary, toasts, fields)
@@ -101,10 +101,10 @@ Other files that matter: `instruction.md` (stays where it is), `.claude/` (team 
 
 ### A page
 
-1. Add an entry to `PAGE_LIST` in `apps/web/src/app/pages.ts`: `key`, `path`, `label`, `icon`, `errorTitle`, `roots` (query-key roots the menu click resets), optional `show(caps)`.
+1. Add an entry to `PAGE_LIST` in `apps/web/src/app/pages.ts`: `key`, `path`, `label`, `icon`, `errorTitle`, `roots` (query-key roots from `ROOT` in `api/keys.ts` that the menu click resets), optional `show(caps)`.
 2. Add the same `key` to `PAGE_COMPONENTS` in `app/pageComponents.tsx` (lazy import). It is typed by `PageKey`, so a missing one does not compile.
 3. Put the page in `features/<area>/<Name>Page.tsx` as a **named** export. Use `PageQuery` for loading and errors.
-4. Add data hooks in `api/<area>.queries.ts`. For a view that can drift, spread `...visibleTabPollingOptions`.
+4. Add data hooks in `api/<area>.queries.ts`. For a view that can drift, spread `...pollWhileVisible`.
 
 ### A hardware-model field
 
@@ -117,16 +117,16 @@ Other files that matter: `instruction.md` (stays where it is), `.claude/` (team 
 
 | Folder          | What goes there                                                                                                                                                                                                                                                                                                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api/`          | Everything that talks to the API. `http.ts` is the only `fetch` (Bearer token, one `ApiError` shape, 401 ends the session, abort support; GET plus the sign-in POST). `*.queries.ts`: query hooks per area. `keys.ts`: query keys.                                                                                                                          |
-| `app/`          | Wiring: `providers.tsx` (order documented in the file), `router.tsx`, `pages.ts`, `pageComponents.tsx`, `queryClient.ts`, `layout/` (AppShell, TopBar, SideNav, ShellGate).                                                                                                                                                                                 |
+| `api/`          | Everything that talks to the API. `http.ts` is the only `fetch` (Bearer token, one `ApiError` shape, 401 ends the session; GET plus the sign-in POST). `*.queries.ts`: query hooks per area. `keys.ts`: query keys and their roots. `refetchPolicy.ts`: polling and retry.                                                                                  |
+| `app/`          | Wiring: `providers.tsx` (order documented in the file), `router.tsx` (gate order), `pages.ts`, `pageComponents.tsx`, lazy-page loading, `queryClient.ts`, `layout/` (AppShell, TopBar, SideNav, ShellGate).                                                                                                                                                 |
 | `auth/`         | Sign-in page, token in `localStorage` (`simbox.token`), `RequireAuth`, session-ended handling.                                                                                                                                                                                                                                                              |
-| `capabilities/` | `LabContext` (lookups).                                                                                                                                                                                                                                                                                                                                     |
+| `lab/`          | `LabContext` (lookups).                                                                                                                                                                                                                                                                                                                                     |
 | `features/`     | One folder per area. A feature owns its components, its hooks and its tests. Put anything used by many features in `ui/`.                                                                                                                                                                                                                                   |
-| `ui/`           | Shared pieces with no feature knowledge: `PageQuery`, `Loading`, `ErrorBoundary`, `ErrorPanel`, toasts, fields, `createContextWithRequiredProvider`.                                                                                                                                                                                                        |
+| `ui/`           | Shared pieces with no feature knowledge: `PageQuery`, `Loading`, `ErrorBoundary`, `ErrorPanel`, `InlineError`, `ListSearch`, toasts, `safeStorage`, `queryStatus`, small helpers (`cx`, `format`, `lookup`, `textMatch`).                                                                                                                                   |
 | `theme/`        | `palette.ts` (the only place a color is set: 3 brand colors plus light/dark neutrals), `theme.ts` (MUI theme and component defaults), `cssVariables.ts` (writes `--bg`, `--ink`, `--accent`, ... from the MUI theme), `SchemeProvider` (light/dark), `global.css` (shell grid, utilities), `rackElevation.css` and `faceplate.css` (rack drawing geometry). |
 | `object-kinds/` | Per-kind drawer detail (`registry.tsx`) and kind labels.                                                                                                                                                                                                                                                                                                    |
 
-Gate order for a page (outside in): `RequireAuth` -> `SignedIn` (drawer) -> `AppShell` (layout, error boundary, Suspense skeleton) -> `ShellGate` (lookups) -> `PageGate`. Described in `app/PageGate.tsx`.
+Gate order for a page (outside in): `RequireAuth` -> `SignedIn` (drawer) -> `AppShell` (layout, error boundary, Suspense skeleton) -> `ShellGate` (lookups) -> the page. Described in `app/router.tsx`.
 
 Rack geometry in the web (`features/racks/rackGeometry.ts`) is display only: where to draw a range and how many U look free.
 
@@ -134,14 +134,14 @@ Rack geometry in the web (`features/racks/rackGeometry.ts`) is display only: whe
 
 Everything changes in SIMS, outside SimBox, so the UI favours accuracy over fewer requests (owner decision, 2026-10-17).
 
-| What                                                      | Behaviour                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every view                                                | Reloads when the tab regains focus (TanStack default, left on).                                                                                                                                                                                                               |
-| Rack view, item drawer, floating devices, office switches | Also reload every 30 s while the tab is visible. Paused in the background. No push.                                                                                                                                                                                           |
-| Drawer open                                               | Shows cached data at once and refreshes in the background (no "Loading" flash for an item seen before).                                                                                                                                                                       |
-| Menu click                                                | Resets the page's query roots, so the page loads fresh (or shows why it can't).                                                                                                                                                                                               |
-| Retries / reconnect                                       | No retries (an error shows at once). A reconnect refetches, like a refocus.                                                                                                                                                                                                   |
-| A refresh fails with data on screen                       | Old data stays; a `RefreshFailedNotice` in that component says when the data is from and when the next try comes (every 30 s, only while failed, paused in a background tab). It goes away when a try works. A first-load failure still shows the error panel with Try again. | `ui/RefreshFailedNotice.tsx`, `api/failedRefreshRetry.ts`, used by `PageQuery`, the drawer and the rack view |
+| What | Behaviour |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Every view | Reloads when the tab regains focus (TanStack default, left on). |
+| Rack view, item drawer, floating devices, office switches | Also reload every 30 s while the tab is visible. Paused in the background. No push. |
+| Drawer open | Shows cached data at once and refreshes in the background (no "Loading" flash for an item seen before). |
+| Menu click | Resets the page's query roots, so the page loads fresh (or shows why it can't). |
+| Retries / reconnect | No retries (an error shows at once). A reconnect refetches, like a refocus. |
+| A refresh fails with data on screen | Old data stays; a `RefreshFailedNotice` in that component says when the data is from and when the next try comes (every 30 s, only while failed, paused in a background tab). It goes away when a try works. A first-load failure still shows the error panel with Try again. | `ui/RefreshFailedNotice.tsx`, `api/refetchPolicy.ts`, used by `PageQuery`, the drawer and the rack view |
 
 An expired token is noticed within 30 s of a visible tab (the next poll gets a 401). A cheaper polling option (ETag) is item 1 in `docs/backend-needs.md`.
 
@@ -152,7 +152,7 @@ An expired token is noticed within 30 s of a visible tab (the next poll gets a 4
 | Web components         | `PascalCase.tsx`, one main component per file, named export                                                                         | `features/racks/RackElevation.tsx`              |
 | Web hooks / helpers    | `useThing.ts` for hooks, `camelCase.ts` for plain functions                                                                         | `useDebouncedCallback.ts`, `rackGeometry.ts`    |
 | Web API layer          | `<area>.queries.ts` (query hooks and fetchers). Query keys only in `keys.ts`.                                                       | `api/rooms.queries.ts`                          |
-| Web tests              | Next to the file, `<name>.test.ts(x)`, Vitest                                                                                       | `RackElevation.test.tsx`                        |
+| Web tests              | Next to the file, `<name>.test.ts(x)`, Jest (jsdom)                                                                                 | `RackElevation.test.tsx`                        |
 | API files              | `<name>.<role>.ts`: `.controller`, `.service`, `.module`, `.client`, `.kind`, `.widget`, `.entity`, `.mapper`, `.composer`, `.body` | `racks/rack-view.composer.ts`                   |
 | API tests              | `<file>.spec.ts` next to the file (Jest); whole-app tests are `*.e2e.spec.ts`                                                       | `rack-view.composer.spec.ts`, `app.e2e.spec.ts` |
 | API errors             | Throw through `Errors.*` (`common/errors.ts`); one `ApiError` shape out (`common/api-error.filter.ts`)                              | `Errors.forbidden()`                            |

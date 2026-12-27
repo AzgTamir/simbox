@@ -1,0 +1,10 @@
+Show each USB port's number and client id
+
+SIMS USB ports now carry portNumber and clientId. The ports table shows
+both (Port | Client ID | Product | Manufacturer | Serial number | USB),
+spanning the rows of a port with several devices. The mapper no longer
+guesses the port name from other fields; it falls back to the place in
+the list only when portNumber is missing. Fake SIMS ports get client ids.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012njBezJZHgscNFLF5QLDJY

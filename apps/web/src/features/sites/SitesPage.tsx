@@ -1,20 +1,21 @@
 import { type Site } from '@simbox/contracts';
 import { useSearchParams } from 'react-router';
-import { keepOpenItem } from '../drawer/itemParam';
 import { toApiError } from '../../api/api-error';
 import { useRoomView, useSiteRooms } from '../../api/rooms.queries';
-import { useLab } from '../../capabilities/LabContext';
+import { useLab } from '../../lab/LabContext';
 import { ErrorPanel } from '../../ui/ErrorPanel';
 import { Loading } from '../../ui/Loading';
+import { firstLoadFailure } from '../../ui/queryStatus';
 import { RefreshFailedNotice } from '../../ui/RefreshFailedNotice';
+import { keepOpenItem } from '../drawer/itemParam';
 import { parseFace, type ViewFace } from '../racks/FaceSeg';
 import { RackZoneSkeleton } from '../racks/RackZoneSkeleton';
-import { pickRoom } from '../rooms/defaultRoom';
-import { RoomChips } from '../rooms/RoomChips';
+import { pickRoom } from './pickRoom';
+import { RoomChips } from './RoomChips';
 import { RoomSection } from './RoomSection';
 import { SiteHead } from './SiteHead';
 
-/** Sites & racks. Site, room and face live in the URL, so a view can be shared and Back works. */
+/** Site, room and face live in the address, so a view can be shared and Back works. */
 export function SitesPage() {
   const { ref } = useLab();
   const [params, setParams] = useSearchParams();
@@ -36,7 +37,7 @@ export function SitesPage() {
       face={parseFace(params.get('face'))}
       onSite={(id) => go({ site: id })}
       onRoom={(id) => go({ site: site.id, room: id })}
-      onFace={(f, roomId) => go({ site: site.id, ...(roomId ? { room: roomId } : {}), face: f })}
+      onFace={(face, roomId) => go({ site: site.id, room: roomId, face })}
     />
   );
 }
@@ -54,20 +55,18 @@ function SiteView({
   face: ViewFace;
   onSite: (id: string) => void;
   onRoom: (id: string) => void;
-  onFace: (f: ViewFace, roomId?: string) => void;
+  onFace: (face: ViewFace, roomId: string) => void;
 }) {
   const rooms = useSiteRooms(site.id);
   const room = rooms.data ? pickRoom(rooms.data, roomParam) : undefined;
   const view = useRoomView(room?.id);
-  const failed = (rooms.isError && !rooms.data && rooms.error) || (view.isError && !view.data && view.error);
+  const failed = firstLoadFailure([rooms, view]);
   if (failed) {
-    const retry = () => {
-      if (rooms.isError) void rooms.refetch();
-      if (view.isError) void view.refetch();
-    };
-    return <ErrorPanel title="this site" error={toApiError(failed)} onRetry={retry} />;
+    const retry = () => [rooms, view].filter((q) => q.isError).forEach((q) => void q.refetch());
+    return <ErrorPanel title="this site" error={toApiError(failed.error)} onRetry={retry} />;
   }
-  const v = view.data && view.data.room.id === room?.id ? view.data : undefined;
+  // Keeps the skeleton up while switching rooms, instead of the previous room's racks.
+  const roomView = view.data?.room.id === room?.id ? view.data : undefined;
   return (
     <>
       <SiteHead site={site} onSite={onSite} />
@@ -77,7 +76,12 @@ function SiteView({
       ) : (
         <Loading label="Loading the rooms…" lines={1} />
       )}
-      {room && (v ? <RoomSection view={v} face={face} onFace={(f) => onFace(f, room.id)} /> : <RackZoneSkeleton />)}
+      {room &&
+        (roomView ? (
+          <RoomSection view={roomView} face={face} onFace={(f) => onFace(f, room.id)} />
+        ) : (
+          <RackZoneSkeleton />
+        ))}
     </>
   );
 }

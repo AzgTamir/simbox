@@ -7,13 +7,8 @@ import { ToastProvider } from '../ui/toasts/ToastProvider';
 import { createQueryClient } from './queryClient';
 
 /**
- * Provider order, outside in. Each one only needs the ones above it:
- *   QueryClient   server data; everything below can fetch
- *   Scheme        light / dark and the MUI theme (toasts and dialogs are drawn with it)
- *   Toast         messages; used by the router's pages and by SessionProvider
- *   Router        the URL; SessionProvider navigates to sign-in when a 401 comes
- *   Session       token and "your session ended" handling
- * Drawer and Carry are not here: they live only while signed in (see SignedIn).
+ * Outside in; each provider only needs the ones above it. Toasts and dialogs are drawn with the scheme's theme, and
+ * SessionProvider navigates to sign-in on a 401. State that lives only while signed in is in SignedIn.
  */
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(createQueryClient);

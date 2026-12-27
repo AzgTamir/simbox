@@ -2,7 +2,6 @@ import { type RackFace, type RackViewDto } from '@simbox/contracts';
 import { RackElevation } from './RackElevation';
 import { RackLegend } from './RackLegend';
 
-/** The room's racks side by side. Click an item to see its details. */
 export function RackZone({ racks, face }: { racks: RackViewDto[]; face: RackFace }) {
   return (
     <>

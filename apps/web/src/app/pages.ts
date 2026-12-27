@@ -1,17 +1,17 @@
 import { type QueryClient } from '@tanstack/react-query';
+import { type QueryRoot, ROOT } from '../api/keys';
 import { type IconName } from '../ui/icons';
 
-/** One entry per page: its menu item, what "Couldn't load …" says, and the queries the menu reloads. */
 interface PageShape {
   key: string;
   path: string;
   label: string;
   icon: IconName;
-  /** "Couldn't load {errorTitle}". */
+  /** As in "Couldn't load {errorTitle}". */
   errorTitle: string;
-  /** Query-key roots this page reads. A menu click resets them, so the page always loads fresh. */
-  roots: readonly string[];
-  /** The menu shows how many floating devices there are. */
+  /** Query roots this page reads. Opening the page from the menu resets them. */
+  roots: readonly QueryRoot[];
+  /** The menu entry shows how many floating devices there are. */
   countsFloating?: boolean;
 }
 
@@ -22,7 +22,7 @@ const PAGE_LIST = [
     label: 'Dashboard',
     icon: 'dashboard',
     errorTitle: 'the dashboard',
-    roots: ['dashboard'],
+    roots: [ROOT.dashboard],
   },
   {
     key: 'sites',
@@ -30,7 +30,7 @@ const PAGE_LIST = [
     label: 'Sites & racks',
     icon: 'rack',
     errorTitle: 'this site',
-    roots: ['rooms', 'room-view', 'racks'],
+    roots: [ROOT.rooms, ROOT.roomView],
   },
   {
     key: 'floating',
@@ -38,7 +38,7 @@ const PAGE_LIST = [
     label: 'Floating devices',
     icon: 'floating',
     errorTitle: 'floating devices',
-    roots: ['floating', 'hardware-models'],
+    roots: [ROOT.floating, ROOT.hardwareModels],
     countsFloating: true,
   },
   {
@@ -47,7 +47,7 @@ const PAGE_LIST = [
     label: 'Office switches',
     icon: 'switch',
     errorTitle: 'office switches',
-    roots: ['office-switches', 'hardware-models'],
+    roots: [ROOT.officeSwitches, ROOT.hardwareModels],
   },
   {
     key: 'usb-switches',
@@ -55,7 +55,7 @@ const PAGE_LIST = [
     label: 'USB switches',
     icon: 'usb',
     errorTitle: 'USB switches',
-    roots: ['usb-switches', 'usb-ports'],
+    roots: [ROOT.usbSwitches, ROOT.usbPorts],
   },
   {
     key: 'search',
@@ -63,7 +63,7 @@ const PAGE_LIST = [
     label: 'Search',
     icon: 'search',
     errorTitle: 'search',
-    roots: ['search', 'rooms', 'hardware-models'],
+    roots: [ROOT.search, ROOT.rooms, ROOT.hardwareModels],
   },
   {
     key: 'hardware-models',
@@ -71,11 +71,10 @@ const PAGE_LIST = [
     label: 'Hardware models',
     icon: 'layers',
     errorTitle: 'hardware models',
-    roots: ['hardware-models'],
+    roots: [ROOT.hardwareModels],
   },
 ] as const satisfies readonly PageShape[];
 
-/** The keys above, as a type: `app/pageComponents.tsx` must have a component for every one. */
 export type PageKey = (typeof PAGE_LIST)[number]['key'];
 
 export interface PageDef extends PageShape {
@@ -84,12 +83,13 @@ export interface PageDef extends PageShape {
 
 export const PAGES: readonly PageDef[] = PAGE_LIST;
 
-export const pageAt = (pathname: string): PageDef =>
-  PAGES.find((p) => pathname === p.path || pathname.startsWith(`${p.path}/`)) ?? PAGES[0];
+/** The page itself or anything below it ("/sites" and "/sites/x", not "/sitesx"). */
+export const isOnPage = (pathname: string, page: PageDef): boolean =>
+  pathname === page.path || pathname.startsWith(`${page.path}/`);
 
-export const pageByKey = (key: PageKey): PageDef => PAGES.find((p) => p.key === key) ?? PAGES[0];
+export const pageAt = (pathname: string): PageDef => PAGES.find((p) => isOnPage(pathname, p)) ?? PAGES[0];
 
-/** Forget what a page showed, so opening it from the menu loads it again (or shows why it can't). */
 export function resetPage(qc: QueryClient, page: PageDef): void {
-  void qc.resetQueries({ predicate: (q) => page.roots.includes(String(q.queryKey[0])) });
+  const roots: readonly string[] = page.roots;
+  void qc.resetQueries({ predicate: (q) => roots.includes(String(q.queryKey[0])) });
 }

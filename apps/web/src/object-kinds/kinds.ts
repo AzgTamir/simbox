@@ -1,21 +1,21 @@
 import { ObjectKind, Placement } from '@simbox/contracts';
+import { ownEntry } from '../ui/lookup';
 
-/** Words and rack colors per kind. A new kind is one line here plus one line in registry.tsx. */
-const KINDS: Record<ObjectKind, { label: string }> = {
-  [ObjectKind.Device]: { label: 'Device' },
-  [ObjectKind.OfficeSwitch]: { label: 'Office switch' },
-  [ObjectKind.DcSwitch]: { label: 'DC switch' },
-  [ObjectKind.SerialSwitch]: { label: 'Serial switch' },
-  [ObjectKind.Pdu]: { label: 'PDU' },
+/** A new kind needs one line here and one in registry.tsx. */
+const KIND_LABELS: Record<ObjectKind, string> = {
+  [ObjectKind.Device]: 'Device',
+  [ObjectKind.OfficeSwitch]: 'Office switch',
+  [ObjectKind.DcSwitch]: 'DC switch',
+  [ObjectKind.SerialSwitch]: 'Serial switch',
+  [ObjectKind.Pdu]: 'PDU',
 };
 
-const isKnown = (k: string): k is ObjectKind => k in KINDS;
+/** A kind this build doesn't know shows its raw name. */
+export const kindLabel = (kind: ObjectKind | string): string => ownEntry(KIND_LABELS, kind) ?? kind;
 
-/** Unknown kinds still render, with their raw name. */
-export const kindLabel = (k: ObjectKind | string): string => (isKnown(k) ? KINDS[k].label : k);
-
-/** CSS class that colors an item by kind (k-device, k-pdu, …). */
-export const kindClass = (k: ObjectKind | string): string => (isKnown(k) ? `k-${k}` : 'k-unknown');
+/** The CSS class that colors an item by kind (k-device, k-pdu, …). */
+export const kindClass = (kind: ObjectKind | string): string =>
+  ownEntry(KIND_LABELS, kind) ? `k-${kind}` : 'k-unknown';
 
 export const ALL_KINDS = Object.values(ObjectKind);
 

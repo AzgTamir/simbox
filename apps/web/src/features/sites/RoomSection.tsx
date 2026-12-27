@@ -1,10 +1,8 @@
 import { Stack, Typography } from '@mui/material';
 import { type RoomViewDto } from '@simbox/contracts';
-import { type ViewFace } from '../racks/FaceSeg';
+import { FaceSeg, type ViewFace } from '../racks/FaceSeg';
 import { RackZone } from '../racks/RackZone';
-import { RoomTools } from './RoomTools';
 
-/** One room and its racks. Office switches have their own page. */
 export function RoomSection({
   view,
   face,
@@ -29,7 +27,7 @@ export function RoomSection({
         <Typography variant="h2" fontSize={26} lineHeight={1.1}>
           {view.room.name}
         </Typography>
-        <RoomTools face={face} onFace={onFace} />
+        <FaceSeg value={face} onChange={onFace} />
       </Stack>
       <RackZone racks={view.racks} face={face} />
     </>

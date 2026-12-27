@@ -57,12 +57,12 @@ describe('SimBox API: hardware models, office and USB switches, floating devices
   it('shows every USB device on a USB port, and free ports as empty', async () => {
     const res = await viewer().get(`/api/usb-switches/${USB_SWITCH_IDS.hubLab1}/ports`).expect(200);
     expect(res.body).toHaveLength(16);
-    expect(res.body[0].port).toBe('1');
+    expect(res.body[0]).toMatchObject({ portNumber: '1', clientId: 'lab1-p01' });
     expect(res.body[0].attachments).toEqual([
       { manufacture: 'Yubico', product: 'YubiKey 5 NFC', serialNumber: 'YK-23011', usb: '1-1.1' },
       { manufacture: 'Identiv', product: 'SCR3310 Smart Card Reader', serialNumber: 'SCR-118', usb: '1-1.2' },
     ]);
-    expect(res.body[1]).toEqual({ port: '2', attachments: [] });
+    expect(res.body[1]).toEqual({ portNumber: '2', clientId: 'lab1-p02', attachments: [] });
   });
 
   it('answers 404 for a USB switch SIMS does not have', async () => {

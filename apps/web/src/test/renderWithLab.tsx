@@ -5,7 +5,7 @@ import { type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { keys } from '../api/keys';
 import { createQueryClient } from '../app/queryClient';
-import { LabProvider } from '../capabilities/LabContext';
+import { LabProvider } from '../lab/LabContext';
 import { SchemeProvider } from '../theme/SchemeProvider';
 import { ToastProvider } from '../ui/toasts/ToastProvider';
 import { ME, REF } from './fixtures';
@@ -19,7 +19,7 @@ interface Options {
   seed?: (qc: QueryClient) => void;
 }
 
-/** Renders inside the app's providers, with the lookups already loaded (no network). */
+/** Renders inside the app's providers with the lookups already loaded, so no network is needed for them. */
 export function renderWithLab(ui: ReactElement, opts: Options = {}) {
   const qc = createQueryClient();
   qc.setQueryData(keys.reference, opts.ref ?? REF);
@@ -38,37 +38,4 @@ export function renderWithLab(ui: ReactElement, opts: Options = {}) {
     </QueryClientProvider>,
   );
   return { qc, ...view };
-}
-
-/** A fetch stub that answers each call from a list, in order. */
-export function stubFetch(...answers: (Response | Error)[]) {
-  const calls: { url: string; init: RequestInit }[] = [];
-  const fn = vi.fn(async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    const next = answers.shift();
-    if (!next) throw new Error(`unexpected fetch ${url}`);
-    if (next instanceof Error) throw next;
-    return next;
-  });
-  vi.stubGlobal('fetch', fn);
-  return calls;
-}
-
-export const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
-
-/** Answers one path: a body, or a function of the method and the JSON sent. */
-type Route = unknown | ((method: string, body: unknown) => unknown);
-
-/** A fetch stub that answers by path ("/api/devices/floating" → body). Unknown paths get a 404. */
-export function stubApi(routes: Record<string, Route>) {
-  const fn = vi.fn(async (url: string, init: RequestInit = {}) => {
-    const path = url.split('?')[0];
-    if (!(path in routes)) return json(404, { code: 'NOT_FOUND', message: 'That item no longer exists.' });
-    const route = routes[path];
-    const sent = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
-    return json(200, typeof route === 'function' ? route(init.method ?? 'GET', sent) : route);
-  });
-  vi.stubGlobal('fetch', fn);
-  return fn;
 }

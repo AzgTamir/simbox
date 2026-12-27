@@ -1,8 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { type LoginState } from './SessionProvider';
+import { type LoginState } from './loginState';
 import { getToken } from './token';
 
-/** Nothing in SimBox shows before you sign in. The first gate; the whole chain is described on PageGate. */
 export function RequireAuth() {
   const location = useLocation();
   if (getToken()) return <Outlet />;

@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { type DeviceItem, type ItemDetailDto, ObjectKind } from '@simbox/contracts';
 import { type QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
@@ -5,7 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { act, useEffect } from 'react';
 import { keys } from '../../api/keys';
 import { ATLAS01_DETAIL } from '../../test/fixtures';
-import { json, renderWithLab, stubApi } from '../../test/renderWithLab';
+import { json, stubApi, stubFetchWith } from '../../test/fetchStubs';
+import { renderWithLab } from '../../test/renderWithLab';
 import { Drawer } from './Drawer';
 import { DrawerProvider, useDrawer } from './DrawerProvider';
 
@@ -77,10 +79,7 @@ describe('Drawer', () => {
 
   it('keeps the item on screen when a refresh fails, says so, and drops the notice once a retry works', async () => {
     const seed = { seed: (qc: QueryClient) => qc.setQueryData(keys.item(ObjectKind.Device, 'd1'), ATLAS01_DETAIL) };
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => json(500, { code: 'INTERNAL', message: 'down' })),
-    );
+    stubFetchWith(async () => json(StatusCodes.INTERNAL_SERVER_ERROR, { code: 'INTERNAL', message: 'down' }));
     const { qc } = renderDrawer(seed);
     expect(await screen.findByText(/Couldn't refresh this/)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Showing the last data from');

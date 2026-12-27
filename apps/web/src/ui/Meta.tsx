@@ -6,7 +6,6 @@ export interface MetaRow {
   wide?: boolean;
 }
 
-/** The drawer's fact list: label above value, two columns. */
 export function Meta({ rows }: { rows: MetaRow[] }) {
   return (
     <dl className="meta">

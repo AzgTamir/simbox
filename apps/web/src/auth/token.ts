@@ -1,26 +1,10 @@
-/** The SIMS JWT, as your login returns it. Sent as a Bearer token; the API also accepts its cookie. */
+import { readStorage, removeStorage, writeStorage } from '../ui/safeStorage';
+
+/** The SIMS JWT, sent as a Bearer token. If storage is blocked, the API's cookie still carries the session. */
 export const TOKEN_KEY = 'simbox.token';
 
-export function getToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
+export const getToken = (): string | null => readStorage(TOKEN_KEY);
 
-export function setToken(token: string): void {
-  try {
-    localStorage.setItem(TOKEN_KEY, token);
-  } catch {
-    /* storage blocked: the cookie still carries the session */
-  }
-}
+export const setToken = (token: string): void => void writeStorage(TOKEN_KEY, token);
 
-export function clearToken(): void {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* nothing stored */
-  }
-}
+export const clearToken = (): void => removeStorage(TOKEN_KEY);

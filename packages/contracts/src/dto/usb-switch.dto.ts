@@ -1,4 +1,4 @@
-/** One USB switch on the USB switches page (GET /usb-switches). */
+/** GET /usb-switches */
 export interface UsbSwitchDto {
   id: string;
   name: string;
@@ -7,7 +7,7 @@ export interface UsbSwitchDto {
   creator: string;
 }
 
-/** One USB device plugged into a port. A field SIMS leaves out is an empty string. */
+/** A field SIMS leaves out is an empty string. */
 export interface UsbAttachmentDto {
   product: string;
   manufacture: string;
@@ -15,9 +15,11 @@ export interface UsbAttachmentDto {
   usb: string;
 }
 
-/** One USB port (GET /usb-switches/:id/ports). No attachments = nothing plugged in. */
+/** GET /usb-switches/:id/ports. No attachments = nothing plugged in. */
 export interface UsbPortDto {
-  /** The port's name or number as SIMS gives it, else its place in the list (1, 2, …). */
-  port: string;
+  /** As SIMS gives it; the port's place in the list (1, 2, …) if SIMS leaves it out. */
+  portNumber: string;
+  /** Empty if SIMS leaves it out. */
+  clientId: string;
   attachments: UsbAttachmentDto[];
 }
