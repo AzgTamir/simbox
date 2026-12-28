@@ -2,7 +2,7 @@
   "name": "simbox",
   "private": true,
   "description": "SimBox: racks, devices, switches, PDUs and port maps on top of SIMS",
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22"
   },
